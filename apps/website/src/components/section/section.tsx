@@ -47,7 +47,7 @@ export function Section({
 				<h2>{title}</h2>
 				<p className="text-sm font-light">{description}</p>
 			</div>
-			<div className="flex flex-1">{children}</div>
+			<div className="flex min-w-0 flex-1">{children}</div>
 		</div>
 	);
 }
