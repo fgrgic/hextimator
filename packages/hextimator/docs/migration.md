@@ -2,6 +2,20 @@
 
 Breaking changes by release. See the [CHANGELOG](../CHANGELOG.md) for release notes and PR links.
 
+## 0.15.x → 0.16.0
+
+- The default positive range is now [140, 180]. Orange, yellow, violet and purple inputs get a greener `positive`. To keep the previous hues, set the old range:
+
+```ts
+hextimate("...").style({
+  semanticColorRanges: {
+    positive: [120, 180],
+  },
+});
+```
+
+- Gray and near-gray inputs now get muted green, red and amber semantic colors instead of gray.
+
 ## 0.14.x → 0.15.0: themes
 
 `hextimate(accent, theme)` replaces presets, `fromConfig()`, and builder configuration. The old APIs still work but are deprecated:

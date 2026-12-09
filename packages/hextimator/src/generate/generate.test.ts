@@ -869,6 +869,13 @@ describe('ThemeAdjustments: surface, hue, and semantic overrides', () => {
 		);
 	});
 
+	it('semanticColors keep a gray value as given for a gray input', () => {
+		const pal = generate(parse('#808080'), 'light', {
+			semanticColors: { positive: '#808080' },
+		});
+		expect(convert(parse(pal.positive.DEFAULT), 'oklch').c).toBeLessThan(0.01);
+	});
+
 	it('per-theme surfaceColor overrides top-level for that theme', () => {
 		const c = parse('#6366f1');
 		const lightPal = generate(c, 'light', {
@@ -885,6 +892,47 @@ describe('ThemeAdjustments: surface, hue, and semantic overrides', () => {
 		expect(convert(parse(darkPal.surface.DEFAULT), 'oklch').l).toBeLessThan(
 			0.25,
 		);
+	});
+});
+
+describe('semantic colors for gray inputs', () => {
+	const RANGES = {
+		positive: [140, 180],
+		negative: [5, 30],
+		caution: [45, 70],
+	} as const;
+
+	for (const color of ['#ffffff', '#000000', '#808080']) {
+		for (const theme of THEME_TYPES) {
+			it(`${color} – ${theme} gives distinct hues within their ranges`, () => {
+				const pal = generate(parse(color), theme);
+				expect(convert(parse(pal.accent.DEFAULT), 'oklch').c).toBeLessThan(
+					0.01,
+				);
+				for (const [role, [lo, hi]] of Object.entries(RANGES)) {
+					const scale = pal[role as keyof typeof RANGES];
+					const { c, h } = convert(parse(scale.DEFAULT), 'oklch');
+					expect(c).toBeGreaterThan(0.04);
+					expect(h).toBeGreaterThanOrEqual(lo - 1);
+					expect(h).toBeLessThanOrEqual(hi + 1);
+					expect(
+						contrast(scale.DEFAULT, scale.foreground),
+					).toBeGreaterThanOrEqual(MIN_CONTRAST);
+				}
+			});
+		}
+	}
+
+	it('keeps saturated input output unchanged', () => {
+		const { light, dark } = hextimate('#ff0000').format({
+			as: 'object',
+			colors: 'hex',
+		}) as Record<string, Record<string, string>>;
+		for (const pal of [light, dark]) {
+			expect(pal.positive).toBe('#00bda6');
+			expect(pal.negative).toBe('#ff82a2');
+			expect(pal.caution).toBe('#fb8a00');
+		}
 	});
 });
 

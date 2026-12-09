@@ -56,7 +56,7 @@ Generation knobs. You can set any of these at the **top level** of `style` for b
 | `surfaceHueShift`     | `number` (degrees)                   | `0` (top-level); nested inherits top-level                                                                                                 | Rotate surface hue vs accent. **Ignored** when `surfaceColor` is set for that scope.                               |
 | `hueShift`            | `number` (degrees)                   | `0` (top-level); nested inherits top-level                                                                                                 | Per-variant hue shift on accent and semantic scales (strong/weak steps).                                           |
 | `semanticColors`      | `{ positive?, negative?, caution? }` | Auto-filled from seed (top-level); under `light` / `dark`, each key merges with top-level                                                  | Explicit semantic role colors. Unset slots inherit.                                                                |
-| `semanticColorRanges` | `{ positive?, negative?, caution? }` | `positive: [120,160]`, `negative: [5,30]`, `caution: [45,70]` (after top-level + merge)                                                    | OKLCH hue arcs for discovering semantic bases. Per-theme keys merge with top-level.                                |
+| `semanticColorRanges` | `{ positive?, negative?, caution? }` | `positive: [140,180]`, `negative: [5,30]`, `caution: [45,70]` (after top-level + merge)                                                    | OKLCH hue arcs for discovering semantic bases. Per-theme keys merge with top-level.                                |
 
 ## Roles
 
