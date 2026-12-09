@@ -1,11 +1,13 @@
 import { parseColor } from 'hextimator';
 import { useHextimatorTheme } from 'hextimator/react';
-import { Github, LongArrowRightDown, NavArrowRight } from 'iconoir-react';
+import { Github, NavArrowRight } from 'iconoir-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '../button';
+import { InteractiveCard } from '../interactive/interactive-card';
+import { ThemePreview } from '../theme-preview';
 import { registerColorCyclerStop } from './color-cycler-signal';
-import { ColorInput } from './color-input';
 import { ColorPicker } from './color-picker';
+import { HexField } from './hex-field';
 import { useColorCycler } from './use-color-cycler';
 
 function tryApplyColor(value: string, setColor: (c: string) => void) {
@@ -23,7 +25,6 @@ export function Hero() {
 	const { color: currentColor, setColor } = useHextimatorTheme();
 	const [initialColor] = useState(currentColor);
 	const [input, setInput] = useState('');
-	const [pickerOpen, setPickerOpen] = useState(false);
 
 	const themeTimeout = useRef<ReturnType<typeof setTimeout>>(undefined);
 	const applyValue = useCallback(
@@ -49,104 +50,58 @@ export function Hero() {
 		registerColorCyclerStop(stopAfterCurrent);
 	}, [stopAfterCurrent]);
 
-	const [showHint, setShowHint] = useState(true);
-
-	const handleClick = () => {
-		stop();
-		setPickerOpen(true);
-	};
-
-	const handleFocus = () => {
-		// Only open picker on focus if cycler is already stopped
-		// (prevents Safari's spurious focus events during value updates)
-		if (isActive) return;
-		setPickerOpen(true);
-	};
-
-	const handleGetStarted = () => {
-		stop();
-		setPickerOpen(true);
-	};
-
-	const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-		applyValue(e.target.value);
-		setShowHint(false);
-	};
-
-	const handlePickerSelect = useCallback(
-		(hex: string) => {
-			applyValue(hex);
-			setShowHint(false);
-		},
-		[applyValue],
-	);
-
-	const handleResume = () => {
-		setPickerOpen(false);
-		setShowHint(true);
-		restart(input);
-	};
-
 	return (
-		<section className="relative mt-12 md:mt-20 flex flex-col items-center text-center text-surface-foreground min-h-3/5 pt-6 px-6 gap-2 ">
-			<div
-				className="absolute -top-1 left-1/2 -translate-x-1/2 -ml-12 flex items-end gap-0.5 -rotate-3 pointer-events-none"
-				style={{
-					opacity: showHint ? 0.6 : 0,
-					transition: 'opacity 300ms ease-in-out',
-				}}
-			>
-				<span className="text-xs italic text-surface-foreground whitespace-nowrap">
-					pick any hex color
-				</span>
-				<LongArrowRightDown className="size-4" strokeWidth={1} />
-			</div>
-			<h1 className="sr-only">Hextimator: one color in, branded theme out</h1>
-			<div className="flex flex-col items-center">
-				<div className="flex flex-row gap-1 font-light text-4xl">
-					<span aria-hidden>One</span>
-					<ColorPicker
-						open={pickerOpen}
-						onOpenChange={setPickerOpen}
-						color={input}
-						onColorSelect={handlePickerSelect}
-						showResume={!isActive}
-						onResume={handleResume}
+		<section className="w-full max-w-5xl mx-auto px-6 mt-12 md:mt-20 grid gap-12 md:grid-cols-2 md:items-center text-surface-foreground">
+			<div className="flex flex-col gap-6">
+				<h1 className="font-light text-4xl md:text-5xl">
+					Theming for colors you{' '}
+					<strong className="font-extrabold text-surface-foreground-accent">
+						don't
+					</strong>{' '}
+					control.
+				</h1>
+				<p className="font-light max-w-sm">
+					Any brand color in. Light and dark themes out, with WCAG contrast on
+					every foreground.
+				</p>
+				<div className="flex flex-wrap gap-3">
+					<Button icon={NavArrowRight} href="#get-started">
+						Get started
+					</Button>
+					<Button
+						variant="ghost"
+						href="https://github.com/fgrgic/hextimator"
+						target="_blank"
+						rel="noopener noreferrer"
+						icon={Github}
 					>
-						<ColorInput
-							color={input}
-							onColorChange={handleInputChange}
-							onFocus={handleFocus}
-							onClick={handleClick}
-							cycling={isActive}
-						/>
-					</ColorPicker>
-					<span aria-hidden>in.</span>
-				</div>
-				<div className="flex flex-row gap-1 font-light text-4xl">
-					<span aria-hidden>Whole</span>
-					<span aria-hidden>theme</span>
-					<span aria-hidden>out.</span>
+						GitHub
+					</Button>
 				</div>
 			</div>
-			<p className="text-sm font-light max-w-xs">
-				Swap the brand color, and every shade, scale, and contrast ratio
-				regenerates itself.
-			</p>
-			<div className="flex flex-col gap-3 mt-4">
-				<Button icon={NavArrowRight} onClick={handleGetStarted}>
-					Get started
-				</Button>
-				<Button
-					variant="ghost"
-					href="https://github.com/fgrgic/hextimator"
-					target="_blank"
-					rel="noopener noreferrer"
-					icon={Github}
-				>
-					Star it on GitHub
-				</Button>
-			</div>
+			<InteractiveCard className="mx-0 mt-0 overflow-hidden">
+				<ColorPicker
+					className="-mx-4 -mt-4"
+					color={input}
+					initialColor={initialColor}
+					onColorSelect={applyValue}
+					onInteract={stop}
+				/>
+				<div className="flex flex-col gap-1">
+					<h2>Do your worst.</h2>
+					<p className="text-sm font-light">
+						This page re-themes and stays readable whatever color you pick.
+					</p>
+				</div>
+				<HexField
+					value={input}
+					cycling={isActive}
+					onEdit={stop}
+					onInput={applyValue}
+					onShuffle={() => restart(input)}
+				/>
+				<ThemePreview className="-mx-4 -mb-6 w-auto max-w-none rounded-none border-x-0 border-b-0 shadow-none" />
+			</InteractiveCard>
 		</section>
 	);
 }

@@ -1,8 +1,12 @@
 import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import { HextimatorStyle } from 'hextimator/react';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { defineConfig, type Plugin } from 'vite';
 import { vitePrerenderPlugin } from 'vite-prerender-plugin';
+import { DEFAULT_COLOR, landingDarkMode, landingStyle } from './src/landing-theme';
 
 function forceExitAfterPrerender(): Plugin {
 	return {
@@ -17,6 +21,22 @@ function forceExitAfterPrerender(): Plugin {
 // https://vite.dev/config/
 export default defineConfig({
 	plugins: [
+		{
+			name: 'landing-first-paint-theme',
+			transformIndexHtml: {
+				order: 'post',
+				handler(html) {
+					const palette = renderToStaticMarkup(
+						createElement(HextimatorStyle, {
+							color: DEFAULT_COLOR,
+							darkMode: landingDarkMode,
+							style: landingStyle,
+						}),
+					);
+					return html.replace('</head>', `${palette}\n  </head>`);
+				},
+			},
+		},
 		react(),
 		tailwindcss(),
 		vitePrerenderPlugin({

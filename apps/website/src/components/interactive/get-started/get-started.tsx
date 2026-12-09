@@ -3,7 +3,7 @@ import { InteractiveCard } from '../interactive-card';
 
 export function GetStarted() {
 	return (
-		<InteractiveCard className="flex flex-col gap-3 p-3">
+		<InteractiveCard className="flex min-w-0 flex-col gap-3 p-3">
 			<CodeSnippet
 				tabs={[
 					{ label: 'npm', prefix: '❯', code: 'npm install hextimator' },

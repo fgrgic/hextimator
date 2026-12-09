@@ -92,6 +92,17 @@ body {
 	overflow-x: hidden;
 }
 
+@supports (scrollbar-gutter: stable) {
+	html {
+		scrollbar-gutter: stable;
+	}
+
+	html body[data-scroll-locked] {
+		/* biome-ignore lint/complexity/noImportantStyles: The viewport already reserves the scrollbar space Radix compensates for. */
+		margin-right: 0 !important;
+	}
+}
+
 .cm-editor,
 .cm-editor * {
 	/* biome-ignore lint/complexity/noImportantStyles: CodeMirror injects inline styles that must be overridden */

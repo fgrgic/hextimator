@@ -17,7 +17,7 @@ You are shipping a B2B, B2B2C, or white-label app. Every tenant brings their own
 - **Let them pick any hex**. Now legal-pad yellow buttons become unreadable; cheeto tangerine toasts look identical to your warning state.
 - **Curate a palette**. Now you are telling a paying customer their brand color is not allowed.
 
-hextimator is option three. **One color in, whole theme out.** Light and dark, semantic roles and surfaces, WCAG contrast by default (AAA unless you opt down). Even for yellow. Palettes are built in OKLCH (gamut-mapped to sRGB); pure computation, SSR-friendly, with optional React and CLI.
+hextimator is option three. **Theming for colors you don't control.** Light and dark, semantic roles and surfaces, WCAG contrast by default (AAA unless you opt down). Even for yellow. Palettes are built in OKLCH (gamut-mapped to sRGB); pure computation, SSR-friendly, with optional React and CLI.
 
 ## Documentation
 

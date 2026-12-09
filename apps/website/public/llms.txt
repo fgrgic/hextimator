@@ -1,6 +1,6 @@
 # hextimator
 
-> One brand color in. A complete, accessible light + dark theme out.
+> Theming for colors you don't control. Any brand color in, an accessible light and dark theme out.
 
 Site: https://hextimator.com
 Playground: https://playground.hextimator.com

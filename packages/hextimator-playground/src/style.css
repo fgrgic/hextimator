@@ -83,6 +83,16 @@
 	overflow: auto;
 }
 
+.hxp-codemirror-container,
+.hxp-codemirror-container .cm-scroller {
+	scrollbar-width: none;
+}
+
+.hxp-codemirror-container::-webkit-scrollbar,
+.hxp-codemirror-container .cm-scroller::-webkit-scrollbar {
+	display: none;
+}
+
 .hxp-editor-error {
 	padding: 0.5rem 0.75rem;
 	font-size: 0.8rem;
