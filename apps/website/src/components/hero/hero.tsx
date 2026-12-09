@@ -54,7 +54,11 @@ export function Hero() {
 		<section className="w-full max-w-5xl mx-auto px-6 mt-12 md:mt-20 grid gap-12 md:grid-cols-2 md:items-center text-surface-foreground">
 			<div className="flex flex-col gap-6">
 				<h1 className="font-light text-4xl md:text-5xl">
-					Theming for colors you don't control.
+					Theming for colors you{' '}
+					<strong className="font-extrabold text-surface-foreground-accent">
+						don't
+					</strong>{' '}
+					control.
 				</h1>
 				<p className="font-light max-w-sm">
 					Any brand color in. Light and dark themes out, with WCAG contrast on

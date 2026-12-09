@@ -69,7 +69,7 @@ export function CodeSnippet({
 					tabs && activeTab === 0 ? 'rounded-sm rounded-tl-none' : 'rounded-sm',
 				)}
 			>
-				<div className="overflow-x-auto">
+				<div className="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
 					<div className="flex items-start gap-3 pr-8">
 						{activePrefix && (
 							<span className="select-none font-mono text-surface-foreground-accent">
@@ -88,7 +88,7 @@ export function CodeSnippet({
 				<button
 					type="button"
 					onClick={copy}
-					className="absolute top-2.5 right-4 cursor-pointer text-surface-foreground transition-opacity hover:text-surface-foreground pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100"
+					className="absolute top-1.5 right-2 cursor-pointer rounded-sm bg-surface-weak p-1 text-surface-foreground transition-opacity hover:text-surface-foreground pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100"
 					aria-label="Copy to clipboard"
 				>
 					{copied ? (
