@@ -73,8 +73,8 @@ function App() {
 					id="features"
 				>
 					<Section
-						title="Build the rules"
-						description="Configure lightness, chroma, and hue shifts for your palette. Save them as a theme, and any brand color produces a full palette with the same rules."
+						title="Your rules"
+						description="Set lightness, hue shift and background tint once. Every customer color follows them."
 						id="theme-preferences"
 					>
 						<ThemePreferences />

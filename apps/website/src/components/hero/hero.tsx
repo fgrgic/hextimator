@@ -57,8 +57,8 @@ export function Hero() {
 					Theming for colors you don't control.
 				</h1>
 				<p className="font-light max-w-sm">
-					Your customers bring a brand color. hextimator turns it into a light
-					and dark theme at runtime, with WCAG contrast on every foreground.
+					Any brand color in. Light and dark themes out, with WCAG contrast on
+					every foreground.
 				</p>
 				<div className="flex flex-wrap gap-3">
 					<Button icon={NavArrowRight} href="#get-started">
@@ -71,7 +71,7 @@ export function Hero() {
 						rel="noopener noreferrer"
 						icon={Github}
 					>
-						Star it on GitHub
+						GitHub
 					</Button>
 				</div>
 			</div>
@@ -86,8 +86,7 @@ export function Hero() {
 				<div className="flex flex-col gap-1">
 					<h2>Do your worst.</h2>
 					<p className="text-sm font-light">
-						Pick any color. This whole page re-themes from it and stays
-						readable.
+						Pick any color. This page re-themes and stays readable.
 					</p>
 				</div>
 				<HexField

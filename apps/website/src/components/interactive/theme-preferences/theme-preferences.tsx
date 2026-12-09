@@ -58,7 +58,7 @@ export function ThemePreferences() {
 			<h3>Adjust the theme</h3>
 
 			<RangeSlider
-				label="Lightness"
+				label="Lightness shift"
 				aria-label="Overall lightness adjustment for both light and dark themes"
 				value={lightnessOffset}
 				min={-0.2}
