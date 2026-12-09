@@ -180,7 +180,7 @@ export interface ThemeAdjustments {
 	};
 
 	/**
-	 * OKLCH hue arcs for semantic discovery. Defaults: positive [120,160], negative [5,30], caution [45,70].
+	 * OKLCH hue arcs for semantic discovery. Defaults: positive [140,180], negative [5,30], caution [45,70].
 	 */
 	semanticColorRanges?: {
 		positive?: [number, number];
