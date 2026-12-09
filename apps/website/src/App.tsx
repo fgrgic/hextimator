@@ -69,7 +69,7 @@ function App() {
 				<Hero />
 				<TeaserVideo />
 				<div
-					className="flex w-full min-w-0 max-w-5xl mx-auto mt-46 flex-col items-stretch gap-8 md:gap-16"
+					className="flex w-full min-w-0 max-w-5xl mx-auto mt-16 flex-col items-stretch gap-8 md:mt-46 md:gap-16"
 					id="features"
 				>
 					<Section

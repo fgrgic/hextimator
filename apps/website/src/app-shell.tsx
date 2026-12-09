@@ -1,14 +1,15 @@
 import { HextimatorProvider } from 'hextimator/react';
 import { StrictMode } from 'react';
 import App from './App.tsx';
+import { DEFAULT_COLOR, landingDarkMode, landingStyle } from './landing-theme';
 
 export function AppShell() {
 	return (
 		<StrictMode>
 			<HextimatorProvider
-				defaultColor="3b5bdb"
-				darkMode={{ type: 'media-or-class' }}
-				style={{ surfaceMaxChroma: 0.03, surfaceHueShift: 180 }}
+				defaultColor={DEFAULT_COLOR}
+				darkMode={landingDarkMode}
+				style={landingStyle}
 			>
 				<App />
 			</HextimatorProvider>
