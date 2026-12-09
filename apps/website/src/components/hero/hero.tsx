@@ -86,7 +86,7 @@ export function Hero() {
 				<div className="flex flex-col gap-1">
 					<h2>Do your worst.</h2>
 					<p className="text-sm font-light">
-						Pick any color. This page re-themes and stays readable.
+						This page re-themes and stays readable whatever color you pick.
 					</p>
 				</div>
 				<HexField
