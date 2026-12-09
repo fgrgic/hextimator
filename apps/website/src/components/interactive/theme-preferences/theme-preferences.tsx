@@ -84,7 +84,7 @@ export function ThemePreferences() {
 			<RangeSlider
 				label="Background hue shift"
 				aria-label="Hue shift applied to the background colors of both light and dark themes"
-				value={style?.surfaceHueShift ?? 0}
+				value={style?.surfaceHueShift ?? 180}
 				min={0}
 				max={360}
 				step={10}
@@ -96,7 +96,7 @@ export function ThemePreferences() {
 			<RangeSlider
 				label="Background max chroma"
 				aria-label="Maximum chroma allowed for background colors in both light and dark themes"
-				value={style?.surfaceMaxChroma ?? 0.01}
+				value={style?.surfaceMaxChroma ?? 0.03}
 				min={0}
 				max={0.1}
 				step={0.005}
@@ -143,8 +143,8 @@ export function ThemePreferences() {
 							...style?.dark,
 							baseLightness: undefined,
 						},
-						surfaceHueShift: 0,
-						surfaceMaxChroma: 0.01,
+						surfaceHueShift: 180,
+						surfaceMaxChroma: 0.03,
 					});
 				}}
 			>

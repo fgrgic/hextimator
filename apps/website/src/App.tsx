@@ -19,7 +19,6 @@ import { Button } from './components/button';
 import { Context7Chat } from './components/context7-chat';
 import { GetStarted } from './components/interactive/get-started';
 import { ThemeColorMeta } from './components/theme-color-meta';
-import { ThemePreview } from './components/theme-preview';
 import { themeColorToPlaygroundPathHex } from './utils/playground-url-hex';
 
 const externalLinkIcon = () => (
@@ -70,12 +69,9 @@ function App() {
 				<Hero />
 				<TeaserVideo />
 				<div
-					className="flex w-full min-w-0 max-w-5xl mx-auto flex-col items-stretch gap-8 md:gap-16"
+					className="flex w-full min-w-0 max-w-5xl mx-auto mt-46 flex-col items-stretch gap-8 md:gap-16"
 					id="features"
 				>
-					<div className="flex w-full min-w-0 justify-center mt-20 mb-14 px-4">
-						<ThemePreview className="min-w-0 max-w-full md:max-w-lg" />
-					</div>
 					<Section
 						title="Build the rules"
 						description="Configure lightness, chroma, and hue shifts for your palette. Save them as a theme, and any brand color produces a full palette with the same rules."
@@ -106,6 +102,7 @@ function App() {
 					<PlaygroundSection />
 					<Section
 						title="Get started"
+						id="get-started"
 						description="Add hextimator to your project and start building your theme. Use it for B2B2C SaaS, white-label platforms, no-code builders, CMS themes, multi-brand design systems."
 					>
 						<GetStarted />

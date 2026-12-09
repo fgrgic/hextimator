@@ -17,6 +17,6 @@ export function themeColorToPlaygroundPathHex(themeColor: string): string {
 		if (/^[0-9a-fA-F]{3,8}$/.test(stripped)) {
 			return stripped.toLowerCase();
 		}
-		return 'ff6677';
+		return '3b5bdb';
 	}
 }

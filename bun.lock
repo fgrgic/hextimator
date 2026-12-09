@@ -76,15 +76,15 @@
     },
     "packages/hextimate": {
       "name": "hextimate",
-      "version": "0.14.4",
+      "version": "0.15.3",
       "bin": "cli.js",
       "dependencies": {
-        "hextimator": "^0.14.4",
+        "hextimator": "^0.15.3",
       },
     },
     "packages/hextimator": {
       "name": "hextimator",
-      "version": "0.14.4",
+      "version": "0.15.3",
       "bin": {
         "hextimator": "./dist/cli.js",
         "hextimate": "./dist/cli.js",

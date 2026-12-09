@@ -31,7 +31,7 @@ You ship a B2B, B2B2C, or white-label app. Every tenant brings a brand color. Yo
 - **Let them pick any hex.** Legal-pad yellow buttons become unreadable. Cheeto tangerine toasts look like your warning state.
 - **Curate a palette.** You tell a paying customer their brand color is not allowed.
 
-hextimator is the third option. **One color in, whole theme out.** Light and dark. Semantic roles and surfaces. Foregrounds meet WCAG contrast by default (AAA unless you opt down). Even yellow.
+hextimator is the third option. **Theming for colors you don't control.** Light and dark. Semantic roles and surfaces. Foregrounds meet WCAG contrast by default (AAA unless you opt down). Even yellow.
 
 ## How it compares
 
