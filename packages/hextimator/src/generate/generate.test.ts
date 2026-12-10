@@ -927,7 +927,7 @@ describe('semantic colors for gray inputs', () => {
 		const { light, dark } = hextimate('#ff0000').format({
 			as: 'object',
 			colors: 'hex',
-		}) as Record<string, Record<string, string>>;
+		});
 		for (const pal of [light, dark]) {
 			expect(pal.positive).toBe('#00bda6');
 			expect(pal.negative).toBe('#ff82a2');
