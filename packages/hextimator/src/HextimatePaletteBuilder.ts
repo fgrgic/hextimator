@@ -10,6 +10,7 @@ import { toFlatKey } from './format/formatters';
 import { serializeColor } from './format/serializeColor';
 import type { TokenEntry } from './format/types';
 import { generate } from './generate';
+import { resolveMergedThemeAdjustments } from './generate/mergeThemeAdjustments';
 import {
 	isRoleForeground,
 	type SurfaceForegroundRoles,
@@ -1148,14 +1149,18 @@ export class HextimatePaletteBuilder {
 		const rawShift = this.options.hueShift ?? 0;
 		const clampedShift = clampHueShift(rawShift, totalVariants);
 		const hueShiftPerStep = isStrongSide ? clampedShift : -clampedShift;
-		const contrastTarget =
-			resolveContrastRatio(this.options.minContrastRatio) + CONTRAST_MARGIN;
 
-		for (const role of Object.keys(this.lightPalette)) {
-			for (const [palette, themeType] of [
-				[this.lightPalette, 'light'],
-				[this.darkPalette, 'dark'],
-			] as const) {
+		for (const [palette, themeType] of [
+			[this.lightPalette, 'light'],
+			[this.darkPalette, 'dark'],
+		] as const) {
+			const { minContrastRatio } = resolveMergedThemeAdjustments(
+				themeType,
+				this.options,
+			);
+			const contrastTarget =
+				resolveContrastRatio(minContrastRatio) + CONTRAST_MARGIN;
+			for (const role of Object.keys(palette)) {
 				const scale = palette[role];
 				const defaultOKLCH = convert(parse(scale.DEFAULT), 'oklch');
 				const foregroundOKLCH = convert(parse(scale.foreground), 'oklch');
@@ -1227,7 +1232,7 @@ export class HextimatePaletteBuilder {
 	/**
 	 * Distributes variants evenly between DEFAULT and the lightness boundary.
 	 * Uses (i+1)/(n+1) spacing so variants never sit exactly at the boundary,
-	 * preserving AAA contrast margin.
+	 * preserving the configured contrast margin.
 	 */
 	private redistributeVariants(
 		scale: ColorScale,
