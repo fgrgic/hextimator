@@ -695,6 +695,84 @@ describe('HextimatePaletteBuilder: addToken palette addressing', () => {
 		expect(result.light.surface).toBe(pin);
 	});
 
+	it('derives strong, weak, and custom variants from a pinned DEFAULT', () => {
+		const theme = {
+			roles: { accent: { generate: 'accent' as const } },
+			variants: [{ name: 'hover', placement: { from: 'strong' } }],
+		};
+		const before = formatObject(hextimate('#3b82f6', theme));
+		const pinned = formatObject(
+			hextimate('#3b82f6', {
+				...theme,
+				tokens: [{ name: 'accent.DEFAULT', value: '#ff0000' }],
+			}),
+		);
+		for (const mode of ['light', 'dark'] as const) {
+			const palette = pinned[mode];
+			expect(palette.accent).toBe('#ff0000');
+			for (const key of ['accent-strong', 'accent-weak', 'accent-hover']) {
+				expect(palette[key]).not.toBe(before[mode][key]);
+				const color = parseColor(palette[key]);
+				const hue = convertColor(color, 'oklch').h;
+				expect(hue).toBeCloseTo(29, -1);
+				expect(
+					calculateContrast(color, parseColor(palette['accent-foreground'])),
+				).toBeGreaterThanOrEqual(7);
+			}
+		}
+	});
+
+	it('keeps pins and maximizes contrast when a target is unreachable', () => {
+		const theme = {
+			roles: { accent: { generate: 'accent' as const } },
+			variants: [{ name: 'hover', placement: { from: 'strong' } }],
+			style: { minContrastRatio: 12 },
+		};
+		const base = { name: 'accent.DEFAULT', value: '#888888' };
+		const foreground = { name: 'accent.foreground', value: '#777777' };
+		const result = formatObject(
+			hextimate('#3b82f6', { ...theme, tokens: [base, foreground] }),
+		);
+		const reversed = formatObject(
+			hextimate('#3b82f6', { ...theme, tokens: [foreground, base] }),
+		);
+		expect(result).toEqual(reversed);
+		for (const palette of [result.light, result.dark]) {
+			expect(palette.accent).toBe(base.value);
+			expect(palette['accent-foreground']).toBe(foreground.value);
+			expect(palette['accent-strong']).toBe('#000000');
+			expect(palette['accent-weak']).toBe('#000000');
+			expect(palette['accent-hover']).toBe('#000000');
+			expect(palette['accent-foreground-weak']).toBe('#000000');
+		}
+	});
+
+	it('updates variants from a pinned strong and preserves pinned descendants', () => {
+		const builder = hextimate('#3b82f6')
+			.addVariant('hover', { from: 'strong' })
+			.addVariant('pressed', { from: 'hover', emphasis: 0.02 })
+			.addVariant('mid', { between: ['strong', 'hover'] });
+		const before = formatObject(builder);
+		builder.addToken('accent.strong', '#ff0000');
+		const pinned = formatObject(builder);
+		for (const mode of ['light', 'dark'] as const) {
+			expect(pinned[mode]['accent-strong']).toBe('#ff0000');
+			for (const key of ['accent-hover', 'accent-pressed', 'accent-mid']) {
+				expect(pinned[mode][key]).not.toBe(before[mode][key]);
+			}
+		}
+
+		builder
+			.addToken('accent.hover', '#123456')
+			.addToken('accent.DEFAULT', '#ff8800')
+			.addVariant('extra', { from: 'hover' });
+		const repinned = formatObject(builder);
+		for (const palette of [repinned.light, repinned.dark]) {
+			expect(palette['accent-strong']).toBe('#ff0000');
+			expect(palette['accent-hover']).toBe('#123456');
+		}
+	});
+
 	it('surface.DEFAULT pin keeps foreground-weak at the contrast target', () => {
 		const result = formatObject(
 			hextimate('#1C2E44', {

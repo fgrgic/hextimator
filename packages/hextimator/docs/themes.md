@@ -115,12 +115,12 @@ tokens: [
 - `lightness`, `chroma`, and `hue` are fixed offsets in OKLCH.
 - `emphasis` moves toward more contrast (positive) or less (negative). It flips between light and dark, so one value works in both.
 - `{ light, dark }` sets a value per mode.
-- A dotted name such as `surface.strong` overrides a generated color before anything derives from it. A kebab name that matches a generated token, such as `surface-strong`, throws.
+- A dotted name such as `surface.strong` pins a palette color to the value you provide. Unpinned variants that depend on it are recalculated. Pinning `DEFAULT` also rebuilds `strong` and `weak` around that color. A kebab name that matches a generated token, such as `surface-strong`, throws.
 - `{ generate: "brand-exact" }` is your input color unchanged. `{ generate: "brand-exact-foreground" }` is readable text on it.
 
 ## Order
 
-hextimator applies a theme in a fixed order: generated roles, then other roles, then variants, then tokens. A derived role can reference only the built-in variants. Tokens can reference any variant.
+hextimator applies a theme in a fixed order: generated roles, then other roles, then variants, then tokens. A derived role can reference only the built-in variants. Tokens can reference any variant. Palette pins update dependent variants as they are applied. Pinned colors are used as given. Recalculated variants meet `minContrastRatio` against their foreground (or against `DEFAULT` for foreground variants) when possible. When the target is unreachable, they use the highest available contrast.
 
 ## Extending
 

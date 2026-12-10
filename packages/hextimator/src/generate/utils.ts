@@ -766,6 +766,41 @@ function ensureContrast(
 	return { ...variant, l: (lo + hi) / 2 };
 }
 
+export function constrainPinnedVariantContrast(
+	color: OKLCH,
+	against: OKLCH,
+	target: number,
+): OKLCH {
+	if (calculateContrast(color, against) >= target + CONTRAST_MARGIN) {
+		return color;
+	}
+
+	let closest: OKLCH | undefined;
+	let best = color;
+	for (const endpoint of [0, 1]) {
+		const extreme = { ...color, l: endpoint };
+		const contrast = calculateContrast(extreme, against);
+		if (contrast > calculateContrast(best, against)) best = extreme;
+		if (contrast < target) continue;
+
+		const bufferedTarget = Math.min(contrast, target + CONTRAST_MARGIN);
+		let fail = color.l;
+		let pass = endpoint;
+		for (let i = 0; i < 24; i++) {
+			const mid = (fail + pass) / 2;
+			if (calculateContrast({ ...color, l: mid }, against) >= bufferedTarget) {
+				pass = mid;
+			} else {
+				fail = mid;
+			}
+		}
+		if (!closest || Math.abs(pass - color.l) < Math.abs(closest.l - color.l)) {
+			closest = { ...color, l: pass };
+		}
+	}
+	return closest ?? best;
+}
+
 export function calculateContrast(colorA: Color, colorB: Color): number {
 	const luminance = (color: Color): number => {
 		const { r, g, b } = convert(color, 'linear-rgb');
