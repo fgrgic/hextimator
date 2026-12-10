@@ -802,7 +802,7 @@ export function constrainPinnedVariantContrast(
 		const threshold = Math.min(contrast, bufferedTarget);
 		let fail = color.l;
 		let pass = extreme;
-		for (let i = 0; i < 24; i++) {
+		for (let i = 0; i < 16; i++) {
 			const candidate = { ...color, l: (fail + pass.l) / 2 };
 			if (contrastWith(candidate) >= threshold) {
 				pass = candidate;

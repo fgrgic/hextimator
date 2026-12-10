@@ -225,52 +225,38 @@ export class HextimatePaletteBuilder {
 			if (isGeneratedRole(role)) continue;
 			this.applyRole(name, 'color' in role ? role.color : role);
 		}
-		const pins = this.applyThemeTokens();
-		for (const { name, placement } of theme.variants ?? []) {
-			this.applyVariant(name, placement, pins?.roles);
-			if (!pins?.deferred.size) continue;
-			for (const [coordinate, value] of pins.deferred) {
-				const dot = coordinate.indexOf('.');
-				const role = coordinate.slice(0, dot);
-				const variant = coordinate.slice(dot + 1);
-				if (
-					this.lightPalette[role]?.[variant] === undefined ||
-					this.referencesGeneratedVariant(value, pins.variantNames)
-				)
-					continue;
-				const lightBase = this.lightPalette[role].DEFAULT;
-				const darkBase = this.darkPalette[role].DEFAULT;
-				const rolePins = this.setThemePin(
-					coordinate,
-					role,
-					variant,
-					value,
-					pins.roles,
-				);
-				if (variant === 'DEFAULT' || variant === 'foreground') {
-					for (const [scale, mode, base] of [
-						[this.lightPalette[role], 'light', lightBase],
-						[this.darkPalette[role], 'dark', darkBase],
-					] as const) {
-						this.pinnedBaseScale(scale, rolePins, mode, base);
-						for (const { name } of theme.variants ?? []) {
-							if (rolePins.has(name) || scale[name] === undefined) continue;
-							scale[name] = this.constrainThemeVariant(
-								pins.roles,
-								role,
-								scale,
-								mode,
-								convert(parse(scale[name]), 'oklch'),
-								this.foregroundAnchoredVariants.has(name),
-							);
-						}
-					}
-				}
-				pins.deferred.delete(coordinate);
+		let pending: Map<string, TokenValue> | undefined;
+		let surfaceRoles: SurfaceForegroundRoles | undefined;
+		for (const { name, value } of theme.tokens ?? []) {
+			const resolved = this.resolveThemeToken(value);
+			const [role, variant] = name.split('.');
+			if (!name.includes('.')) {
+				this.standaloneTokens.push({ name, value: resolved });
+				continue;
 			}
+			surfaceRoles ??= this.surfaceForegroundRoles();
+			if (
+				name === `${role}.${variant}` &&
+				isRoleForeground(surfaceRoles, role, variant)
+			) {
+				this.foregroundOverrides.set(name, resolved);
+				continue;
+			}
+			pending ??= new Map();
+			pending.set(name, resolved);
 		}
-		for (const [coordinate, value] of pins?.deferred ?? []) {
-			this.applyToken(coordinate, value);
+
+		const pins: ThemePins | undefined = pending && new Map();
+		if (pending && pins) {
+			this.resolveThemePins(pending, pins, true);
+			this.resolveThemePins(pending, pins);
+		}
+		for (const { name, placement } of theme.variants ?? []) {
+			this.applyVariant(name, placement, pins);
+			if (pending?.size && pins) this.resolveThemePins(pending, pins);
+		}
+		for (const [name, value] of pending ?? []) {
+			this.applyPalettePin(name, value);
 		}
 		if (theme.format || theme.variantNames) {
 			this.presetFormatDefaults = {
@@ -280,181 +266,130 @@ export class HextimatePaletteBuilder {
 		}
 	}
 
-	private applyThemeTokens() {
-		const theme = this.theme;
-		let pins:
-			| {
-					roles: ThemePins;
-					generatedBases: Map<string, { light: ColorInput; dark: ColorInput }>;
-					deferred: Map<string, TokenValue>;
-					variantNames: string[];
-			  }
-			| undefined;
-		const derivedPins = new Map<string, TokenValue>();
-		let surfaceRoles: SurfaceForegroundRoles | undefined;
-		for (const token of theme.tokens ?? []) {
-			const value = this.resolveThemeToken(token.value);
-			const dot = token.name.indexOf('.');
-			if (dot < 0) {
-				this.standaloneTokens.push({ name: token.name, value });
-				continue;
-			}
-			const role = token.name.slice(0, dot);
-			const variant = token.name.slice(dot + 1);
-			pins ??= {
-				roles: new Map(),
-				generatedBases: new Map(),
-				deferred: new Map(),
-				variantNames: theme.variants?.map(({ name }) => name) ?? [],
-			};
-			surfaceRoles ??= this.surfaceForegroundRoles();
-			const isSurfaceForeground = isRoleForeground(surfaceRoles, role, variant);
-			if (
-				!role ||
-				!variant ||
-				!this.lightPalette[role] ||
-				(this.lightPalette[role][variant] === undefined &&
-					!pins.variantNames.includes(variant) &&
-					!isSurfaceForeground)
-			) {
-				this.applyPalettePin(token.name, value);
-				continue;
-			}
-
-			derivedPins.delete(token.name);
-			pins.deferred.delete(token.name);
-			if (this.referencesGeneratedVariant(value, pins.variantNames)) {
-				pins.deferred.set(token.name, value);
-				continue;
-			}
-			if (
-				variant !== 'DEFAULT' &&
-				variant !== 'foreground' &&
-				this.isDerivedThemePin(value)
-			) {
-				derivedPins.set(token.name, value);
-				continue;
-			}
-
-			if (variant === 'DEFAULT' && !pins.generatedBases.has(role)) {
-				pins.generatedBases.set(role, {
-					light: this.lightPalette[role].DEFAULT,
-					dark: this.darkPalette[role].DEFAULT,
-				});
-			}
-			this.setThemePin(
-				token.name,
-				role,
-				variant,
-				value,
-				pins.roles,
-				isSurfaceForeground,
-			);
-		}
-		if (pins) {
-			for (const [role, rolePins] of pins.roles) {
-				this.pinnedBaseScale(
-					this.lightPalette[role],
-					rolePins,
-					'light',
-					pins.generatedBases.get(role)?.light,
-				);
-				this.pinnedBaseScale(
-					this.darkPalette[role],
-					rolePins,
-					'dark',
-					pins.generatedBases.get(role)?.dark,
-				);
-			}
-			for (const [coordinate, value] of derivedPins) {
-				const dot = coordinate.indexOf('.');
-				const role = coordinate.slice(0, dot);
-				const variant = coordinate.slice(dot + 1);
-				this.setThemePin(
-					coordinate,
-					role,
-					variant,
-					value,
-					pins.roles,
-					surfaceRoles && isRoleForeground(surfaceRoles, role, variant),
-				);
-			}
-		}
-		return pins;
-	}
-
-	private setThemePin(
-		coordinate: string,
-		role: string,
-		variant: string,
-		value: TokenValue,
+	private resolveThemePins(
+		pending: Map<string, TokenValue>,
 		pins: ThemePins,
-		isSurfaceForeground = false,
-	): Set<string> {
-		const light = convert(
-			this.resolveTokenValue(value, 'light', this.lightPalette),
-			'oklch',
-		);
-		const dark = convert(
-			this.resolveTokenValue(value, 'dark', this.darkPalette),
-			'oklch',
-		);
-		if (isSurfaceForeground) {
-			this.foregroundOverrides.set(coordinate, { light, dark });
-		}
-		const rolePins = pins.get(role) ?? new Set<string>();
-		rolePins.add(variant);
-		pins.set(role, rolePins);
-		this.lightPalette[role][variant] = light;
-		this.darkPalette[role][variant] = dark;
-		this.pinnedCoordinates.add(coordinate);
-		return rolePins;
-	}
-
-	private isDerivedThemePin(value: TokenValue): boolean {
-		if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-			return false;
-		}
-		if ('light' in value && 'dark' in value) {
-			return (
-				this.isDerivedThemePin(value.light) ||
-				this.isDerivedThemePin(value.dark)
+		anchorsOnly = false,
+	): void {
+		const bases = new Map<string, [ColorInput, ColorInput]>();
+		const resolving = new Set<string>();
+		const resolve = (coordinate: string): boolean => {
+			const value = pending.get(coordinate);
+			if (value === undefined) return true;
+			const dot = coordinate.indexOf('.');
+			const role = coordinate.slice(0, dot);
+			const variant = coordinate.slice(dot + 1);
+			const light = this.lightPalette[role];
+			const dark = this.darkPalette[role];
+			const exists = light?.[variant] !== undefined;
+			const declared = this.theme.variants?.some(
+				({ name }) => name === variant,
 			);
+			if (
+				(!exists && !declared) ||
+				!light ||
+				!dark ||
+				resolving.has(coordinate)
+			) {
+				return false;
+			}
+
+			resolving.add(coordinate);
+			const ready = (mode: ThemeType) => {
+				const source = this.themePinSource(value, mode, new Set());
+				if (!source) return true;
+				const [sourceRole, sourceVariant = 'DEFAULT'] = source.split('.');
+				const sourceCoordinate = `${sourceRole}.${sourceVariant}`;
+				return (
+					(sourceCoordinate === coordinate || resolve(sourceCoordinate)) &&
+					(mode === 'light' ? this.lightPalette : this.darkPalette)[
+						sourceRole
+					]?.[sourceVariant] !== undefined
+				);
+			};
+			const canResolve = ready('light') && ready('dark');
+			resolving.delete(coordinate);
+			if (!canResolve) return false;
+
+			const lightPin = convert(
+				this.resolveTokenValue(value, 'light', this.lightPalette),
+				'oklch',
+			);
+			const darkPin = convert(
+				this.resolveTokenValue(value, 'dark', this.darkPalette),
+				'oklch',
+			);
+			if (
+				(variant === 'DEFAULT' || variant === 'foreground') &&
+				!bases.has(role)
+			) {
+				bases.set(role, [light.DEFAULT, dark.DEFAULT]);
+			}
+			light[variant] = lightPin;
+			dark[variant] = darkPin;
+			const rolePins = pins.get(role) ?? new Set<string>();
+			rolePins.add(variant);
+			pins.set(role, rolePins);
+			this.pinnedCoordinates.add(coordinate);
+			pending.delete(coordinate);
+			return true;
+		};
+
+		for (const coordinate of pending.keys()) {
+			if (
+				anchorsOnly &&
+				!coordinate.endsWith('.DEFAULT') &&
+				!coordinate.endsWith('.foreground')
+			)
+				continue;
+			resolve(coordinate);
 		}
-		return 'from' in value;
+		for (const [role, [lightBase, darkBase]] of bases) {
+			const rolePins = pins.get(role);
+			if (!rolePins) continue;
+			for (const [scale, mode, base] of [
+				[this.lightPalette[role], 'light', lightBase],
+				[this.darkPalette[role], 'dark', darkBase],
+			] as const) {
+				this.pinnedBaseScale(scale, rolePins, mode, base);
+				for (const { name, placement } of this.theme.variants ?? []) {
+					if (rolePins.has(name) || scale[name] === undefined) continue;
+					const foreground =
+						'from' in placement
+							? this.isForegroundVariant(placement.from)
+							: placement.between.every((variant) =>
+									this.isForegroundVariant(variant),
+								);
+					scale[name] = this.constrainThemeVariant(
+						pins,
+						role,
+						scale,
+						mode,
+						convert(parse(scale[name]), 'oklch'),
+						foreground,
+					);
+				}
+			}
+		}
 	}
 
-	private referencesGeneratedVariant(
+	private themePinSource(
 		value: TokenValue,
-		variantNames: readonly string[],
-		aliases: readonly string[] = [],
-	): boolean {
-		if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-			return false;
-		}
+		mode: ThemeType,
+		seen: Set<string>,
+	): string | undefined {
+		if (typeof value !== 'object' || value === null || Array.isArray(value))
+			return;
 		if ('light' in value && 'dark' in value) {
-			return (
-				this.referencesGeneratedVariant(value.light, variantNames, aliases) ||
-				this.referencesGeneratedVariant(value.dark, variantNames, aliases)
-			);
+			return this.themePinSource(value[mode], mode, seen);
 		}
-		if (!('from' in value)) return false;
-		const [role, variant = 'DEFAULT'] = value.from.split('.');
-		if (this.lightPalette[role]) {
-			return (
-				this.lightPalette[role][variant] === undefined &&
-				variantNames.includes(variant)
-			);
-		}
+		if (!('from' in value)) return;
+		const [role] = value.from.split('.');
+		if (this.lightPalette[role]) return value.from;
 		const alias = this.standaloneTokens.find(({ name }) => name === role);
-		return (
-			!!alias &&
-			!aliases.includes(role) &&
-			this.referencesGeneratedVariant(alias.value, variantNames, [
-				...aliases,
-				role,
-			])
-		);
+		if (!alias || seen.has(role)) return;
+		seen.add(role);
+		return this.themePinSource(alias.value, mode, seen);
 	}
 
 	private pinnedBaseScale(
@@ -1042,7 +977,7 @@ export class HextimatePaletteBuilder {
 			if (sideVariants) {
 				sideVariants.push(name);
 				this.redistributeAllScales(sideVariants, pins);
-				this.recomputeBetweenVariants(pins);
+				this.recomputeBetweenVariants(sideVariants, pins);
 			}
 
 			// Apply optional offsets (chroma, hue) after redistribution
@@ -1054,7 +989,14 @@ export class HextimatePaletteBuilder {
 					for (const role of Object.keys(palette)) {
 						if (pins?.get(role)?.has(name)) continue;
 						const scale = palette[role];
-						if (!chromaOffset && !hueOffset && !pins?.has(role)) continue;
+						if (
+							!chromaOffset &&
+							!hueOffset &&
+							(!pins?.has(role) ||
+								(sideVariants &&
+									this.canRedistribute(sideVariants, pins.get(role))))
+						)
+							continue;
 						const oklch = convert(parse(scale[name]), 'oklch');
 						scale[name] = this.constrainThemeVariant(pins, role, scale, mode, {
 							...oklch,
@@ -1080,6 +1022,9 @@ export class HextimatePaletteBuilder {
 						scale,
 						mode,
 						this.computeBetweenVariant(scale, ...placement.between),
+						placement.between.every((variant) =>
+							this.isForegroundVariant(variant),
+						),
 					);
 				}
 			}
@@ -1144,6 +1089,14 @@ export class HextimatePaletteBuilder {
 			color,
 			convert(parse(isForeground ? scale.DEFAULT : scale.foreground), 'oklch'),
 			this.themeContrastTarget(mode),
+		);
+	}
+
+	private isForegroundVariant(name: string): boolean {
+		return (
+			name === 'foreground' ||
+			name === 'foreground-weak' ||
+			this.foregroundAnchoredVariants.has(name)
 		);
 	}
 
@@ -1492,6 +1445,13 @@ export class HextimatePaletteBuilder {
 		return isTowardForeground ? this.strongSideVariants : this.weakSideVariants;
 	}
 
+	private canRedistribute(
+		side: readonly string[],
+		pins?: ReadonlySet<string>,
+	): boolean {
+		return !pins || !side.some((variant) => pins.has(variant));
+	}
+
 	private redistributeAllScales(
 		sideVariants: readonly string[],
 		pins?: ThemePins,
@@ -1508,13 +1468,7 @@ export class HextimatePaletteBuilder {
 
 		for (const role of Object.keys(this.lightPalette)) {
 			const rolePins = pins?.get(role);
-			if (
-				rolePins &&
-				(rolePins.has('DEFAULT') ||
-					rolePins.has('foreground') ||
-					sideVariants.some((variant) => rolePins.has(variant)))
-			)
-				continue;
+			if (!this.canRedistribute(sideVariants, rolePins)) continue;
 			for (const [palette, themeType] of [
 				[this.lightPalette, 'light'],
 				[this.darkPalette, 'dark'],
@@ -1583,6 +1537,7 @@ export class HextimatePaletteBuilder {
 					foregroundOKLCH,
 					contrastTarget,
 					rolePins,
+					rolePins && this.themeContrastTarget(themeType),
 				);
 			}
 		}
@@ -1602,6 +1557,7 @@ export class HextimatePaletteBuilder {
 		foregroundOKLCH?: OKLCH,
 		contrastTarget?: number,
 		rolePins?: ReadonlySet<string>,
+		pinnedTarget?: number,
 	): void {
 		if (sideVariants.length < 1) return;
 
@@ -1631,6 +1587,14 @@ export class HextimatePaletteBuilder {
 				h: newH,
 			};
 
+			if (pinnedTarget !== undefined && foregroundOKLCH) {
+				scale[variantName] = constrainPinnedVariantContrast(
+					variant,
+					foregroundOKLCH,
+					pinnedTarget,
+				);
+				continue;
+			}
 			if (
 				hueShiftPerStep !== 0 &&
 				foregroundOKLCH &&
@@ -1659,14 +1623,19 @@ export class HextimatePaletteBuilder {
 		}
 	}
 
-	private recomputeBetweenVariants(pins?: ThemePins): void {
+	private recomputeBetweenVariants(
+		side: readonly string[],
+		pins?: ThemePins,
+	): void {
 		for (const bv of this.betweenVariants) {
 			for (const [palette, mode] of [
 				[this.lightPalette, 'light'],
 				[this.darkPalette, 'dark'],
 			] as const) {
 				for (const role of Object.keys(palette)) {
-					if (pins?.get(role)?.has(bv.name)) continue;
+					const rolePins = pins?.get(role);
+					if (rolePins?.has(bv.name) || !this.canRedistribute(side, rolePins))
+						continue;
 					const scale = palette[role];
 					scale[bv.name] = this.constrainThemeVariant(
 						pins,
@@ -1674,6 +1643,7 @@ export class HextimatePaletteBuilder {
 						scale,
 						mode,
 						this.computeBetweenVariant(scale, ...bv.refs),
+						bv.refs.every((variant) => this.isForegroundVariant(variant)),
 					);
 				}
 			}

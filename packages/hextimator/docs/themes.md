@@ -120,7 +120,7 @@ tokens: [
 
 ## Order
 
-Hextimator builds the generated roles and then the other roles. It applies palette pins before deriving variants and resolves standalone tokens when formatting. A derived role can reference the built-in variants. A pin that references a generated custom variant takes effect once its source and destination exist. Later variants derive from that pin.
+Hextimator builds the generated roles and then the other roles. It applies palette pins before deriving variants and resolves standalone tokens when formatting. A derived role can reference the built-in variants. A pin that references a custom variant takes effect once that variant exists. Later variants derive from the pin. If the source variant needs the pinned color to generate, Hextimator uses the generated color for that step and applies the exact override once the source exists. Surface foreground overrides resolve when formatting.
 
 Pinned colors are used as given. Generated colors in a pinned role meet `minContrastRatio` when a passing color exists. If the pins make the target unreachable, generated colors use the highest available contrast.
 

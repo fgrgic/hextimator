@@ -1746,6 +1746,89 @@ describe('ThemeDefinition palette pins', () => {
 		}
 	});
 
+	it('resolves generated surface foreground overrides when formatting', () => {
+		const result = formatObject(
+			hextimate('#3b82f6', {
+				roles: {
+					surface: { generate: 'surface' },
+					accent: { generate: 'accent' },
+					positive: { generate: 'positive' },
+				},
+				tokens: [
+					{
+						name: 'surface.foreground-positive',
+						value: { from: 'surface.foreground-accent' },
+					},
+				],
+			}),
+		);
+		for (const palette of [result.light, result.dark]) {
+			expect(palette['surface-foreground-positive']).toBe(
+				palette['surface-foreground-accent'],
+			);
+		}
+	});
+
+	it('checks variants between two foregrounds against the pinned background', () => {
+		const result = formatObject(
+			hextimate('#3b82f6', {
+				roles: theme.roles,
+				style: { minContrastRatio: 'AA' },
+				variants: [
+					{
+						name: 'detail',
+						placement: { between: ['foreground', 'foreground-weak'] },
+					},
+				],
+				tokens: [{ name: 'accent.DEFAULT', value: '#ff8080' }],
+			}),
+		);
+		for (const palette of [result.light, result.dark]) {
+			expect(
+				calculateContrast(
+					parseColor(palette['accent-detail']),
+					parseColor(palette.accent),
+				),
+			).toBeGreaterThanOrEqual(4.5);
+		}
+	});
+
+	it('resolves a derived strong pin before copying it into DEFAULT', () => {
+		const result = formatObject(
+			hextimate('#3b82f6', {
+				roles: theme.roles,
+				tokens: [
+					{ name: 'fixed', value: '#ff8080' },
+					{ name: 'accent.strong', value: { from: 'fixed' } },
+					{ name: 'accent.DEFAULT', value: { from: 'accent.strong' } },
+				],
+			}),
+		);
+		for (const palette of [result.light, result.dark]) {
+			expect(palette.accent).toBe('#ff8080');
+			expect(palette['accent-strong']).toBe('#ff8080');
+		}
+	});
+
+	it('keeps three distinct strong-side steps around a DEFAULT pin', () => {
+		const result = formatObject(
+			hextimate('#3b82f6', {
+				...theme,
+				variants: [
+					...(theme.variants ?? []),
+					{ name: 'pressed', placement: { from: 'hover' } },
+				],
+				tokens: [{ name: 'accent.DEFAULT', value: '#ff8080' }],
+			}),
+		);
+		const colors = [
+			result.light['accent-strong'],
+			result.light['accent-hover'],
+			result.light['accent-pressed'],
+		];
+		expect(new Set(colors).size).toBe(3);
+	});
+
 	it('meets per-mode contrast targets for generated variants around pins', () => {
 		const result = formatObject(
 			hextimate('#3b82f6', {
