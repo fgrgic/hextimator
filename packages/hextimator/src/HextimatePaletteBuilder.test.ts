@@ -787,6 +787,21 @@ describe('HextimatePaletteBuilder: addToken palette addressing', () => {
 		expect(after).toEqual(before);
 	});
 
+	it('rebuilds strong around a DEFAULT pinned after simulate', () => {
+		const result = formatObject(
+			hextimate('#3b82f6')
+				.simulate('protanopia')
+				.addToken('accent.DEFAULT', '#e01010'),
+		);
+		for (const mode of ['light', 'dark'] as const) {
+			const strong = convertColor(
+				parseColor(result[mode]['accent-strong']),
+				'oklch',
+			);
+			expect(strong.h).toBeCloseTo(29, -1);
+		}
+	});
+
 	it('surface.DEFAULT pin keeps foreground-weak at the contrast target', () => {
 		const result = formatObject(
 			hextimate('#1C2E44', {

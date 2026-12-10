@@ -194,6 +194,7 @@ export class HextimatePaletteBuilder {
 	private readonly palettePins = new Map<string, Map<string, PalettePin>>();
 	private readonly roleBases = new Map<string, RoleBase>();
 	private readonly layoutLog: LayoutStep[] = [];
+	private readonly staleRoles = new Set<string>();
 	private presetFormatDefaults?: HextimateFormatOptions;
 
 	constructor(color: Color, theme: ThemeDefinition = baseTheme) {
@@ -246,6 +247,7 @@ export class HextimatePaletteBuilder {
 			});
 		}
 		this.layoutLog.length = 0;
+		this.staleRoles.clear();
 		this.presetFormatDefaults = undefined;
 		this.applyTheme();
 	}
@@ -655,6 +657,7 @@ export class HextimatePaletteBuilder {
 	}
 
 	private outputPalette(theme: 'light' | 'dark'): HextimatePalette {
+		this.ensureBuilt();
 		const palette = surfaceForegrounds(
 			theme === 'light' ? this.lightPalette : this.darkPalette,
 			theme,
@@ -672,6 +675,7 @@ export class HextimatePaletteBuilder {
 	}
 
 	private applyRole(name: string, color: ColorInput | DerivedToken): void {
+		if (this.isDerivedToken(color)) this.ensureBuilt();
 		const parsedColor = this.isDerivedToken(color)
 			? this.resolveDerivedToken(color, this.lightPalette, 'light')
 			: parse(color);
@@ -685,7 +689,7 @@ export class HextimatePaletteBuilder {
 			}),
 		);
 		this.roleBases.set(name, { light, dark, start: this.layoutLog.length });
-		this.rebuildRole(name);
+		this.staleRoles.add(name);
 	}
 
 	private palettesByMode() {
@@ -697,12 +701,12 @@ export class HextimatePaletteBuilder {
 
 	private applyVariant(name: string, placement: VariantPlacement): void {
 		this.layoutLog.push({ kind: 'variant', name, placement });
-		for (const role of this.roleBases.keys()) this.rebuildRole(role);
+		for (const role of this.roleBases.keys()) this.staleRoles.add(role);
 	}
 
 	private applyTransform(transform: PaletteTransform): void {
 		this.layoutLog.push({ kind: 'transform', transform });
-		for (const role of this.roleBases.keys()) this.rebuildRole(role);
+		for (const role of this.roleBases.keys()) this.staleRoles.add(role);
 	}
 
 	private placeVariant(
@@ -842,6 +846,12 @@ export class HextimatePaletteBuilder {
 			);
 		}
 
+		if (
+			this.isDerivedToken(value) ||
+			this.palettesByMode().some(([palette]) => !palette[role]?.[variant])
+		) {
+			this.ensureBuilt();
+		}
 		for (const palette of [this.lightPalette, this.darkPalette]) {
 			const scale = palette[role];
 			if (!scale) {
@@ -862,7 +872,25 @@ export class HextimatePaletteBuilder {
 		const pins = this.palettePins.get(role) ?? new Map<string, PalettePin>();
 		pins.set(variant, { light, dark, at: this.layoutLog.length });
 		this.palettePins.set(role, pins);
-		this.rebuildRole(role);
+		this.staleRoles.add(role);
+	}
+
+	/** Rebuilds stale roles. The sample role goes first because `getSideFor` reads it. */
+	private ensureBuilt(): void {
+		if (this.staleRoles.size === 0) return;
+		const sample = this.sampleRole();
+		const roles = [...this.staleRoles].sort(
+			(a, b) => Number(b === sample) - Number(a === sample),
+		);
+		for (const role of roles) {
+			this.rebuildRole(role);
+			this.staleRoles.delete(role);
+		}
+	}
+
+	private sampleRole(): string | undefined {
+		const surface = this.surfaceForegroundRoles().surface;
+		return [...this.roleBases.keys()].find((role) => role !== surface);
 	}
 
 	/**
@@ -877,23 +905,24 @@ export class HextimatePaletteBuilder {
 		const spacingPins = new Map(
 			[...pins].filter(([name]) => name === 'DEFAULT' || name === 'foreground'),
 		);
+		const outputs: ScaleRef[] = [];
 		const refs = this.palettesByMode().flatMap(([, mode]) => {
-			const spacing: ScaleRef = {
-				mode,
-				pins: spacingPins,
-				scale: this.pinnedBaseScale(base[mode], spacingPins, mode),
-			};
 			const output: ScaleRef = {
 				mode,
 				pins,
 				scale: this.pinnedBaseScale(base[mode], pins, mode),
-				spacing,
 			};
-			return [spacing, output];
+			outputs.push(output);
+			if (spacingPins.size === pins.size) return [output];
+			output.spacing = {
+				mode,
+				pins: spacingPins,
+				scale: this.pinnedBaseScale(base[mode], spacingPins, mode),
+			};
+			return [output.spacing, output];
 		});
 		const publish = () => {
-			for (const ref of refs) {
-				if (!ref.spacing) continue;
+			for (const ref of outputs) {
 				const palette =
 					ref.mode === 'light' ? this.lightPalette : this.darkPalette;
 				palette[role] = ref.scale;
@@ -909,10 +938,14 @@ export class HextimatePaletteBuilder {
 				return;
 			}
 			for (const ref of active) {
-				ref.scale = step.transform({ [role]: ref.scale })[role];
-				for (const [name, pin] of ref.pins) {
-					if (pin.at > index) ref.scale[name] = pin[ref.mode];
-				}
+				const laterPins = new Map(
+					[...ref.pins].filter(([, pin]) => pin.at > index),
+				);
+				ref.scale = this.pinnedBaseScale(
+					step.transform({ [role]: ref.scale })[role],
+					laterPins,
+					ref.mode,
+				);
 			}
 			publish();
 		});
@@ -1207,10 +1240,7 @@ export class HextimatePaletteBuilder {
 		if (layout.weak.includes(variantName)) return 'weak';
 		if (layout.strong.includes(variantName)) return 'strong';
 
-		const surface = this.surfaceForegroundRoles().surface;
-		const sampleRole = Object.keys(this.lightPalette).find(
-			(r) => r !== surface,
-		);
+		const sampleRole = this.sampleRole();
 		if (!sampleRole) return null;
 
 		const scale = this.lightPalette[sampleRole];
