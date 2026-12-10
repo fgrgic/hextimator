@@ -787,6 +787,31 @@ describe('HextimatePaletteBuilder: addToken palette addressing', () => {
 		expect(after).toEqual(before);
 	});
 
+	it('resolves a per-mode derived pin against earlier pins', () => {
+		const result = formatObject(
+			hextimate('#3b82f6')
+				.addToken('accent.DEFAULT', '#00ffff')
+				.addToken('accent.strong', {
+					light: { from: 'accent.DEFAULT' },
+					dark: { from: 'accent.DEFAULT' },
+				}),
+		);
+		expect(result.light['accent-strong']).toBe('#00ffff');
+		expect(result.dark['accent-strong']).toBe('#00ffff');
+	});
+
+	it('places variants the same whether or not the palette was read before a pin', () => {
+		const build = () =>
+			hextimate('#3b82f6')
+				.addVariant('anchor', { from: 'DEFAULT', emphasis: 0.1 })
+				.addVariant('next', { from: 'anchor' });
+		const read = build();
+		formatObject(read);
+		expect(formatObject(read.addToken('accent.DEFAULT', '#101010'))).toEqual(
+			formatObject(build().addToken('accent.DEFAULT', '#101010')),
+		);
+	});
+
 	it('rebuilds strong around a DEFAULT pinned after simulate', () => {
 		const result = formatObject(
 			hextimate('#3b82f6')

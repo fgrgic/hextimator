@@ -847,8 +847,11 @@ export class HextimatePaletteBuilder {
 		}
 
 		if (
-			this.isDerivedToken(value) ||
-			this.palettesByMode().some(([palette]) => !palette[role]?.[variant])
+			this.palettesByMode().some(
+				([palette, mode]) =>
+					this.isDerivedToken(this.modeValue(value, mode)) ||
+					!palette[role]?.[variant],
+			)
 		) {
 			this.ensureBuilt();
 		}
@@ -879,10 +882,18 @@ export class HextimatePaletteBuilder {
 	private ensureBuilt(): void {
 		if (this.staleRoles.size === 0) return;
 		const sample = this.sampleRole();
-		const roles = [...this.staleRoles].sort(
-			(a, b) => Number(b === sample) - Number(a === sample),
-		);
-		for (const role of roles) {
+		if (sample && this.staleRoles.has(sample)) {
+			const steps = this.layoutLog.filter((step) => step.kind === 'variant');
+			const sides = steps.map((step) => step.side);
+			for (const step of steps) step.side = undefined;
+			this.rebuildRole(sample);
+			this.staleRoles.delete(sample);
+			if (steps.some((step, index) => step.side !== sides[index])) {
+				for (const role of this.roleBases.keys()) this.staleRoles.add(role);
+				this.staleRoles.delete(sample);
+			}
+		}
+		for (const role of [...this.staleRoles]) {
 			this.rebuildRole(role);
 			this.staleRoles.delete(role);
 		}
@@ -1090,6 +1101,17 @@ export class HextimatePaletteBuilder {
 		themeType: 'light' | 'dark',
 		palette: HextimatePalette,
 	): Color {
+		return this.resolveTokenSingle(
+			this.modeValue(value, themeType),
+			palette,
+			themeType,
+		);
+	}
+
+	private modeValue(
+		value: TokenValue,
+		themeType: 'light' | 'dark',
+	): DerivedToken | ColorInput {
 		if (
 			typeof value === 'object' &&
 			value !== null &&
@@ -1097,15 +1119,9 @@ export class HextimatePaletteBuilder {
 			'light' in value &&
 			'dark' in value
 		) {
-			const themeValue = themeType === 'light' ? value.light : value.dark;
-			return this.resolveTokenSingle(themeValue, palette, themeType);
+			return themeType === 'light' ? value.light : value.dark;
 		}
-
-		return this.resolveTokenSingle(
-			value as DerivedToken | ColorInput,
-			palette,
-			themeType,
-		);
+		return value as DerivedToken | ColorInput;
 	}
 
 	private resolveTokenSingle(
