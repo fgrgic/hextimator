@@ -1661,6 +1661,91 @@ describe('ThemeDefinition palette pins', () => {
 		}
 	});
 
+	it('resolves a palette pin through standalone aliases', () => {
+		const before = formatObject(hextimate('#3b82f6', theme));
+		const result = formatObject(
+			hextimate('#3b82f6', {
+				...theme,
+				tokens: [
+					{ name: 'hover-alias', value: { from: 'accent.hover' } },
+					{ name: 'second-alias', value: { from: 'hover-alias' } },
+					{ name: 'accent.strong', value: { from: 'second-alias' } },
+				],
+			}),
+		);
+		for (const mode of ['light', 'dark'] as const) {
+			expect(result[mode]['accent-strong']).toBe(before[mode]['accent-hover']);
+		}
+	});
+
+	it('repairs generated contrast after resolving a deferred foreground pin', () => {
+		const before = formatObject(hextimate('#3b82f6', theme));
+		const result = formatObject(
+			hextimate('#3b82f6', {
+				...theme,
+				tokens: [
+					{ name: 'accent.foreground', value: { from: 'accent.hover' } },
+				],
+			}),
+		);
+		for (const mode of ['light', 'dark'] as const) {
+			const palette = result[mode];
+			expect(palette['accent-foreground']).toBe(before[mode]['accent-hover']);
+			const foreground = parseColor(palette['accent-foreground']);
+			const best = Math.max(
+				calculateContrast(parseColor('#000000'), foreground),
+				calculateContrast(parseColor('#ffffff'), foreground),
+			);
+			for (const name of ['accent', 'accent-hover']) {
+				expect(
+					calculateContrast(parseColor(palette[name]), foreground),
+				).toBeGreaterThanOrEqual(Math.min(7, best) - 0.00001);
+			}
+		}
+	});
+
+	it('preserves strong-side spacing with a foreground-weak pin', () => {
+		const withPressed: ThemeDefinition = {
+			...theme,
+			variants: [
+				...(theme.variants ?? []),
+				{ name: 'pressed', placement: { from: 'hover' } },
+			],
+		};
+		const before = formatObject(hextimate('#3b82f6', withPressed));
+		const result = formatObject(
+			hextimate('#3b82f6', {
+				...withPressed,
+				tokens: [{ name: 'accent.foreground-weak', value: '#ffffff' }],
+			}),
+		);
+		for (const mode of ['light', 'dark'] as const) {
+			const names = ['accent-strong', 'accent-hover', 'accent-pressed'];
+			expect(new Set(names.map((name) => result[mode][name])).size).toBe(3);
+			for (const name of names) {
+				expect(result[mode][name]).toBe(before[mode][name]);
+			}
+		}
+	});
+
+	it('copies the rebuilt strong color when pinning weak', () => {
+		const result = formatObject(
+			hextimate('#3b82f6', {
+				roles: theme.roles,
+				tokens: [
+					{ name: 'accent.DEFAULT', value: '#ff8080' },
+					{ name: 'accent.weak', value: { from: 'accent.strong' } },
+				],
+			}),
+		);
+		for (const palette of [result.light, result.dark]) {
+			expect(palette['accent-weak']).toBe(palette['accent-strong']);
+			expect(
+				convertColor(parseColor(palette['accent-weak']), 'oklch').h,
+			).toBeCloseTo(22, -1);
+		}
+	});
+
 	it('meets per-mode contrast targets for generated variants around pins', () => {
 		const result = formatObject(
 			hextimate('#3b82f6', {
