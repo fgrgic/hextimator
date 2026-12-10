@@ -2,6 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import { calculateContrast } from './generate/utils';
 import { convertColor, hextimate, parseColor } from './index';
 import type { HextimatePreset } from './presets/types';
+import { baseTheme } from './theme';
 
 // ──────────────────────────────────────────────
 // Helpers
@@ -854,6 +855,41 @@ describe('HextimatePaletteBuilder: light / dark options', () => {
 		expect(overridden.light.accent).not.toBe(global.light.accent);
 		// Dark theme unchanged (still AAA)
 		expect(overridden.dark.accent).toBe(global.dark.accent);
+	});
+
+	it('uses per-mode contrast overrides when placing variants', () => {
+		for (const mode of ['light', 'dark'] as const) {
+			for (const edge of ['strong', 'weak', 'foreground']) {
+				const variants = [{ name: 'hover', placement: { from: edge } }];
+				const aa = formatObject(
+					hextimate('#3b82f6', {
+						...baseTheme,
+						style: { minContrastRatio: 'AA' },
+						variants,
+					}),
+				);
+				const aaa = formatObject(
+					hextimate('#3b82f6', {
+						...baseTheme,
+						style: { minContrastRatio: 'AAA' },
+						variants,
+					}),
+				);
+				const overridden = formatObject(
+					hextimate('#3b82f6', {
+						...baseTheme,
+						style: {
+							minContrastRatio: 'AAA',
+							[mode]: { minContrastRatio: 'AA' },
+						},
+						variants,
+					}),
+				);
+				expect(overridden[mode]).toEqual(aa[mode]);
+				const otherMode = mode === 'light' ? 'dark' : 'light';
+				expect(overridden[otherMode]).toEqual(aaa[otherMode]);
+			}
+		}
 	});
 
 	it('deprecated `lightness` alias still maps to baseLightness', () => {
