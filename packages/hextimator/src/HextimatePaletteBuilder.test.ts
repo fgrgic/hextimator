@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'bun:test';
+import { createHash } from 'node:crypto';
 import { calculateContrast } from './generate/utils';
-import { convertColor, hextimate, parseColor } from './index';
+import { convertColor, hextimate, parseColor, themes } from './index';
 import type { HextimatePreset } from './presets/types';
+import type { ThemeDefinition } from './theme';
 
 // ──────────────────────────────────────────────
 // Helpers
@@ -1531,5 +1533,179 @@ describe('HextimatePaletteBuilder: invertedVariants', () => {
 		expect(css).toContain(`--accent-inverted: ${base.dark.accent};`);
 		expect(css).not.toContain('@media');
 		expect(css).not.toContain('.dark');
+	});
+});
+
+describe('ThemeDefinition palette pins', () => {
+	it('matches main for all six built-in themes without pins', () => {
+		const palettes = Object.values(themes).map((theme) =>
+			hextimate('#3b82f6', theme).format({ as: 'object', colors: 'oklch' }),
+		);
+		expect(
+			createHash('sha256').update(JSON.stringify(palettes)).digest('hex'),
+		).toBe('4990f11c798aa023b2b7991390532563bcc91b01110356205b0b83a942a4661a');
+	});
+
+	const theme: ThemeDefinition = {
+		roles: { accent: { generate: 'accent' } },
+		variants: [{ name: 'hover', placement: { from: 'strong' } }],
+	};
+
+	it('derives strong, weak, and hover around a pinned DEFAULT', () => {
+		const before = formatObject(hextimate('#3b82f6', theme));
+		const result = formatObject(
+			hextimate('#3b82f6', {
+				...theme,
+				tokens: [{ name: 'accent.DEFAULT', value: '#ff8080' }],
+			}),
+		);
+		for (const mode of ['light', 'dark'] as const) {
+			expect(result[mode].accent).toBe('#ff8080');
+			for (const key of ['accent-strong', 'accent-weak', 'accent-hover']) {
+				expect(result[mode][key]).not.toBe(before[mode][key]);
+				const hue = convertColor(parseColor(result[mode][key]), 'oklch').h;
+				expect(hue).toBeCloseTo(22, -1);
+			}
+		}
+	});
+
+	it('derives hover from a pinned strong', () => {
+		const before = formatObject(hextimate('#3b82f6', theme));
+		const after = formatObject(
+			hextimate('#3b82f6', {
+				...theme,
+				tokens: [{ name: 'accent.strong', value: '#cf4080' }],
+			}),
+		);
+		for (const mode of ['light', 'dark'] as const) {
+			expect(after[mode]['accent-strong']).toBe('#cf4080');
+			expect(after[mode]['accent-hover']).not.toBe(
+				before[mode]['accent-hover'],
+			);
+			const hover = convertColor(
+				parseColor(after[mode]['accent-hover']),
+				'oklch',
+			);
+			const strong = convertColor(
+				parseColor(after[mode]['accent-strong']),
+				'oklch',
+			);
+			expect(hover.h).toBeCloseTo(strong.h, -1);
+		}
+	});
+
+	it('keeps a pinned variant exact and uses it for between and emphasis', () => {
+		const withDefaultPin: ThemeDefinition = {
+			...theme,
+			variants: [
+				...(theme.variants ?? []),
+				{ name: 'mid', placement: { between: ['DEFAULT', 'hover'] } },
+				{ name: 'pressed', placement: { from: 'hover', emphasis: 0.02 } },
+			],
+			style: { minContrastRatio: 'AA' },
+			tokens: [
+				{ name: 'accent.DEFAULT', value: '#ff8080' },
+				{ name: 'accent.foreground', value: '#000000' },
+			],
+		};
+		const before = formatObject(hextimate('#3b82f6', withDefaultPin));
+		const result = formatObject(
+			hextimate('#3b82f6', {
+				...withDefaultPin,
+				tokens: [
+					...(withDefaultPin.tokens ?? []),
+					{ name: 'accent.hover', value: '#6889eb' },
+				],
+			}),
+		);
+		for (const mode of ['light', 'dark'] as const) {
+			expect(result[mode]['accent-hover']).toBe('#6889eb');
+			for (const name of ['accent-mid', 'accent-pressed']) {
+				expect(result[mode][name]).not.toBe(before[mode][name]);
+			}
+			const pressed = convertColor(
+				parseColor(result[mode]['accent-pressed']),
+				'oklch',
+			);
+			const hover = convertColor(
+				parseColor(result[mode]['accent-hover']),
+				'oklch',
+			);
+			expect(pressed.h).toBeCloseTo(hover.h, -1);
+		}
+	});
+
+	it('uses a resolved derived pin for later variants', () => {
+		const result = formatObject(
+			hextimate('#3b82f6', {
+				...theme,
+				variants: [
+					{
+						name: 'source',
+						placement: { from: 'DEFAULT', hue: 120, emphasis: 0.02 },
+					},
+					{ name: 'hover', placement: { from: 'strong' } },
+					{ name: 'active', placement: { from: 'hover', emphasis: 0 } },
+				],
+				tokens: [{ name: 'accent.hover', value: { from: 'accent.source' } }],
+			}),
+		);
+		for (const palette of [result.light, result.dark]) {
+			expect(palette['accent-hover']).toBe(palette['accent-source']);
+			const hover = convertColor(parseColor(palette['accent-hover']), 'oklch');
+			const active = convertColor(
+				parseColor(palette['accent-active']),
+				'oklch',
+			);
+			expect(active.h).toBeCloseTo(hover.h, -1);
+		}
+	});
+
+	it('meets per-mode contrast targets for generated variants around pins', () => {
+		const result = formatObject(
+			hextimate('#3b82f6', {
+				...theme,
+				style: {
+					light: { minContrastRatio: 'AAA' },
+					dark: { minContrastRatio: 'AA' },
+				},
+				tokens: [
+					{ name: 'accent.DEFAULT', value: '#ff8080' },
+					{
+						name: 'accent.foreground',
+						value: { light: '#000000', dark: '#ffffff' },
+					},
+				],
+			}),
+		);
+		for (const mode of ['light', 'dark'] as const) {
+			const palette = result[mode];
+			const foreground = parseColor(palette['accent-foreground']);
+			for (const name of ['accent-strong', 'accent-weak', 'accent-hover']) {
+				expect(
+					calculateContrast(parseColor(palette[name]), foreground),
+				).toBeGreaterThanOrEqual(mode === 'light' ? 7 : 4.5);
+			}
+		}
+	});
+
+	it('uses the highest available contrast when a pin makes AAA unreachable', () => {
+		const result = formatObject(
+			hextimate('#3b82f6', {
+				...theme,
+				tokens: [{ name: 'accent.foreground', value: '#808080' }],
+			}),
+		);
+		for (const palette of [result.light, result.dark]) {
+			expect(palette['accent-foreground']).toBe('#808080');
+			for (const name of [
+				'accent',
+				'accent-strong',
+				'accent-weak',
+				'accent-hover',
+			]) {
+				expect(palette[name]).toBe('#000000');
+			}
+		}
 	});
 });

@@ -577,7 +577,13 @@ export function computeSoftestForeground(
 	base: OKLCH,
 	contrastTarget: number,
 ): OKLCH {
-	if (calculateContrast(foreground, base) <= contrastTarget) return foreground;
+	const baseLuminance = relativeLuminance(base);
+	if (
+		luminanceContrast(relativeLuminance(foreground), baseLuminance) <=
+		contrastTarget
+	) {
+		return foreground;
+	}
 
 	const from = convert(foreground, 'oklab');
 	const to = convert(base, 'oklab');
@@ -600,7 +606,11 @@ export function computeSoftestForeground(
 	let hi = 1;
 	for (let i = 0; i < 20; i++) {
 		const mid = (lo + hi) / 2;
-		if (calculateContrast(mix(mid), base) > contrastTarget) lo = mid;
+		if (
+			luminanceContrast(relativeLuminance(mix(mid)), baseLuminance) >
+			contrastTarget
+		)
+			lo = mid;
 		else hi = mid;
 	}
 	return mix(lo);
@@ -766,15 +776,62 @@ function ensureContrast(
 	return { ...variant, l: (lo + hi) / 2 };
 }
 
-export function calculateContrast(colorA: Color, colorB: Color): number {
-	const luminance = (color: Color): number => {
-		const { r, g, b } = convert(color, 'linear-rgb');
-		return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-	};
+export function constrainPinnedVariantContrast(
+	color: OKLCH,
+	against: OKLCH,
+	target: number,
+): OKLCH {
+	const againstLuminance = relativeLuminance(against);
+	const contrastWith = (candidate: OKLCH) =>
+		luminanceContrast(relativeLuminance(candidate), againstLuminance);
+	const bufferedTarget = target + CONTRAST_MARGIN;
+	if (contrastWith(color) >= bufferedTarget) return color;
 
-	const L1 = luminance(colorA);
-	const L2 = luminance(colorB);
-	const lighter = Math.max(L1, L2);
-	const darker = Math.min(L1, L2);
-	return (lighter + 0.05) / (darker + 0.05);
+	let closest: OKLCH | undefined;
+	let best = color;
+	let bestContrast = 0;
+	for (const endpoint of [0, 1]) {
+		const extreme = { ...color, l: endpoint, c: 0 };
+		const contrast = contrastWith(extreme);
+		if (contrast > bestContrast) {
+			best = extreme;
+			bestContrast = contrast;
+		}
+		if (contrast < target) continue;
+
+		const threshold = Math.min(contrast, bufferedTarget);
+		let fail = color.l;
+		let pass = extreme;
+		for (let i = 0; i < 24; i++) {
+			const candidate = { ...color, l: (fail + pass.l) / 2 };
+			if (contrastWith(candidate) >= threshold) {
+				pass = candidate;
+			} else {
+				fail = candidate.l;
+			}
+		}
+		if (
+			!closest ||
+			Math.abs(pass.l - color.l) < Math.abs(closest.l - color.l)
+		) {
+			closest = pass;
+		}
+	}
+	return closest ?? best;
+}
+
+function relativeLuminance(color: Color): number {
+	const { r, g, b } = convert(color, 'linear-rgb');
+	return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function luminanceContrast(a: number, b: number): number {
+	return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
+export function calculateContrast(colorA: Color, colorB: Color): number {
+	return luminanceContrast(
+		relativeLuminance(colorA),
+		relativeLuminance(colorB),
+	);
 }
