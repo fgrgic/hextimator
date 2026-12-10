@@ -857,9 +857,9 @@ describe('HextimatePaletteBuilder: light / dark options', () => {
 		expect(overridden.dark.accent).toBe(global.dark.accent);
 	});
 
-	it('uses per-mode contrast overrides when spacing variants', () => {
+	it('uses per-mode contrast overrides when placing variants', () => {
 		for (const mode of ['light', 'dark'] as const) {
-			for (const edge of ['strong', 'weak']) {
+			for (const edge of ['strong', 'weak', 'foreground']) {
 				const variants = [{ name: 'hover', placement: { from: edge } }];
 				const aa = formatObject(
 					hextimate('#3b82f6', {

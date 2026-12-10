@@ -16,7 +16,7 @@ import {
 	type SurfaceForegroundRoles,
 	surfaceForegrounds,
 } from './generate/surfaceForegrounds';
-import type { ColorScale, HextimatePalette } from './generate/types';
+import type { ColorScale, HextimatePalette, ThemeType } from './generate/types';
 import {
 	CONTRAST_MARGIN,
 	calculateContrast,
@@ -701,9 +701,11 @@ export class HextimatePaletteBuilder {
 			}
 
 			if (edge === 'foreground') {
-				const contrastTarget =
-					resolveContrastRatio(this.options.minContrastRatio) + CONTRAST_MARGIN;
-				for (const palette of [this.lightPalette, this.darkPalette]) {
+				for (const [palette, themeType] of [
+					[this.lightPalette, 'light'],
+					[this.darkPalette, 'dark'],
+				] as const) {
+					const contrastTarget = this.variantContrastTarget(themeType);
 					for (const role of Object.keys(palette)) {
 						const scale = palette[role];
 						const soft = computeSoftestForeground(
@@ -1154,12 +1156,7 @@ export class HextimatePaletteBuilder {
 			[this.lightPalette, 'light'],
 			[this.darkPalette, 'dark'],
 		] as const) {
-			const { minContrastRatio } = resolveMergedThemeAdjustments(
-				themeType,
-				this.options,
-			);
-			const contrastTarget =
-				resolveContrastRatio(minContrastRatio) + CONTRAST_MARGIN;
+			const contrastTarget = this.variantContrastTarget(themeType);
 			for (const role of Object.keys(palette)) {
 				const scale = palette[role];
 				const defaultOKLCH = convert(parse(scale.DEFAULT), 'oklch');
@@ -1339,6 +1336,14 @@ export class HextimatePaletteBuilder {
 		const midH = wrapHue(colorA.h + hueDiff / 2);
 
 		return { ...colorA, l: midL, c: midC, h: midH };
+	}
+
+	private variantContrastTarget(themeType: ThemeType): number {
+		const { minContrastRatio } = resolveMergedThemeAdjustments(
+			themeType,
+			this.options,
+		);
+		return resolveContrastRatio(minContrastRatio) + CONTRAST_MARGIN;
 	}
 
 	private resolvedOptions(): HextimateStyleOptions {
