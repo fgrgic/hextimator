@@ -771,24 +771,29 @@ export function constrainPinnedVariantContrast(
 	against: OKLCH,
 	target: number,
 ): OKLCH {
-	if (calculateContrast(color, against) >= target + CONTRAST_MARGIN) {
-		return color;
-	}
+	const contrastWith = (candidate: OKLCH) =>
+		calculateContrast(candidate, against);
+	const bufferedTarget = target + CONTRAST_MARGIN;
+	let bestContrast = contrastWith(color);
+	if (bestContrast >= bufferedTarget) return color;
 
 	let closest: OKLCH | undefined;
 	let best = color;
 	for (const endpoint of [0, 1]) {
 		const extreme = { ...color, l: endpoint };
-		const contrast = calculateContrast(extreme, against);
-		if (contrast > calculateContrast(best, against)) best = extreme;
+		const contrast = contrastWith(extreme);
+		if (contrast > bestContrast) {
+			best = extreme;
+			bestContrast = contrast;
+		}
 		if (contrast < target) continue;
 
-		const bufferedTarget = Math.min(contrast, target + CONTRAST_MARGIN);
+		const threshold = Math.min(contrast, bufferedTarget);
 		let fail = color.l;
 		let pass = endpoint;
 		for (let i = 0; i < 24; i++) {
 			const mid = (fail + pass) / 2;
-			if (calculateContrast({ ...color, l: mid }, against) >= bufferedTarget) {
+			if (contrastWith({ ...color, l: mid }) >= threshold) {
 				pass = mid;
 			} else {
 				fail = mid;

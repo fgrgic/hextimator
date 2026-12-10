@@ -747,6 +747,77 @@ describe('HextimatePaletteBuilder: addToken palette addressing', () => {
 		}
 	});
 
+	it('adjusts an unpinned DEFAULT when a foreground pin would fail contrast', () => {
+		const builder = hextimate('#3b82f6');
+		const original = formatObject(builder);
+		const result = formatObject(
+			builder.addToken('accent.foreground', {
+				light: original.light.accent,
+				dark: original.dark.accent,
+			}),
+		);
+		for (const mode of ['light', 'dark'] as const) {
+			const palette = result[mode];
+			const foreground = palette['accent-foreground'];
+			expect(foreground).toBe(original[mode].accent);
+			expect(
+				calculateContrast(parseColor(palette.accent), parseColor(foreground)),
+			).toBeGreaterThanOrEqual(7);
+		}
+	});
+
+	it('uses the same pinned accent when a variant is declared before or after the pin', () => {
+		const placement = { from: 'strong', chroma: -0.02 };
+		const before = formatObject(
+			hextimate('#3b82f6')
+				.addVariant('hover', placement)
+				.addToken('accent.DEFAULT', '#00ffff'),
+		);
+		const after = formatObject(
+			hextimate('#3b82f6')
+				.addToken('accent.DEFAULT', '#00ffff')
+				.addVariant('hover', placement),
+		);
+		expect(after).toEqual(before);
+	});
+
+	it('keeps palette pins when a role is replaced', () => {
+		const builder = hextimate('#3b82f6')
+			.addVariant('hover', { from: 'strong' })
+			.addToken('accent.DEFAULT', '#ff0000')
+			.addToken('accent.hover', '#123456')
+			.addRole('accent', '#00ff00');
+
+		const result = formatObject(builder);
+		for (const palette of [result.light, result.dark]) {
+			expect(palette.accent).toBe('#ff0000');
+			expect(palette['accent-hover']).toBe('#123456');
+		}
+		expect(formatObject(builder.fork())).toEqual(result);
+	});
+
+	it('leaves a rejected pin out of the replay log', () => {
+		const builder = hextimate('#3b82f6');
+		expect(() =>
+			builder.addToken('accent.strong', {
+				light: '#ff0000',
+				dark: { from: 'missing' },
+			}),
+		).toThrow();
+		expect(formatObject(builder.fork())).toEqual(formatObject(builder));
+	});
+
+	it('keeps the latest placement when redistributing other variants', () => {
+		const builder = hextimate('#3b82f6')
+			.addVariant('hover', { between: ['DEFAULT', 'strong'] })
+			.addVariant('hover', { from: 'strong', emphasis: 0.02 });
+		const before = formatObject(builder);
+		const after = formatObject(builder.addVariant('muted', { from: 'weak' }));
+		for (const mode of ['light', 'dark'] as const) {
+			expect(after[mode]['accent-hover']).toBe(before[mode]['accent-hover']);
+		}
+	});
+
 	it('updates variants from a pinned strong and preserves pinned descendants', () => {
 		const builder = hextimate('#3b82f6')
 			.addVariant('hover', { from: 'strong' })
