@@ -120,7 +120,7 @@ tokens: [
 
 ## Order
 
-hextimator applies a theme in a fixed order: generated roles, then other roles, then variants, then tokens. A derived role can reference only the built-in variants. Tokens can reference any variant. Palette pins update dependent variants as they are applied. Pinned colors are used as given. Pinning `foreground` can adjust an unpinned `DEFAULT` to keep it readable. Recalculated variants meet `minContrastRatio` against their foreground (or against `DEFAULT` for foreground variants) when possible. When the target is unreachable, they use the highest available contrast.
+hextimator applies a theme in a fixed order: generated roles, then other roles, then variants, then tokens. A derived role can reference only the built-in variants. Tokens can reference any variant. A palette pin gives the same result wherever it sits in the list. Pinned colors are used as given, and every other variant is built around them with the usual rules. Pinning `foreground` can adjust an unpinned `DEFAULT` to keep it readable. `strong`, `weak`, and `foreground-weak` rebuilt around a pin meet `minContrastRatio` when possible. When the target is unreachable, they use the highest available contrast. Variants spaced out from `strong` or `weak` keep their spacing when one of them is pinned. Variants mixed or offset from a pinned color follow it.
 
 ## Extending
 

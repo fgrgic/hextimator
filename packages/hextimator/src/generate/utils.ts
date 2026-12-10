@@ -775,7 +775,7 @@ export function constrainPinnedVariantContrast(
 		calculateContrast(candidate, against);
 	const bufferedTarget = target + CONTRAST_MARGIN;
 	let bestContrast = contrastWith(color);
-	if (bestContrast >= bufferedTarget) return color;
+	if (bestContrast >= target) return color;
 
 	let closest: OKLCH | undefined;
 	let best = color;
