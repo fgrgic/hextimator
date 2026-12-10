@@ -818,6 +818,39 @@ describe('HextimatePaletteBuilder: addToken palette addressing', () => {
 		}
 	});
 
+	it('keeps a redefined side variant out of later redistribution', () => {
+		const redefined = hextimate('#3b82f6')
+			.addVariant('hover', { from: 'strong' })
+			.addVariant('hover', { from: 'strong', emphasis: 0.02 });
+		const before = formatObject(redefined);
+		const after = formatObject(
+			redefined.addVariant('pressed', { from: 'strong' }),
+		);
+		for (const mode of ['light', 'dark'] as const) {
+			expect(after[mode]['accent-hover']).toBe(before[mode]['accent-hover']);
+		}
+	});
+
+	it('refreshes a redefined variant after the variant it now depends on', () => {
+		const pressed = { from: 'strong', emphasis: 0.04 };
+		const hover = { from: 'pressed', emphasis: 0.02 };
+		const pin = '#1d4ed8';
+		const redefined = formatObject(
+			hextimate('#3b82f6')
+				.addVariant('hover', { from: 'strong', emphasis: 0 })
+				.addVariant('pressed', pressed)
+				.addVariant('hover', hover)
+				.addToken('accent.DEFAULT', pin),
+		);
+		const ordered = formatObject(
+			hextimate('#3b82f6')
+				.addVariant('pressed', pressed)
+				.addVariant('hover', hover)
+				.addToken('accent.DEFAULT', pin),
+		);
+		expect(redefined).toEqual(ordered);
+	});
+
 	it('updates variants from a pinned strong and preserves pinned descendants', () => {
 		const builder = hextimate('#3b82f6')
 			.addVariant('hover', { from: 'strong' })

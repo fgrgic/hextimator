@@ -136,6 +136,11 @@ function mergeStyleOptions(
 	return result as Partial<HextimateStyleOptions>;
 }
 
+type UnpinnedScale = Pick<
+	ColorScale,
+	'DEFAULT' | 'foreground' | 'strong' | 'weak'
+>;
+
 export class HextimatePaletteBuilder {
 	private lightPalette!: HextimatePalette;
 	private darkPalette!: HextimatePalette;
@@ -157,14 +162,11 @@ export class HextimatePaletteBuilder {
 	}> = [];
 	private readonly foregroundOverrides = new Map<string, TokenValue>();
 	private readonly palettePins = new Map<string, Set<string>>();
-	private readonly unpinnedScales = new WeakMap<
-		ColorScale,
-		Pick<ColorScale, 'DEFAULT' | 'foreground' | 'strong' | 'weak'>
-	>();
+	private readonly unpinnedScales = new WeakMap<ColorScale, UnpinnedScale>();
 	private readonly variantPlacements = new Map<string, VariantPlacement>();
 	private readonly weakSideVariants: string[] = ['weak'];
 	private readonly strongSideVariants: string[] = ['strong'];
-	private readonly foregroundAnchoredVariants: Set<string> = new Set();
+	private readonly foregroundAnchoredVariants = new Set<string>();
 	private presetFormatDefaults?: HextimateFormatOptions;
 
 	constructor(color: Color, theme: ThemeDefinition = baseTheme) {
@@ -214,6 +216,7 @@ export class HextimatePaletteBuilder {
 		this.strongSideVariants.length = 0;
 		this.strongSideVariants.push('strong');
 		this.foregroundAnchoredVariants.clear();
+		this.foregroundAnchoredVariants.add('foreground').add('foreground-weak');
 		this.presetFormatDefaults = undefined;
 		this.applyTheme();
 	}
@@ -337,8 +340,8 @@ export class HextimatePaletteBuilder {
 	 * See the {@link https://github.com/fgrgic/hextimator/blob/main/packages/hextimator/docs/migration.md#014x--0150-themes | Migration guide}.
 	 */
 	addRole(name: string, color: ColorInput | DerivedToken): this {
-		this.operations.push({ method: 'addRole', args: [name, color] });
 		this.applyRole(name, color);
+		this.operations.push({ method: 'addRole', args: [name, color] });
 		return this;
 	}
 
@@ -354,13 +357,13 @@ export class HextimatePaletteBuilder {
 	 * See the {@link https://github.com/fgrgic/hextimator/blob/main/packages/hextimator/docs/migration.md#014x--0150-themes | Migration guide}.
 	 */
 	addVariant(name: string, placement: VariantPlacement): this {
-		this.operations.push({ method: 'addVariant', args: [name, placement] });
 		this.applyVariant(name, placement);
+		this.operations.push({ method: 'addVariant', args: [name, placement] });
 		return this;
 	}
 
 	/**
-	 * Adds a standalone token, or overrides a generated palette color before derivation.
+	 * Adds a standalone token, or pins a palette color. Unpinned variants derived from a pin are recalculated.
 	 *
 	 * Override with a dotted key: `surface.weak`, `surface.DEFAULT` (not `surface-weak`).
 	 * A kebab key that matches a generated label throws at format time.
@@ -676,9 +679,9 @@ export class HextimatePaletteBuilder {
 			});
 			palette[name] = scale;
 			if (pins) {
-				this.rememberUnpinnedScale(scale);
+				const unpinned = this.snapshotUnpinnedScale(scale);
 				for (const pin of pins) scale[pin] = previous[pin];
-				this.refreshPinnedScale(scale, pins, mode, new Set(pins));
+				this.refreshPinnedScale(scale, unpinned, pins, mode, new Set(pins));
 			}
 		}
 	}
@@ -700,32 +703,27 @@ export class HextimatePaletteBuilder {
 	}
 
 	private placeVariant(name: string, placement: VariantPlacement): void {
-		const from = 'from' in placement ? placement.from : undefined;
-		const foregroundAnchored =
-			from === 'foreground' ||
-			(from !== undefined && this.foregroundAnchoredVariants.has(from));
-		const contrastTarget =
-			resolveContrastRatio(this.options.minContrastRatio) + CONTRAST_MARGIN;
 		for (const [palette, mode] of this.palettesByMode()) {
 			for (const [role, scale] of Object.entries(palette)) {
-				if (this.palettePins.get(role)?.has(name)) continue;
-				scale[name] = this.computeVariant(
-					scale,
-					placement,
-					mode,
-					foregroundAnchored,
-					contrastTarget,
-				);
+				if (this.isPinned(role, name)) continue;
+				scale[name] = this.computeVariant(scale, placement, mode);
 			}
 		}
 
+		const foregroundAnchored = this.isForegroundAnchored(placement);
+		this.variantPlacements.delete(name);
 		this.variantPlacements.set(name, placement);
 		this.foregroundAnchoredVariants.delete(name);
 		if (foregroundAnchored) this.foregroundAnchoredVariants.add(name);
+		for (const side of [this.weakSideVariants, this.strongSideVariants]) {
+			const index = side.indexOf(name);
+			if (index !== -1) side.splice(index, 1);
+		}
 		if (!('from' in placement)) return;
+
 		if (placement.emphasis === undefined && !foregroundAnchored) {
 			const side = this.getSideVariantsFor(placement.from);
-			if (side && !side.includes(name)) {
+			if (side) {
 				side.push(name);
 				this.redistributeAllScales(side);
 				this.recomputeBetweenVariants();
@@ -735,7 +733,7 @@ export class HextimatePaletteBuilder {
 		if (placement.chroma || placement.hue) {
 			for (const [palette] of this.palettesByMode()) {
 				for (const [role, scale] of Object.entries(palette)) {
-					if (this.palettePins.get(role)?.has(name)) continue;
+					if (this.isPinned(role, name)) continue;
 					scale[name] = this.offsetVariant(
 						convert(parse(scale[name]), 'oklch'),
 						placement,
@@ -745,12 +743,19 @@ export class HextimatePaletteBuilder {
 		}
 	}
 
+	private isPinned(role: string, variant: string): boolean {
+		return this.palettePins.get(role)?.has(variant) ?? false;
+	}
+
+	private isForegroundAnchored(placement: VariantPlacement): boolean {
+		const refs = 'between' in placement ? placement.between : [placement.from];
+		return refs.every((ref) => this.foregroundAnchoredVariants.has(ref));
+	}
+
 	private computeVariant(
 		scale: ColorScale,
 		placement: VariantPlacement,
 		mode: ThemeType,
-		foregroundAnchored: boolean,
-		contrastTarget: number,
 	): OKLCH {
 		if ('between' in placement) {
 			return this.computeBetweenVariant(scale, ...placement.between);
@@ -760,9 +765,10 @@ export class HextimatePaletteBuilder {
 			return computeSoftestForeground(
 				convert(parse(scale.foreground), 'oklch'),
 				convert(parse(scale.DEFAULT), 'oklch'),
-				contrastTarget,
+				this.contrastTarget(mode) + CONTRAST_MARGIN,
 			);
 		}
+		const foregroundAnchored = this.isForegroundAnchored(placement);
 		if (emphasis !== undefined || foregroundAnchored) {
 			return this.computeAnchoredVariant(
 				scale,
@@ -853,27 +859,30 @@ export class HextimatePaletteBuilder {
 		this.palettePins.set(role, pins);
 
 		for (const { scale, mode, color } of updates) {
-			this.rememberUnpinnedScale(scale);
+			const unpinned = this.snapshotUnpinnedScale(scale);
 			scale[variant] = color;
-			this.refreshPinnedScale(scale, pins, mode, new Set([variant]));
+			this.refreshPinnedScale(scale, unpinned, pins, mode, new Set([variant]));
 		}
 	}
 
-	private rememberUnpinnedScale(scale: ColorScale): void {
-		if (this.unpinnedScales.has(scale)) return;
+	private snapshotUnpinnedScale(scale: ColorScale): UnpinnedScale {
+		const existing = this.unpinnedScales.get(scale);
+		if (existing) return existing;
 		const { DEFAULT, foreground, strong, weak } = scale;
-		this.unpinnedScales.set(scale, { DEFAULT, foreground, strong, weak });
+		const snapshot = { DEFAULT, foreground, strong, weak };
+		this.unpinnedScales.set(scale, snapshot);
+		return snapshot;
 	}
 
 	private refreshPinnedScale(
 		scale: ColorScale,
+		original: UnpinnedScale,
 		pins: ReadonlySet<string>,
 		mode: ThemeType,
 		changed: Set<string>,
 	): void {
-		const target = this.pinContrastTarget(mode);
+		const target = this.contrastTarget(mode);
 		if (changed.has('DEFAULT') || changed.has('foreground')) {
-			const original = this.unpinnedScales.get(scale) ?? scale;
 			const originalBase = convert(parse(original.DEFAULT), 'oklch');
 			let base = convert(parse(scale.DEFAULT), 'oklch');
 			let foreground = convert(parse(scale.foreground), 'oklch');
@@ -923,7 +932,7 @@ export class HextimatePaletteBuilder {
 		this.refreshPinnedVariants(scale, pins, mode, changed);
 	}
 
-	private pinContrastTarget(mode: ThemeType): number {
+	private contrastTarget(mode: ThemeType): number {
 		return resolveContrastRatio(
 			resolveMergedThemeAdjustments(mode, this.options).minContrastRatio,
 		);
@@ -937,31 +946,19 @@ export class HextimatePaletteBuilder {
 	): void {
 		const base = convert(parse(scale.DEFAULT), 'oklch');
 		const foreground = convert(parse(scale.foreground), 'oklch');
-		const target = this.pinContrastTarget(mode);
+		const target = this.contrastTarget(mode);
 		const refreshAll = changed.has('DEFAULT') || changed.has('foreground');
-		const textVariants = new Set(['foreground', 'foreground-weak']);
 		for (const [name, placement] of this.variantPlacements) {
-			const foregroundAnchored =
-				'between' in placement
-					? placement.between.every((ref) => textVariants.has(ref))
-					: textVariants.has(placement.from);
-			if (foregroundAnchored) textVariants.add(name);
 			if (pins.has(name) || scale[name] === undefined) continue;
 			const refs =
 				'between' in placement ? placement.between : [placement.from];
 			if (!refs.every((ref) => scale[ref] !== undefined)) continue;
 			if (!refreshAll && !refs.some((ref) => changed.has(ref))) continue;
 
-			const candidate = this.computeVariant(
-				scale,
-				placement,
-				mode,
-				foregroundAnchored,
-				target + CONTRAST_MARGIN,
-			);
+			const candidate = this.computeVariant(scale, placement, mode);
 			scale[name] = constrainPinnedVariantContrast(
 				this.offsetVariant(candidate, placement),
-				foregroundAnchored ? base : foreground,
+				this.foregroundAnchoredVariants.has(name) ? base : foreground,
 				target,
 			);
 			changed.add(name);
@@ -1231,20 +1228,13 @@ export class HextimatePaletteBuilder {
 			resolveContrastRatio(this.options.minContrastRatio) + CONTRAST_MARGIN;
 
 		for (const role of Object.keys(this.lightPalette)) {
-			const pins = this.palettePins.get(role);
-			if (
-				pins &&
-				(pins.has('DEFAULT') ||
-					pins.has('foreground') ||
-					sideVariants.some((name) => pins.has(name)))
-			)
-				continue;
-			for (const [palette, themeType] of [
-				[this.lightPalette, 'light'],
-				[this.darkPalette, 'dark'],
-			] as const) {
+			const anchorsPinned = ['DEFAULT', 'foreground', ...sideVariants].some(
+				(variant) => this.isPinned(role, variant),
+			);
+			if (anchorsPinned) continue;
+			for (const [palette, themeType] of this.palettesByMode()) {
 				const scale = palette[role];
-				this.rememberUnpinnedScale(scale);
+				this.snapshotUnpinnedScale(scale);
 				const defaultOKLCH = convert(parse(scale.DEFAULT), 'oklch');
 				const foregroundOKLCH = convert(parse(scale.foreground), 'oklch');
 
@@ -1389,11 +1379,12 @@ export class HextimatePaletteBuilder {
 			for (const [palette] of this.palettesByMode()) {
 				for (const [role, scale] of Object.entries(palette)) {
 					if (
-						this.palettePins.get(role)?.has(name) ||
+						this.isPinned(role, name) ||
 						scale[first] === undefined ||
 						scale[second] === undefined
-					)
+					) {
 						continue;
+					}
 					scale[name] = this.computeBetweenVariant(scale, first, second);
 				}
 			}
