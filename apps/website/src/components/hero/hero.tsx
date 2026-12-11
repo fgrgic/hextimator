@@ -39,36 +39,46 @@ export function Hero() {
 						Theming for colors you{' '}
 						<strong className="font-extrabold italic">don't</strong> control.
 					</h1>
-					<div className="flex flex-wrap items-center gap-3">
-						<a
-							href="https://docs.hextimator.com"
-							target="_blank"
-							rel="noopener noreferrer"
-							className="flex items-center gap-2 rounded-full bg-accent-foreground px-4 py-3 text-sm max-[380px]:px-3 md:px-5 leading-none text-accent transition-transform hover:-translate-y-0.5"
-						>
-							Get started
-							<NavArrowRight
-								width="1rem"
-								height="1rem"
-								className="transition-none"
-							/>
-						</a>
-						<a
-							href="https://github.com/fgrgic/hextimator"
-							target="_blank"
-							rel="noopener noreferrer"
-							className="flex items-center gap-2 rounded-full border border-accent-foreground px-4 py-3 text-sm max-[380px]:px-3 md:px-5 leading-none text-accent-foreground hover:bg-accent-strong"
-						>
-							<Github width="1rem" height="1rem" className="transition-none" />
-							GitHub
-						</a>
+					<div className="hero-actions flex flex-col gap-3 lg:gap-5">
+						<p className="max-w-sm text-xs font-light md:text-sm lg:text-base">
+							Any brand color in. Light and dark themes out, with WCAG contrast
+							on every foreground.
+						</p>
+						<div className="flex flex-wrap items-center gap-3">
+							<a
+								href="https://docs.hextimator.com"
+								target="_blank"
+								rel="noopener noreferrer"
+								className="flex items-center gap-2 rounded-full bg-accent-foreground px-4 py-3 text-sm max-[380px]:px-3 md:px-5 leading-none text-accent transition-transform hover:-translate-y-0.5"
+							>
+								Get started
+								<NavArrowRight
+									width="1rem"
+									height="1rem"
+									className="transition-none"
+								/>
+							</a>
+							<a
+								href="https://github.com/fgrgic/hextimator"
+								target="_blank"
+								rel="noopener noreferrer"
+								className="flex items-center gap-2 rounded-full border border-accent-foreground px-4 py-3 text-sm max-[380px]:px-3 md:px-5 leading-none text-accent-foreground hover:bg-accent-strong"
+							>
+								<Github
+									width="1rem"
+									height="1rem"
+									className="transition-none"
+								/>
+								GitHub
+							</a>
+						</div>
 					</div>
 				</div>
 			</div>
 
 			<div className="mx-auto flex w-full max-w-7xl items-end justify-between gap-4 px-4 pb-3 text-sm md:px-6">
 				<div className="flex flex-col sm:flex-row sm:gap-x-1">
-					<span className="font-light">Pick any color below.</span>
+					<span className="font-light">Pick any color.</span>
 					<span className="font-extrabold">Do your worst.</span>
 				</div>
 				<button

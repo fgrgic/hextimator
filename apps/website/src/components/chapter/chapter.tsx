@@ -26,7 +26,9 @@ export function Chapter({
 					{title}
 				</h2>
 				{description && (
-					<p className="max-w-3xl font-light text-pretty">{description}</p>
+					<p className="max-w-3xl font-light text-pretty text-balance">
+						{description}
+					</p>
 				)}
 			</header>
 			{children}
