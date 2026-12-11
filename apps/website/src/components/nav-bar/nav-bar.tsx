@@ -44,7 +44,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
 				Playground
 			</Button>
 			<Button
-				href="https://github.com/fgrgic/hextimator/tree/main/packages/hextimator"
+				href="https://docs.hextimator.com"
 				variant="navigation"
 				onClick={onNavigate}
 				target="_blank"

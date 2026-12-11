@@ -132,7 +132,7 @@ Themes are plain data, so stored configs round-trip through JSON the same way.
 
 ### Tailwind
 
-Custom role names need their own aliases. Generate them with `tailwindAliases(theme)`. See the [README](../README.md#theme).
+Custom role names need their own aliases. Generate them with `tailwindAliases(theme)`. See the [Tailwind guide](https://docs.hextimator.com/tailwind/).
 
 ### React
 

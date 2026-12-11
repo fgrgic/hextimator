@@ -65,7 +65,7 @@ export function Hero() {
 					every foreground.
 				</p>
 				<div className="flex flex-wrap gap-3">
-					<Button icon={NavArrowRight} href="#get-started">
+					<Button icon={NavArrowRight} href="https://docs.hextimator.com">
 						Get started
 					</Button>
 					<Button
