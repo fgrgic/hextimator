@@ -107,9 +107,9 @@ function NavHex({ visible }: { visible: boolean }) {
 				className="flex size-5 cursor-pointer items-center justify-center rounded-full hover:bg-surface"
 			>
 				{isActive ? (
-					<Pause width="0.8rem" height="0.8rem" />
+					<Pause width="0.7rem" height="0.7rem" />
 				) : (
-					<Shuffle width="0.8rem" height="0.8rem" />
+					<Shuffle width="0.7rem" height="0.7rem" />
 				)}
 			</button>
 		</div>

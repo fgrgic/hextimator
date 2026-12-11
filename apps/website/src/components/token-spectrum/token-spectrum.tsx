@@ -1,10 +1,5 @@
 import { useHextimatorTheme } from 'hextimator/react';
-import {
-	type CSSProperties,
-	type Dispatch,
-	type SetStateAction,
-	useState,
-} from 'react';
+import { type CSSProperties, useState } from 'react';
 import { contrastRatio } from '../../utils';
 import { cn } from '../../utils/cn';
 
@@ -30,12 +25,14 @@ function Band({
 	mode,
 	tokens,
 	active,
-	setActive,
+	onHover,
+	onSelect,
 }: {
 	mode: 'light' | 'dark';
 	tokens: Record<string, string>;
 	active: string | null;
-	setActive: Dispatch<SetStateAction<string | null>>;
+	onHover: (token: string) => void;
+	onSelect: (token: string) => void;
 }) {
 	return (
 		<div className="flex h-56 min-w-0 overflow-hidden rounded-2xl border border-surface-weak md:h-80">
@@ -58,17 +55,10 @@ function Band({
 						type="button"
 						key={token}
 						aria-expanded={isActive}
-						onPointerEnter={(e) =>
-							e.pointerType === 'mouse' && setActive(token)
-						}
-						onPointerLeave={(e) => e.pointerType === 'mouse' && setActive(null)}
-						onClick={(e) => {
-							if ((e.nativeEvent as PointerEvent).pointerType === 'mouse')
-								return;
-							setActive((a) => (a === token ? null : token));
-						}}
+						onPointerEnter={(e) => e.pointerType === 'mouse' && onHover(token)}
+						onClick={() => onSelect(token)}
 						className={cn(
-							'relative min-w-0 cursor-pointer flex-col justify-between overflow-hidden p-2 text-left md:cursor-default md:p-3',
+							'@container relative min-w-0 cursor-pointer flex-col justify-between overflow-hidden p-2 text-left md:p-3',
 							/-(strong|weak)$/.test(token) ? 'hidden md:flex' : 'flex',
 						)}
 						style={{
@@ -81,8 +71,8 @@ function Band({
 					>
 						<span
 							className={cn(
-								'font-mono text-[0.6rem] whitespace-nowrap transition-opacity [writing-mode:vertical-rl] md:text-xs',
-								isActive && roles.length > 0 && 'max-lg:opacity-0',
+								'self-end font-mono text-[0.6rem] leading-none whitespace-nowrap transition-opacity [writing-mode:vertical-rl] md:text-xs md:leading-none',
+								isActive && roles.length > 0 && '@max-[13rem]:opacity-0',
 							)}
 						>
 							{token}
@@ -101,7 +91,7 @@ function Band({
 											'absolute top-0 left-0 transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)]',
 											isActive
 												? 'translate-y-[calc(var(--i)*1.4rem)] md:translate-y-[calc(var(--i)*1.9rem)]'
-												: 'translate-y-[calc(var(--i)*0.6rem)] md:translate-x-[calc(var(--i)*0.75rem)] md:translate-y-0',
+												: 'translate-y-[calc(var(--i)*0.6rem)] @min-[4.25rem]:translate-x-[calc(var(--i)*0.75rem)] @min-[4.25rem]:translate-y-0',
 										)}
 										style={{ '--i': i, color } as CSSProperties}
 									>
@@ -110,20 +100,21 @@ function Band({
 											style={{ backgroundColor: color }}
 										/>
 										<span
-											className="flex items-baseline gap-2 whitespace-nowrap pl-3 transition-opacity duration-300 md:pl-4"
+											className="flex w-max items-baseline gap-1 whitespace-nowrap pl-3 transition-opacity duration-300 @min-[10rem]:gap-2 @min-[10rem]:pl-4"
 											style={{
 												opacity: isActive ? 1 : 0,
 												transitionDelay: isActive ? '150ms' : '0ms',
 												transitionDuration: isActive ? '300ms' : '100ms',
 											}}
 										>
-											<span className="text-sm leading-none font-extrabold md:text-xl">
+											<span className="text-sm leading-none font-extrabold @min-[10rem]:text-xl">
 												Aa
 											</span>
-											<span className="font-mono text-[0.6rem] md:text-xs">
-												<span className="hidden md:inline">{role} </span>
-												{contrastRatio(fill, color).toFixed(1)}
-												<span className="hidden md:inline">:1</span>
+											<span className="flex items-baseline gap-1 font-mono text-[0.6rem] @min-[10rem]:text-xs">
+												<span className="sr-only @min-[10rem]:not-sr-only">
+													{role}
+												</span>
+												<span>{contrastRatio(fill, color).toFixed(1)}:1</span>
 											</span>
 										</span>
 									</li>
@@ -163,21 +154,31 @@ function Band({
 
 export function TokenSpectrum() {
 	const { palette } = useHextimatorTheme();
-	const [active, setActive] = useState<string | null>(null);
+	const [hovered, setHovered] = useState<string | null>(null);
+	const [selected, setSelected] = useState<string | null>(null);
+	const active = hovered ?? selected;
+	const select = (token: string) => {
+		setSelected((previous) => (previous === token ? null : token));
+	};
 
 	return (
-		<div className="flex flex-col gap-3">
+		<div
+			className="flex flex-col gap-3"
+			onPointerLeave={(e) => e.pointerType === 'mouse' && setHovered(null)}
+		>
 			<Band
 				mode="light"
 				tokens={palette.light as Record<string, string>}
 				active={active}
-				setActive={setActive}
+				onHover={setHovered}
+				onSelect={select}
 			/>
 			<Band
 				mode="dark"
 				tokens={palette.dark as Record<string, string>}
 				active={active}
-				setActive={setActive}
+				onHover={setHovered}
+				onSelect={select}
 			/>
 		</div>
 	);
