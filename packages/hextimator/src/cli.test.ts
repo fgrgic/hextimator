@@ -1,8 +1,15 @@
 import { describe, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import {
+	mkdtempSync,
+	readFileSync,
+	rmdirSync,
+	rmSync,
+	writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { renderOutput } from './cli';
-import { hextimate } from './index';
+import { baseTheme, hextimate, type ThemeDefinition } from './index';
 
 /**
  * Mapping from every HextimateStyleOptions key to its CLI flag.
@@ -131,4 +138,67 @@ describe('CLI stylesheet theme filtering', () => {
 		expect(output).toContain(`--surface: ${dark.surface};`);
 		expect(output).not.toContain('@media');
 	});
+});
+
+test('--theme-file applies the recipe, honors defaults and accepts overrides', () => {
+	const dir = mkdtempSync(join(tmpdir(), 'hextimator-'));
+	const path = join(dir, 'theme.json');
+	const output = join(dir, 'theme.css');
+	const color = '#6366f1';
+	const theme = {
+		...baseTheme,
+		roles: { ...baseTheme.roles, cta: { color: '#ee2244' } },
+		format: { as: 'json', colors: 'hsl', theme: 'dark', separator: '_' },
+	} satisfies ThemeDefinition;
+	const run = (...args: string[]) =>
+		Bun.spawnSync([
+			process.execPath,
+			resolve(__dirname, 'cli.ts'),
+			color,
+			'--theme-file',
+			path,
+			...args,
+		]);
+
+	try {
+		const missing = run();
+		expect(missing.exitCode).toBe(1);
+		expect(missing.stderr.toString()).toContain(
+			`Cannot read theme file "${path}"`,
+		);
+
+		writeFileSync(path, '{');
+		const invalid = run();
+		expect(invalid.exitCode).toBe(1);
+		expect(invalid.stderr.toString()).toContain(
+			`Invalid JSON in theme file "${path}"`,
+		);
+
+		writeFileSync(path, JSON.stringify(theme));
+		const defaults = run();
+		expect(defaults.exitCode).toBe(0);
+		const builder = hextimate(color, theme);
+		expect(JSON.parse(defaults.stdout.toString())).toEqual(
+			builder.format({ as: 'object' }).dark,
+		);
+
+		const overridden = run(
+			'--format',
+			'css',
+			'--theme',
+			'light',
+			'--colors',
+			'hex',
+			'-o',
+			output,
+		);
+		expect(overridden.exitCode).toBe(0);
+		expect(readFileSync(output, 'utf8')).toBe(
+			`${builder.format({ as: 'css', theme: 'light', colors: 'hex' })}\n`,
+		);
+	} finally {
+		rmSync(path, { force: true });
+		rmSync(output, { force: true });
+		rmdirSync(dir);
+	}
 });

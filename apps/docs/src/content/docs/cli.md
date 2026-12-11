@@ -11,3 +11,11 @@ npx hextimator '#16845B' --surface-color '#808080' --min-contrast AA --output fe
 ```
 
 Each stylesheet has the same token names in light and dark mode. See the [CSS guide](/quick-start/) for how to use them. Run `npx hextimator --help` for the available flags.
+
+Load a saved `ThemeDefinition` JSON recipe with `--theme-file`.
+
+```bash
+npx hextimator '#6366f1' --theme-file theme.json --format css -o theme.css
+```
+
+The CLI applies the recipe to the input color. Explicit format flags override the recipe's defaults. Use `--theme light|dark|both` to select the output modes.
