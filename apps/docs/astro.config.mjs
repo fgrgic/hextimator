@@ -8,6 +8,17 @@ export default defineConfig({
 	integrations: [
 		starlight({
 			title: 'hextimator',
+			head: [
+				{
+					tag: 'link',
+					attrs: {
+						rel: 'icon',
+						href: '/favicon-96x96.png',
+						type: 'image/png',
+						sizes: '96x96',
+					},
+				},
+			],
 			customCss: ['./src/playground.css', './src/snippets.css'],
 			components: {
 				Head: './src/components/Head.astro',
