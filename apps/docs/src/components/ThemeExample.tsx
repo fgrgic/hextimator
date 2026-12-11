@@ -1,21 +1,21 @@
 import { CodeEditor } from '@hextimator/playground';
 import '@hextimator/playground/style.css';
-import { useEffect, useState } from 'react';
-import { defaultColor } from '../theme';
+import { partnerTheme } from '../examples/partner-theme';
+
+const exampleColor = '#ff6677';
 
 export default function ThemeExample() {
-	const [color, setColor] = useState(
-		() => document.documentElement.dataset.brandColor ?? defaultColor,
+	return (
+		<CodeEditor
+			defaultCode={`hextimate('${exampleColor}', {
+  ...baseTheme,
+  style: {
+    surfaceColor: '${partnerTheme.style.surfaceColor}',
+    minContrastRatio: '${partnerTheme.style.minContrastRatio}',
+  },
+})`}
+			color={exampleColor}
+			outputClassName="docs-playground-output"
+		/>
 	);
-
-	useEffect(() => {
-		const root = document.documentElement;
-		const update = () => setColor(root.dataset.brandColor ?? defaultColor);
-		const observer = new MutationObserver(update);
-		observer.observe(root, { attributeFilter: ['data-brand-color'] });
-		update();
-		return () => observer.disconnect();
-	}, []);
-
-	return <CodeEditor defaultCode="hextimate(color)" color={color} />;
 }

@@ -1,18 +1,13 @@
 ---
 title: CLI
-description: Generate themes from the command line.
+description: Generate partner palettes from the command line.
 ---
 
-Generate CSS from a color:
+Use the same neutral surface and AA contrast rules from the [partner theme](/create-a-theme/) as CLI flags.
 
 ```bash
-npx hextimator '#BADA55'
+npx hextimator '#7C3AED' --surface-color '#808080' --min-contrast AA --output plum.css
+npx hextimator '#16845B' --surface-color '#808080' --min-contrast AA --output fern.css
 ```
 
-Save light-mode tokens as JSON:
-
-```bash
-npx hextimator '#3366cc' --format json --theme light --output theme.json
-```
-
-Run `npx hextimator --help` for the full list of flags.
+Each stylesheet has the same token names in light and dark mode. See the [CSS guide](/quick-start/) for how to use them. Run `npx hextimator --help` for the available flags.

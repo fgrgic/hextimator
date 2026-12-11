@@ -1,7 +1,10 @@
 import { hextimate } from 'hextimator';
+import { DEFAULT_COLOR, landingStyle } from '../../website/src/landing-theme';
 
 export const themeStorageKey = 'hextimator-docs-color';
-export const defaultColor = '#da4f1b';
+export const defaultColor = `#${DEFAULT_COLOR.toLowerCase()}`;
+const docsStyle = { ...landingStyle, surfaceMaxChroma: 0.01 };
+export const themeStyleKey = JSON.stringify(docsStyle);
 
 const starlightTokens = {
 	bg: 'surface',
@@ -16,7 +19,9 @@ const starlightTokens = {
 } as const;
 
 export function docsThemeCss(color: string) {
-	const palettes = hextimate(color).format({ as: 'object', colors: 'hex' });
+	const palettes = hextimate(color)
+		.style(docsStyle)
+		.format({ as: 'object', colors: 'hex' });
 
 	return (['light', 'dark'] as const)
 		.map((mode) => {

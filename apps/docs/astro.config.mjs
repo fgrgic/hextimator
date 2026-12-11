@@ -15,20 +15,24 @@ export default defineConfig({
 				ThemeSelect: './src/components/ThemeSelect.astro',
 			},
 			sidebar: [
-				{
-					label: 'Getting started',
-					items: ['quick-start', 'tailwind', 'react', 'cli'],
-				},
+				{ label: 'What is hextimator?', link: '/' },
 				{
 					label: 'Guides',
 					items: [
+						'create-a-theme',
 						'theme-guide',
-						'presets',
-						'color-vision-deficiency',
 						'examples',
+						'color-vision-deficiency',
 					],
 				},
-				{ label: 'Reference', items: ['themes'] },
+				{
+					label: 'Integrations',
+					items: ['quick-start', 'tailwind', 'react', 'cli'],
+				},
+				{
+					label: 'Reference',
+					items: ['themes', 'presets', 'react-reference', 'contrast-and-stability'],
+				},
 				{ slug: 'migration' },
 			],
 		}),

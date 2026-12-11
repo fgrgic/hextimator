@@ -412,4 +412,4 @@ Search your codebase for `hextimate(`, `.fork(`, `generation:`, and `HextimateGe
 
 - [Themes](/themes/): fields and rules
 - [Built-in themes](/presets/): shadcn, MUI, and style themes
-- [React](/react/): provider, hook, scope props
+- [React reference](/react-reference/): provider, hook, scope props

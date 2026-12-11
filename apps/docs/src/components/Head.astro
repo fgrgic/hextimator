@@ -1,10 +1,10 @@
 ---
 import DefaultHead from '@astrojs/starlight/components/Head.astro';
-import { defaultColor, docsThemeCss, themeStorageKey } from '../theme';
+import { defaultColor, docsThemeCss, themeStorageKey, themeStyleKey } from '../theme';
 ---
 <DefaultHead />
 <style is:inline id="docs-palette" data-color={defaultColor} set:html={docsThemeCss(defaultColor)} />
-<script define:vars={{ themeStorageKey, defaultColor }}>
+<script define:vars={{ themeStorageKey, themeStyleKey, defaultColor }}>
 	const root = document.documentElement;
 	const palette = document.getElementById('docs-palette');
 	root.dataset.brandColor = defaultColor;
@@ -14,11 +14,13 @@ import { defaultColor, docsThemeCss, themeStorageKey } from '../theme';
 		if (saved && /^#[\da-f]{6}$/i.test(saved)) {
 			root.dataset.brandColor = saved;
 		} else if (saved) {
-			const { color, css } = JSON.parse(saved);
-			if (/^#[\da-f]{6}$/i.test(color) && typeof css === 'string') {
-				palette.textContent = css;
-				palette.dataset.color = color;
+			const { color, css, styleKey } = JSON.parse(saved);
+			if (/^#[\da-f]{6}$/i.test(color)) {
 				root.dataset.brandColor = color;
+				if (styleKey === themeStyleKey && typeof css === 'string') {
+					palette.textContent = css;
+					palette.dataset.color = color;
+				}
 			}
 		}
 	} catch {

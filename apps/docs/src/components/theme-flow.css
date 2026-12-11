@@ -1,0 +1,230 @@
+.theme-flow {
+	--flow-border: var(--sl-color-gray-5);
+	display: grid;
+	gap: 0.875rem;
+	font-size: var(--sl-text-sm);
+}
+
+.theme-flow-controls,
+.theme-flow-previews {
+	display: grid;
+	gap: 0.75rem;
+}
+
+.theme-flow-controls fieldset {
+	min-width: 0;
+	padding: 0.65rem 0.875rem 0.875rem;
+	border: 1px solid var(--flow-border);
+	border-radius: 0.625rem;
+}
+
+.theme-flow-controls legend {
+	padding-inline: 0.35rem;
+	font-weight: 600;
+}
+
+.theme-flow-companies {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 0.35rem;
+	margin-top: 0.6rem;
+}
+
+.theme-flow-companies button {
+	padding: 0.14rem 0.5rem;
+	border: 1px solid var(--flow-border);
+	border-radius: 0.375rem;
+	background: var(--sl-color-bg);
+	color: inherit;
+	cursor: pointer;
+}
+
+.theme-flow-companies button[aria-pressed="true"] {
+	border-color: var(--sl-color-text-accent);
+	color: var(--sl-color-text-accent);
+}
+
+.theme-flow-rules label {
+	display: grid;
+	gap: 0.15rem;
+}
+
+.theme-flow-rules label + label {
+	margin-top: 0.35rem;
+}
+
+.theme-flow-rules label > span {
+	display: flex;
+	justify-content: space-between;
+	gap: 0.5rem;
+}
+
+.theme-flow-rules output {
+	font-family: var(--sl-font-mono);
+}
+
+.theme-flow-previews {
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+}
+
+.theme-flow-previews section {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.35rem;
+	padding: 0.75rem;
+	border: 1px solid var(--flow-border);
+	border-radius: 0.625rem;
+	background: var(--preview-surface);
+	color: var(--preview-surface-foreground);
+}
+
+.theme-flow-preview-label {
+	font-size: var(--sl-text-xs);
+}
+
+.theme-flow-action {
+	margin-top: auto;
+	padding: 0.2rem 0.5rem;
+	border-radius: 0.375rem;
+	background: var(--preview-accent);
+	color: var(--preview-accent-foreground);
+}
+
+.theme-flow-metric {
+	font-size: 1.35rem;
+	font-weight: 600;
+}
+
+.theme-flow-metric small {
+	font-size: var(--sl-text-xs);
+}
+
+.theme-flow-previews meter {
+	width: 100%;
+	height: 0.5rem;
+	margin-block: auto 0.25rem;
+	appearance: none;
+	border: 0;
+	border-radius: 1rem;
+	background: var(--preview-surface-weak);
+}
+
+.theme-flow-previews meter::-webkit-meter-bar {
+	border: 0;
+	background: var(--preview-surface-weak);
+}
+
+.theme-flow-previews meter::-webkit-meter-optimum-value {
+	background: var(--preview-accent);
+}
+
+.theme-flow-previews meter::-moz-meter-bar {
+	background: var(--preview-accent);
+}
+
+.theme-flow-setting {
+	display: flex;
+	width: 100%;
+	justify-content: space-between;
+	gap: 0.5rem;
+}
+
+.theme-flow-link {
+	margin-top: auto;
+	color: var(--preview-surface-foreground-accent);
+}
+
+.theme-flow-next {
+	justify-self: center;
+	line-height: 1;
+	color: var(--sl-color-text-accent);
+	font-size: 1.25rem;
+}
+
+.theme-flow-companies button {
+	display: flex;
+	align-items: center;
+	gap: 0.35rem;
+	min-height: 2rem;
+	justify-content: center;
+	white-space: nowrap;
+	text-align: start;
+}
+
+.theme-flow-companies button > span {
+	width: 0.65rem;
+	height: 0.65rem;
+	flex: none;
+	border: 1px solid var(--sl-color-gray-4);
+	border-radius: 50%;
+}
+
+.theme-flow-rules .theme-flow-contrast,
+.theme-flow-detail {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.375rem;
+}
+
+.theme-flow-result {
+	font-size: var(--sl-text-base);
+	font-weight: 600;
+}
+
+.theme-flow-detail {
+	width: 100%;
+	padding: 0.25rem 0.4rem;
+	border-radius: 0.375rem;
+	background: var(--preview-surface-weak);
+}
+
+.theme-flow-badge {
+	padding: 0.1rem 0.4rem;
+	border-radius: 0.35rem;
+	font-size: var(--sl-text-xs);
+}
+
+.theme-flow-positive {
+	background: var(--preview-positive);
+	color: var(--preview-positive-foreground);
+}
+
+.theme-flow-caution {
+	background: var(--preview-caution);
+	color: var(--preview-caution-foreground);
+}
+
+.theme-flow-negative {
+	background: var(--preview-negative);
+	color: var(--preview-negative-foreground);
+}
+
+.theme-flow-setting .theme-flow-switch {
+	padding-inline: 0.45rem;
+	border-radius: 1rem;
+	background: var(--preview-accent);
+	color: var(--preview-accent-foreground);
+}
+
+.theme-flow-rule-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin-top: 0.75rem;
+}
+
+.theme-flow-rule-actions button {
+	padding: 0.25rem 0.65rem;
+	border: 1px solid var(--flow-border);
+	border-radius: 0.375rem;
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+}
+
+.theme-flow-rule-actions button:first-child {
+	background: var(--sl-color-text-accent);
+	color: var(--sl-color-text-invert);
+}

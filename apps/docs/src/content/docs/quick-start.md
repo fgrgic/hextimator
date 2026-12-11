@@ -1,18 +1,28 @@
 ---
-title: Quick start
-description: Generate light and dark theme tokens from one brand color.
+title: Plain CSS
+description: Apply a generated partner palette with CSS custom properties.
 ---
 
-```bash
-npm install hextimator
-```
+Generate a stylesheet from [your theme definition](/create-a-theme/) and the current partner's color.
 
 ```ts
 import { hextimate } from 'hextimator';
+import { partnerTheme } from './partner-theme';
 
-const css = hextimate('#C0FFEE').format({ as: 'css' });
+const css = hextimate(partner.color, partnerTheme).format({ as: 'css' });
 ```
 
-The result contains light and dark CSS custom properties. Write it to a stylesheet or include it in a `<style>` element. Palette generation runs on the server or in the browser.
+Include the CSS in the page's styles. The default output follows the user's light or dark system preference. Your components refer to the same variables for every partner.
 
-Use the [React integration](/react/) to render the stylesheet from a component, or follow the [Tailwind setup](/tailwind/) to use the tokens as classes.
+```css
+.invoice-button {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.order-link {
+  color: var(--surface-foreground-accent);
+}
+```
+
+Use the colored foreground token for text on a surface. The accent fill and its foreground are a pair for elements like the invoice button.

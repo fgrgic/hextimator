@@ -9,3 +9,11 @@
 .sl-markdown-content:has(> .docs-playground) > :not(.docs-playground) {
 	max-width: 45rem;
 }
+
+.docs-playground .hxp-editor-layout {
+	line-height: 1.4;
+}
+
+.docs-playground .docs-playground-output {
+	max-height: 20rem;
+}

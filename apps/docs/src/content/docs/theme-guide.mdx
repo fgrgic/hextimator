@@ -1,76 +1,40 @@
 ---
-title: Theme guide
+title: Shape your palette
 tableOfContents: false
 ---
 
-import ThemeExample from "../../components/ThemeExample";
+import ThemeExample from '../../components/ThemeExample';
 
-<div class="docs-playground">
+Start with [the partner theme](/create-a-theme/). Edit the hex color to try a different input. Change `surfaceColor` or `minContrastRatio` to see how the rules affect the output.
+
+<div class="docs-playground not-content">
   <ThemeExample client:only="react" />
 </div>
 
-The theme decides what your brand color turns into. You can use it as is, add to it, or replace it.
+## Decide how surfaces follow the partner
 
-### Use it as is
+Set `surfaceColor` to keep the same neutral baseline across partners. Remove it to let hextimator derive surfaces from each input color. Set `surfaceMaxChroma` to control how colorful those surfaces can get.
 
-```ts
-hextimate(accent).format();
-```
+## Choose a text contrast target
 
-You get five roles: `surface`, `accent`, `positive`, `negative`, and `caution`. Each has `DEFAULT`, `strong`, `weak`, `foreground`, and `foreground-weak`. The surface also gets readable colored text for each role, such as `surface-foreground-negative`. Plus `brand-exact`, your input color unchanged.
+Set `minContrastRatio` to `"AA"` for a 4.5:1 target or `"AAA"` for 7:1. The target applies to the foreground/background pairs hextimator generates. Use the paired tokens in your components and check the combinations your UI actually renders.
 
-Every foreground meets WCAG AAA contrast against its background.
+## Add a color with a job
 
-### Add to it
-
-Spread `baseTheme` and add what you need:
+Add a role when your UI needs a distinct purpose, such as a secondary accent. This rule derives one from the main accent so it follows the partner's color. Replace the contents of the playground above with this snippet to try it.
 
 ```ts
-import { baseTheme, hextimate, type ThemeDefinition } from "hextimator";
-
-const theme = {
+hextimate('#ff6677', {
   ...baseTheme,
-  roles: { ...baseTheme.roles, cta: { color: "#ee2244" } },
-  tokens: [...baseTheme.tokens, { name: "ring", value: { from: "accent" } }],
-} satisfies ThemeDefinition;
-
-hextimate(accent, theme).format();
-```
-
-With Tailwind, keep `hextimator/tailwind.css` and register the new names:
-
-```css
-@theme inline {
-  --color-cta: var(--cta);
-  --color-cta-foreground: var(--cta-foreground);
-  --color-ring: var(--ring);
-}
-```
-
-### Replace it
-
-Declare only what you want:
-
-```ts
-const theme = {
-  roles: {
-    page: { generate: "surface" },
-    brand: { generate: "accent" },
-    danger: { generate: "negative" },
+  style: {
+    surfaceColor: '#808080',
+    minContrastRatio: 'AA',
   },
-} satisfies ThemeDefinition;
-
-hextimate(accent, theme).format(); // --page, --brand, --danger, ...
+  roles: {
+    ...baseTheme.roles,
+    secondary: { from: 'accent', hue: 60 },
+  },
+})
 ```
 
-With Tailwind, generate the stylesheet from your theme in a build script and import it instead of `hextimator/tailwind.css`:
-
-```ts
-import { tailwindAliases } from "hextimator";
-
-writeFileSync("src/hextimator-theme.css", tailwindAliases(theme));
-```
-
-Rerun it when the theme changes. Accent changes need no rebuild.
-
-Ready-made themes for shadcn/ui, MUI, and a few styles live in `themes`: `hextimate(accent, themes.shadcn)`.
+Use `--secondary` and `--secondary-foreground` together. See the [theme reference](/themes/) for role, variant, and token options.
