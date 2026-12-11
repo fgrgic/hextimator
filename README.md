@@ -21,7 +21,7 @@ hextimator is option three. **Theming for colors you don't control.** Light and 
 
 ## Documentation
 
-Full API docs, options reference, React hook, Tailwind v4 setup, and examples live in the [package README](./packages/hextimator/).
+Read the [hextimator docs](https://docs.hextimator.com) for theme rules, integration guides, and examples.
 
 ## Monorepo structure
 
@@ -29,6 +29,7 @@ Full API docs, options reference, React hook, Tailwind v4 setup, and examples li
 | ------------ | ---------------------- | ----------------------------------------------------------------------------------------------------- |
 | `hextimator` | `packages/hextimator/` | The publishable npm package                                                                           |
 | `website`    | `apps/website/`        | Landing page ([hextimator.com](https://hextimator.com))                                               |
+| `docs`       | `apps/docs/`           | Documentation ([docs.hextimator.com](https://docs.hextimator.com))                                    |
 | `playground` | `apps/playground/`     | React app for testing in the browser ([playground.hextimator.com](https://playground.hextimator.com)) |
 
 ## Contributing
