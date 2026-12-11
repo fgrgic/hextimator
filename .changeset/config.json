@@ -10,6 +10,6 @@
 		}
 	],
 	"commit": false,
-	"ignore": ["@hextimator/playground", "playground", "website"],
+	"ignore": ["@hextimator/playground", "playground", "website", "docs"],
 	"fixed": [["hextimator", "hextimate"]]
 }

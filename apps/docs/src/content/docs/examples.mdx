@@ -1,0 +1,60 @@
+---
+title: "Real-world examples"
+---
+
+import { Code } from '@astrojs/starlight/components';
+import { themes } from 'hextimator';
+import TokenStrip from '../../components/TokenStrip';
+import { paymentTheme } from '../../examples/payment-theme';
+import paymentSource from '../../examples/payment-theme.ts?raw';
+import { sidebarTheme } from '../../examples/sidebar-theme';
+import sidebarSource from '../../examples/sidebar-theme.ts?raw';
+
+Each preview starts with the hex color in its example. Edit the color to update the swatches and code together. Hover or focus a swatch to see its token name and value for the current mode.
+
+## shadcn/ui theme
+
+Use the built-in theme. See [Built-in themes](/presets/) for details.
+
+<TokenStrip
+  client:load
+  color="#6366F1"
+  theme={themes.shadcn}
+  tokens={['background', 'foreground', 'primary', 'primary-foreground', 'secondary', 'muted', 'destructive']}
+  snippet={`import { hextimate, themes } from 'hextimator';
+
+const css = hextimate('{{color}}', themes.shadcn).format();`}
+  legacySnippet={`const css = hextimate('{{color}}', themes.shadcn).format({
+  colors: 'hsl-raw',
+});`}
+/>
+
+## Stripe-style payment UI
+
+<Code code={paymentSource.trim()} lang="typescript" />
+
+<TokenStrip
+  client:load
+  color="#635BFF"
+  theme={paymentTheme}
+  tokens={['background', 'background-text', 'primary', 'primary-text', 'success', 'danger', 'warning']}
+  snippet={`import { hextimate } from 'hextimator';
+import { paymentTheme } from './payment-theme';
+
+const palette = hextimate('{{color}}', paymentTheme).format();`}
+/>
+
+## Slack-style sidebar
+
+<Code code={sidebarSource.trim()} lang="typescript" />
+
+<TokenStrip
+  client:load
+  color="#4A154B"
+  theme={sidebarTheme}
+  tokens={['column-bg', 'column-bg-menu-bg', 'column-bg-text-color', 'active-item', 'active-item-hover-item', 'active-presence', 'mention-badge']}
+  snippet={`import { hextimate } from 'hextimator';
+import { sidebarTheme } from './sidebar-theme';
+
+const palette = hextimate('{{color}}', sidebarTheme).format();`}
+/>

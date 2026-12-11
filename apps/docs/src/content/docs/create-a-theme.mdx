@@ -1,0 +1,33 @@
+---
+title: Create a theme
+description: Define a theme once and turn each partner's color into a light and dark palette.
+---
+
+import { Code } from '@astrojs/starlight/components';
+import partnerThemeSource from '../../examples/partner-theme.ts?raw';
+
+A **theme definition** holds the rules. A **palette** holds the colors those rules produce for one input. Let's define neutral surfaces and a text contrast target, then use those rules for two partners.
+
+## 1. Define the rules
+
+```bash
+npm install hextimator
+```
+
+This theme keeps surfaces neutral and aims for AA contrast on generated text/background pairs. It keeps the standard roles for surfaces, accents, and status colors.
+
+<Code code={partnerThemeSource.trim()} lang="typescript" />
+
+## 2. Generate a palette for each partner
+
+```ts
+import { hextimate } from 'hextimator';
+import { partnerTheme } from './partner-theme';
+
+const plum = hextimate('#7C3AED', partnerTheme).format({ as: 'css' });
+const fern = hextimate('#16845B', partnerTheme).format({ as: 'css' });
+```
+
+Each call returns CSS variables for light and dark mode. Apply the stylesheet for the current partner. Your invoice button uses `--accent` for its fill and `--accent-foreground` for its label, whichever palette is active.
+
+[Shape your palette](/theme-guide/) or [apply it in your app](/quick-start/).

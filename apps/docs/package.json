@@ -1,0 +1,20 @@
+{
+	"name": "docs",
+	"private": true,
+	"version": "0.0.0",
+	"type": "module",
+	"scripts": {
+		"dev": "astro dev",
+		"build": "astro build"
+	},
+	"dependencies": {
+		"@astrojs/mdx": "^8.2.0",
+		"@astrojs/react": "^7.1.10",
+		"@astrojs/starlight": "^0.43.2",
+		"@hextimator/playground": "workspace:*",
+		"astro": "^7.5.0",
+		"hextimator": "workspace:*",
+		"react": "^19.2.0",
+		"react-dom": "^19.2.0"
+	}
+}
