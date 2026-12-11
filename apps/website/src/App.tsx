@@ -53,7 +53,7 @@ function App() {
 
 				<Chapter
 					title="Any color in. Whole theme out."
-					description="Every fill gets a foreground that passes your contrast target. The numbers are the live WCAG contrast ratios."
+					description="See the live WCAG contrast ratio for each token pair."
 				>
 					<TokenSpectrum />
 				</Chapter>
@@ -83,7 +83,7 @@ function App() {
 						<div className="flex flex-col gap-1">
 							<h3>Try it live</h3>
 							<p className="text-sm font-light">
-								Edit the code and this page follows.
+								Edit the code to see the generated tokens update.
 							</p>
 						</div>
 						<CodeEditor />

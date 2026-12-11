@@ -18,13 +18,12 @@ const FILLS = [
 	'positive',
 	'negative',
 	'caution',
-	'brand-exact',
 ];
 
 const SURFACE_ROLES = ['accent', 'positive', 'negative', 'caution'];
 
 function foregroundFor(token: string) {
-	return `${token.startsWith('brand-exact') ? 'brand-exact' : token.split('-')[0]}-foreground`;
+	return `${token.split('-')[0]}-foreground`;
 }
 
 function Band({

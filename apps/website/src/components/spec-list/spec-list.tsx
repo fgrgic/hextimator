@@ -1,35 +1,19 @@
 const SPECS = [
 	{
-		title: 'Perceptually uniform',
-		body: 'Built on OKLCH. Blue, yellow and everything between land with the same balanced contrast.',
-	},
-	{
 		title: 'Runtime first',
-		body: 'Your client sends a hex code, your app returns a full theme. On the server, at build time, or in the browser.',
+		body: 'Generate a theme on demand from any tenant’s brand color.',
 	},
 	{
-		title: 'Semantic scales',
-		body: 'Positive, negative and caution scales come with every palette, tuned to sit next to the brand.',
+		title: 'Output formats',
+		body: 'Export CSS variables, Tailwind, SCSS, JSON, or plain objects.',
 	},
 	{
-		title: 'Light and dark',
-		body: 'Both modes from one color. Adjust them together or tune each mode on its own.',
+		title: 'React integration',
+		body: 'Scope each tenant’s theme and handle light and dark mode.',
 	},
 	{
-		title: 'Any output',
-		body: 'CSS variables, Tailwind, SCSS, JSON or plain objects. Hex, RGB, HSL or OKLCH. Rename any token.',
-	},
-	{
-		title: 'Themes and forks',
-		body: 'Ship a shadcn theme, build your own, or fork a palette into a muted or high-contrast version.',
-	},
-	{
-		title: 'React ready',
-		body: 'A provider, scoped themes and dark mode strategies. Every tenant card on this page is one scope.',
-	},
-	{
-		title: 'AI ready',
-		body: 'A CLI that turns one color into a full theme, plus llms.txt so agents use it without docs.',
+		title: 'CLI and coding agents',
+		body: 'Generate themes from the terminal, with llms.txt for agent setup.',
 	},
 ];
 
