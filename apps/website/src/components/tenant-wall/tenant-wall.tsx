@@ -38,9 +38,9 @@ export function TenantWall() {
 				>
 					<Plus width="2rem" height="2rem" className="shrink-0" />
 					<span className="flex flex-col xl:items-center">
-						<span className="font-extrabold">New partner</span>
-						<span className="text-xs font-light text-surface-foreground-weak">
-							Signs up with a random color. Same rules apply.
+						<span className="font-extrabold">Add a sample customer</span>
+						<span className="text-xs font-light text-balance text-surface-foreground-weak">
+							Preview the dashboard with a random brand color.
 						</span>
 					</span>
 				</button>

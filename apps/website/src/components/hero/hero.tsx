@@ -1,3 +1,5 @@
+import './hero.css';
+
 import { useHextimatorTheme } from 'hextimator/react';
 import { Github, NavArrowRight, Pause, Shuffle } from 'iconoir-react';
 import { useState } from 'react';
@@ -11,8 +13,8 @@ export function Hero() {
 
 	return (
 		<section className="flex min-h-svh flex-col bg-accent text-accent-foreground">
-			<div className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center gap-5 px-6 pt-24 pb-8 md:gap-8 md:pt-28 md:pb-10">
-				<label className="flex items-baseline border-b-2 border-accent-foreground pb-3 font-mono leading-[0.8] font-bold md:pb-0 text-[clamp(3.5rem,20vw,17rem)]">
+			<div className="hero-content mx-auto flex w-full max-w-7xl flex-1 flex-col justify-end sm:justify-center mb-8 sm:mb-0 px-4 md:px-6">
+				<label className="hero-hex flex items-baseline border-b-2 border-accent-foreground pb-3 font-mono font-bold md:pb-0">
 					<span className="text-accent-foreground-weak">#</span>
 					<input
 						type="text"
@@ -21,7 +23,7 @@ export function Hero() {
 						onPointerDown={stop}
 						onFocus={stop}
 						aria-label="Hex color code"
-						className="w-[6.3ch] min-w-0 bg-transparent caret-current focus:outline-none md:-mb-[0.06em]"
+						className="min-w-0 flex-1 bg-transparent caret-current read-only:caret-transparent focus:outline-none md:-mb-[0.06em] md:w-[6.3ch] md:flex-initial"
 						maxLength={6}
 						spellCheck={false}
 						autoComplete="off"
@@ -32,20 +34,22 @@ export function Hero() {
 					/>
 				</label>
 
-				<div className="grid gap-6 pt-2 md:grid-cols-[1fr_auto] md:items-end md:gap-12">
-					<h1 className="max-w-3xl text-3xl leading-none font-light tracking-tight md:text-6xl">
+				<div className="hero-copy flex flex-col pt-2">
+					<h1 className="hero-heading max-w-3xl text-3xl leading-none font-light tracking-tight text-balance">
 						Theming for colors you{' '}
 						<strong className="font-extrabold italic">don't</strong> control.
 					</h1>
-					<div className="flex flex-col gap-4 md:gap-5">
-						<p className="max-w-sm text-sm font-light md:text-base">
+					<div className="hero-actions flex flex-col gap-3 lg:gap-5">
+						<p className="max-w-sm text-xs font-light md:text-sm lg:text-base">
 							Any brand color in. Light and dark themes out, with WCAG contrast
 							on every foreground.
 						</p>
 						<div className="flex flex-wrap items-center gap-3">
 							<a
 								href="https://docs.hextimator.com"
-								className="flex items-center gap-2 rounded-full bg-accent-foreground px-4 py-3 text-sm md:px-5 leading-none text-accent transition-transform hover:-translate-y-0.5"
+								target="_blank"
+								rel="noopener noreferrer"
+								className="flex items-center gap-2 rounded-full bg-accent-foreground px-4 py-3 text-sm max-[380px]:px-3 md:px-5 leading-none text-accent transition-transform hover:-translate-y-0.5"
 							>
 								Get started
 								<NavArrowRight
@@ -58,7 +62,7 @@ export function Hero() {
 								href="https://github.com/fgrgic/hextimator"
 								target="_blank"
 								rel="noopener noreferrer"
-								className="flex items-center gap-2 rounded-full border border-accent-foreground px-4 py-3 text-sm md:px-5 leading-none text-accent-foreground hover:bg-accent-strong"
+								className="flex items-center gap-2 rounded-full border border-accent-foreground px-4 py-3 text-sm max-[380px]:px-3 md:px-5 leading-none text-accent-foreground hover:bg-accent-strong"
 							>
 								<Github
 									width="1rem"
@@ -72,13 +76,11 @@ export function Hero() {
 				</div>
 			</div>
 
-			<div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-6 pb-3 text-sm">
-				<p>
-					<span className="font-extrabold">Do your worst.</span>{' '}
-					<span className="hidden font-light sm:inline">
-						Pick any color below.
-					</span>
-				</p>
+			<div className="mx-auto flex w-full max-w-7xl items-end justify-between gap-4 px-4 pb-3 text-sm md:px-6">
+				<div className="flex flex-col sm:flex-row sm:gap-x-1">
+					<span className="font-light">Pick any color.</span>
+					<span className="font-extrabold">Do your worst.</span>
+				</div>
 				<button
 					type="button"
 					onClick={toggleShuffle}
@@ -93,7 +95,7 @@ export function Hero() {
 				</button>
 			</div>
 			<ColorPicker
-				canvasClassName="h-[max(6rem,24svh)] md:h-32"
+				canvasClassName="hero-picker"
 				color={input}
 				initialColor={initialColor}
 				onColorSelect={applyValue}

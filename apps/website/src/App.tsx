@@ -12,7 +12,6 @@ import {
 	NavBar,
 	ShipOptions,
 	SpecList,
-	TeaserVideo,
 	TenantWall,
 	TokenSpectrum,
 } from './components';
@@ -58,8 +57,8 @@ function App() {
 
 				<Chapter
 					id="features"
-					title="Set it once. Forget it."
-					description="Define your theme rules one time. Every partner who signs up after that gets a theme that fits your product, whatever color they bring."
+					title="One app. A theme for every customer."
+					description="Each card shows the same billing dashboard in a different customer's brand color. Adjust the theme rules to see every dashboard update."
 				>
 					<TenantWall />
 				</Chapter>
@@ -90,12 +89,7 @@ function App() {
 					<SpecList />
 				</Chapter>
 
-				<TeaserVideo />
-
-				<Chapter
-					title="Still have questions?"
-					description="Answers grounded in the hextimator docs."
-				>
+				<Chapter title="Still have questions?">
 					<Context7Chat />
 				</Chapter>
 			</main>

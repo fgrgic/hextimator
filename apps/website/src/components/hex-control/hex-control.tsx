@@ -37,7 +37,9 @@ function tryApplyColor(value: string, setColor: (c: string) => void) {
 export function HexControlProvider({ children }: { children: ReactNode }) {
 	const { color, setColor } = useHextimatorTheme();
 	const [initialColor] = useState(color);
-	const [input, setInput] = useState(() => initialColor.replace('#', ''));
+	const [input, setInput] = useState(
+		initialColor.replace('#', '').toLowerCase(),
+	);
 
 	const themeTimeout = useRef<ReturnType<typeof setTimeout>>(undefined);
 	const applyValue = useCallback(
@@ -76,7 +78,17 @@ export function HexControlProvider({ children }: { children: ReactNode }) {
 			applyValue,
 			isActive,
 			stop,
-			toggleShuffle: () => (isActive ? stop() : restart(input)),
+			toggleShuffle: () => {
+				if (isActive) {
+					stop();
+				} else if (
+					window.matchMedia('(prefers-reduced-motion: reduce)').matches
+				) {
+					applyValue(generateRandomColor(input));
+				} else {
+					restart(input);
+				}
+			},
 			randomize: () => {
 				stop();
 				applyValue(generateRandomColor(input));

@@ -1,0 +1,100 @@
+.hero-content {
+	gap: min(3svh, 1.5rem);
+	padding-block: clamp(4rem, 12svh, 7rem) min(3svh, 2rem);
+}
+
+.hero-hex {
+	font-size: calc((100vw - 2rem) / 4.1);
+	line-height: 0.8;
+}
+
+.hero-copy {
+	gap: min(3svh, 1.5rem);
+}
+
+.hero-picker {
+	height: clamp(4rem, 22svh, 8rem);
+}
+
+@media (width <= 380px) {
+	.hero-content {
+		gap: 0.5rem;
+		padding-block: 3rem 0.25rem;
+	}
+
+	.hero-copy {
+		gap: 0.5rem;
+		padding-top: 0;
+	}
+
+	.hero-heading {
+		font-size: 1.5rem;
+	}
+}
+
+@media (width <= 380px), (width >= 768px) {
+	.hero-picker {
+		height: clamp(4rem, 16svh, 8rem);
+	}
+}
+
+@media (width >= 768px) {
+	.hero-hex {
+		font-size: min(20vw, 30svh, 17rem);
+	}
+
+	.hero-heading {
+		font-size: clamp(2.25rem, 8svh, 3.75rem);
+	}
+}
+
+@media (width >= 1024px) {
+	.hero-hex {
+		font-size: max(3.5rem, min(20vw, 38svh, 17rem, 65svh - 10rem));
+	}
+
+	.hero-copy {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: end;
+		gap: 3rem;
+	}
+
+	.hero-heading {
+		text-wrap: wrap;
+	}
+}
+
+@media (width < 768px) and (height <= 700px) {
+	.hero-content {
+		gap: 0.5rem;
+		margin-bottom: 0.5rem;
+		padding-block: 3rem 0.25rem;
+	}
+
+	.hero-hex {
+		font-size: 15.5vw;
+		padding-bottom: 0.25rem;
+	}
+
+	.hero-copy {
+		gap: 0.5rem;
+		padding-top: 0;
+	}
+
+	.hero-actions {
+		gap: 0.5rem;
+	}
+
+	.hero-actions p {
+		line-height: 1.4;
+	}
+
+	.hero-actions a {
+		padding-block: 0.5rem;
+	}
+
+	.hero-picker {
+		height: 4rem;
+	}
+}

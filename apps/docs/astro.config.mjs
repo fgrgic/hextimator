@@ -33,7 +33,11 @@ export default defineConfig({
 					},
 				},
 			],
-			customCss: ['./src/playground.css', './src/snippets.css'],
+			customCss: [
+				'./src/playground.css',
+				'./src/snippets.css',
+				'../reduced-motion.css',
+			],
 			components: {
 				Head: './src/components/Head.astro',
 				SiteTitle: './src/components/SiteTitle.astro',

@@ -6,17 +6,20 @@
  */
 export const generateRandomColor = (previousColor?: string) => {
 	const letters = '0123456789abcdef';
-	let color = '';
+	const previous = previousColor?.replace(/^#/, '').toLowerCase();
+	let fallback = previous === '000000' ? 'ffffff' : '000000';
 
-	// Ensure the new color is different ENOUGH from the previous one
-	do {
-		color = '';
+	for (let attempt = 0; attempt < 16; attempt++) {
+		let color = '';
 		for (let i = 0; i < 6; i++) {
 			color += letters[Math.floor(Math.random() * 16)];
 		}
-	} while (color === previousColor || isTooSimilar(color, previousColor));
+		if (color === previous) continue;
+		if (!isTooSimilar(color, previous)) return color;
+		fallback = color;
+	}
 
-	return color;
+	return fallback;
 };
 
 /** Checks if two colors are too similar.
@@ -33,6 +36,8 @@ function isTooSimilar(color1: string, color2?: string) {
 	const r2 = parseInt(color2?.slice(0, 2), 16);
 	const g2 = parseInt(color2?.slice(2, 4), 16);
 	const b2 = parseInt(color2?.slice(4, 6), 16);
+
+	if (r2 === g2 && g2 === b2) return false;
 
 	const max1 = Math.max(r1, g1, b1);
 	const max2 = Math.max(r2, g2, b2);
