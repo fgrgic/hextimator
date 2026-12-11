@@ -91,12 +91,12 @@ function Band({
 											'absolute top-0 left-0 transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)]',
 											isActive
 												? 'translate-y-[calc(var(--i)*1.4rem)] md:translate-y-[calc(var(--i)*1.9rem)]'
-												: 'translate-y-[calc(var(--i)*0.6rem)] @min-[4.25rem]:translate-x-[calc(var(--i)*0.75rem)] @min-[4.25rem]:translate-y-0',
+												: 'translate-y-[calc(var(--i)*0.6rem)]',
 										)}
 										style={{ '--i': i, color } as CSSProperties}
 									>
 										<span
-											className="absolute top-1/2 left-0 size-1.5 -translate-y-1/2 rounded-full md:size-2"
+											className="absolute top-1/2 left-0 size-1.5 -translate-y-1/2 rounded-full"
 											style={{ backgroundColor: color }}
 										/>
 										<span
