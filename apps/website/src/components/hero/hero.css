@@ -1,0 +1,49 @@
+.hero-content {
+	gap: min(3svh, 1.5rem);
+	padding-block: clamp(4rem, 12svh, 7rem) min(3svh, 2rem);
+}
+
+.hero-hex {
+	font-size: calc((100vw - 2rem) / 3.9);
+	line-height: 0.8;
+}
+
+.hero-copy {
+	gap: min(3svh, 1.5rem);
+}
+
+.hero-picker {
+	height: clamp(4rem, 22svh, 8rem);
+}
+
+@media (width <= 380px) {
+	.hero-content {
+		gap: 0.5rem;
+		padding-block: 3rem 0.25rem;
+	}
+
+	.hero-copy {
+		gap: 0.5rem;
+		padding-top: 0;
+	}
+
+	.hero-heading {
+		font-size: 1.5rem;
+	}
+}
+
+@media (width <= 380px), (width >= 768px) {
+	.hero-picker {
+		height: clamp(4rem, 16svh, 8rem);
+	}
+}
+
+@media (width >= 768px) {
+	.hero-hex {
+		font-size: min(20vw, 30svh, 17rem);
+	}
+
+	.hero-heading {
+		font-size: clamp(2.25rem, 8svh, 3.75rem);
+	}
+}

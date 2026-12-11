@@ -89,10 +89,7 @@ function App() {
 					<SpecList />
 				</Chapter>
 
-				<Chapter
-					title="Still have questions?"
-					description="Answers grounded in the hextimator docs."
-				>
+				<Chapter title="Still have questions?">
 					<Context7Chat />
 				</Chapter>
 			</main>

@@ -111,7 +111,7 @@ export function ColorPicker({
 		select({ h: x * 360, s: 1 - y, l: hsl.l });
 	};
 
-	const transition = isDragging ? 'none' : 'all 300ms ease-out';
+	const transition = isDragging ? 'none' : 'all 300ms ease-in-out';
 	const pureHue = `#${hslToHex({ h: hsl.h, s: hsl.s, l: 0.5 })}`;
 
 	return (
@@ -171,7 +171,7 @@ export function ColorPicker({
 				className={cn(
 					'relative flex w-full h-3 touch-none items-center select-none cursor-pointer',
 					!isDragging &&
-						'[&_span:has(>[role=slider])]:transition-[left] [&_span:has(>[role=slider])]:duration-300',
+						'[&_span:has(>[role=slider])]:transition-[left] [&_span:has(>[role=slider])]:duration-300 [&_span:has(>[role=slider])]:ease-in-out',
 				)}
 			>
 				<SliderPrimitive.Track
