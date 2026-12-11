@@ -1,0 +1,19 @@
+---
+import { HextimatorLogo } from '../../../website/src/components/hextimator-logo/hextimator-logo';
+
+---
+<a href={Astro.locals.starlightRoute.siteTitleHref} aria-label="hextimator">
+	<HextimatorLogo scale={0.62} aria-hidden="true" />
+</a>
+
+<style>
+	a {
+		display: flex;
+		color: var(--sl-color-text-accent);
+	}
+	a :global(svg) {
+		display: block;
+		max-width: 100%;
+		height: auto;
+	}
+</style>

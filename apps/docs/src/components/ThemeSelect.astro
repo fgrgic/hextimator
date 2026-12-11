@@ -1,0 +1,16 @@
+---
+import DefaultThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro';
+import ThemePicker from './ThemePicker.astro';
+---
+<div class="appearance">
+	<ThemePicker />
+	<DefaultThemeSelect />
+</div>
+
+<style>
+	.appearance {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+	}
+</style>

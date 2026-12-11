@@ -12,6 +12,10 @@ playground:
   - changed-files:
       - any-glob-to-any-file: "apps/playground/**"
 
+docs:
+  - changed-files:
+      - any-glob-to-any-file: "apps/docs/**"
+
 meta:
   - changed-files:
       - any-glob-to-any-file:

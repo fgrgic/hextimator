@@ -1,0 +1,76 @@
+---
+title: Theme guide
+tableOfContents: false
+---
+
+import ThemeExample from "../../components/ThemeExample";
+
+<div class="docs-playground">
+  <ThemeExample client:only="react" />
+</div>
+
+The theme decides what your brand color turns into. You can use it as is, add to it, or replace it.
+
+### Use it as is
+
+```ts
+hextimate(accent).format();
+```
+
+You get five roles: `surface`, `accent`, `positive`, `negative`, and `caution`. Each has `DEFAULT`, `strong`, `weak`, `foreground`, and `foreground-weak`. The surface also gets readable colored text for each role, such as `surface-foreground-negative`. Plus `brand-exact`, your input color unchanged.
+
+Every foreground meets WCAG AAA contrast against its background.
+
+### Add to it
+
+Spread `baseTheme` and add what you need:
+
+```ts
+import { baseTheme, hextimate, type ThemeDefinition } from "hextimator";
+
+const theme = {
+  ...baseTheme,
+  roles: { ...baseTheme.roles, cta: { color: "#ee2244" } },
+  tokens: [...baseTheme.tokens, { name: "ring", value: { from: "accent" } }],
+} satisfies ThemeDefinition;
+
+hextimate(accent, theme).format();
+```
+
+With Tailwind, keep `hextimator/tailwind.css` and register the new names:
+
+```css
+@theme inline {
+  --color-cta: var(--cta);
+  --color-cta-foreground: var(--cta-foreground);
+  --color-ring: var(--ring);
+}
+```
+
+### Replace it
+
+Declare only what you want:
+
+```ts
+const theme = {
+  roles: {
+    page: { generate: "surface" },
+    brand: { generate: "accent" },
+    danger: { generate: "negative" },
+  },
+} satisfies ThemeDefinition;
+
+hextimate(accent, theme).format(); // --page, --brand, --danger, ...
+```
+
+With Tailwind, generate the stylesheet from your theme in a build script and import it instead of `hextimator/tailwind.css`:
+
+```ts
+import { tailwindAliases } from "hextimator";
+
+writeFileSync("src/hextimator-theme.css", tailwindAliases(theme));
+```
+
+Rerun it when the theme changes. Accent changes need no rebuild.
+
+Ready-made themes for shadcn/ui, MUI, and a few styles live in `themes`: `hextimate(accent, themes.shadcn)`.
