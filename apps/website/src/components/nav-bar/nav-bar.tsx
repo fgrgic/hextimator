@@ -71,7 +71,7 @@ function NavHex({ visible }: { visible: boolean }) {
 	return (
 		<div
 			className={cn(
-				'flex items-center gap-1 rounded-full bg-surface-weak py-1 pr-1 pl-1.5 font-mono text-sm transition-[opacity,translate] duration-300',
+				'flex h-6 items-center gap-1 rounded-full bg-surface-weak px-0.5 font-mono text-sm leading-none transition-[opacity,translate] duration-300',
 				visible
 					? 'translate-y-0 opacity-100'
 					: 'pointer-events-none -translate-y-1 opacity-0',
@@ -104,7 +104,7 @@ function NavHex({ visible }: { visible: boolean }) {
 				onClick={toggleShuffle}
 				tabIndex={visible ? 0 : -1}
 				aria-label={isActive ? 'Stop shuffling colors' : 'Shuffle colors'}
-				className="flex size-6 cursor-pointer items-center justify-center rounded-full hover:bg-surface"
+				className="flex size-5 cursor-pointer items-center justify-center rounded-full hover:bg-surface"
 			>
 				{isActive ? (
 					<Pause width="0.8rem" height="0.8rem" />
