@@ -45,7 +45,7 @@ export function RuleControls() {
 			<RangeSlider
 				label="Min contrast"
 				value={contrast}
-				min={1}
+				min={3}
 				max={14}
 				step={0.5}
 				unit=":1"
