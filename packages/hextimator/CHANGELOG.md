@@ -1,3 +1,18 @@
+## 0.16.0
+
+### Minor Changes
+
+- [#234](https://github.com/fgrgic/hextimator/pull/234) [`e70e1a1`](https://github.com/fgrgic/hextimator/commit/e70e1a1ab1d43c87dcb5693391bcaa2db7f72ebd) Thanks [@fgrgic](https://github.com/fgrgic)! - Load saved theme recipes in the CLI with `--theme-file`. Explicit format flags override recipe defaults.
+
+- [#214](https://github.com/fgrgic/hextimator/pull/214) [`5000b09`](https://github.com/fgrgic/hextimator/commit/5000b092ee506f61ee67d8891cd257b4c8364d1c) Thanks [@fgrgic](https://github.com/fgrgic)! - Make `positive`, `negative` and `caution` read as green, red and amber for any input.
+
+  - Gray and near-gray inputs now get a muted minimum chroma for semantic colors. `accent` keeps the input's gray.
+  - The default `positive` range is now [140, 180]. Hues below 140 looked olive or chartreuse. Orange, yellow, violet and purple inputs get a greener `positive`.
+
+### Patch Changes
+
+- [#222](https://github.com/fgrgic/hextimator/pull/222) [`b016bcd`](https://github.com/fgrgic/hextimator/commit/b016bcd5dcf3d5a38b00fa7cea3e2dbe28830392) Thanks [@fgrgic](https://github.com/fgrgic)! - Respect light and dark mode contrast overrides when placing variants from `strong`, `weak`, or `foreground`.
+
 ## 0.15.3
 
 ### Patch Changes
