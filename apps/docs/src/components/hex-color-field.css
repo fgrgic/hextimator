@@ -1,8 +1,12 @@
 .docs-hex-field {
-	display: flex;
+	display: inline-flex;
 	align-items: center;
-	gap: 0.5rem;
-	border-bottom: 1px solid var(--sl-color-gray-5);
+	gap: 0.625rem;
+	max-width: 100%;
+	min-height: 2rem;
+	padding: 0.25rem 0.625rem;
+	border-radius: 0.5rem;
+	background: var(--sl-color-bg-nav);
 }
 
 .docs-hex-swatch {
@@ -31,9 +35,9 @@
 
 .docs-hex-field > input {
 	min-width: 0;
-	width: 100%;
+	width: 8ch;
 	border: 0;
 	background: transparent;
 	color: inherit;
-	font: 600 1.1rem var(--sl-font-mono);
+	font: 500 var(--sl-text-sm) / 1.5 var(--sl-font-mono);
 }

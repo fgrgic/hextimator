@@ -1,5 +1,5 @@
 :root:has(.docs-playground) {
-	--sl-content-width: 74rem;
+	--sl-content-width: 68rem;
 }
 
 .docs-playground {
@@ -12,6 +12,12 @@
 
 .docs-playground .hxp-editor-layout {
 	line-height: 1.4;
+}
+
+@media (width > 768px) {
+	.docs-playground .hxp-editor-layout {
+		grid-template-columns: minmax(0, 1.2fr) minmax(min(50%, 19rem), 1fr);
+	}
 }
 
 .docs-playground .docs-playground-output {
