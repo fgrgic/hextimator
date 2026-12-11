@@ -35,7 +35,7 @@ export function OtherFeatures() {
 			/>
 			<BentoCard
 				title="Runtime theming"
-				description="Your client sends a hex code, your app returns a full theme. Perfect for B2B2C apps where every tenant gets their own brand."
+				description="Give each customer a full theme from a single brand color, right in your app."
 				icon={<Flash />}
 			/>
 			<BentoCard
