@@ -6,6 +6,7 @@ import { cn } from '../../utils/cn';
 import { Button } from '../button';
 import { useHexControl } from '../hex-control';
 import { HextimatorLogo } from '../hextimator-logo';
+import { ThemeColorMeta } from '../theme-color-meta';
 
 function DarkModeSwitch() {
 	const { mode, setMode } = useHextimatorTheme();
@@ -136,13 +137,14 @@ export function NavBar() {
 	return (
 		<header
 			className={[
-				'fixed top-0 left-0 right-0 z-50 transition-all duration-300',
-				scrolled ? 'px-4 pt-2' : 'px-0 pt-0',
+				'fixed top-0 left-0 right-0 z-50 transition-all duration-300 ease-[ease-in-out]',
+				scrolled ? 'px-4 pt-2' : 'bg-accent px-0 pt-0',
 			].join(' ')}
 		>
+			<ThemeColorMeta role={scrolled ? 'surface' : 'accent'} />
 			<nav
 				className={cn(
-					'md:grid md:grid-cols-[1fr_auto_1fr] flex items-center justify-between px-6 text-surface-foreground transition-all duration-300',
+					'md:grid md:grid-cols-[1fr_auto_1fr] flex items-center justify-between px-6 text-surface-foreground transition-all duration-300 ease-[ease-in-out]',
 					scrolled
 						? 'py-2 pl-4 pr-3 -mx-2 md:mx-0 rounded-full bg-surface/70 backdrop-blur-lg shadow-lg'
 						: 'py-4 rounded-none bg-transparent',

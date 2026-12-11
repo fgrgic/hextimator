@@ -22,7 +22,6 @@ export function useColorCycler(
 		let cancelled = false;
 		const resumeFrom = resumeColorRef.current;
 		resumeColorRef.current = null;
-		let isFirst = !resumeFrom;
 		let previousColor = resumeFrom ?? initialColor;
 
 		async function delay(ms: number) {
@@ -33,21 +32,31 @@ export function useColorCycler(
 		}
 
 		async function cycle() {
+			if (resumeFrom === null) await delay(PAUSE_FULL);
+
 			while (!cancelled) {
-				const target = isFirst
-					? initialColor
-					: generateRandomColor(previousColor);
+				if (shouldStopAfterCurrentRef.current) {
+					setIsActive(false);
+					return;
+				}
+
+				for (let i = previousColor.length - 1; i >= 0; i--) {
+					if (cancelled) return;
+					onUpdateRef.current(previousColor.slice(0, i), false);
+					await delay(DELETE_DELAY);
+				}
+
+				await delay(PAUSE_EMPTY);
+				const target = generateRandomColor(previousColor);
 				previousColor = target;
 
 				// Type phase
 				for (let i = 1; i <= target.length; i++) {
 					if (cancelled) return;
-					const shouldUpdate = !isFirst && i === target.length;
+					const shouldUpdate = i === target.length;
 					onUpdateRef.current(target.slice(0, i), shouldUpdate);
 					await delay(TYPE_DELAY);
 				}
-
-				isFirst = false;
 
 				if (shouldStopAfterCurrentRef.current) {
 					setIsActive(false);
@@ -55,20 +64,6 @@ export function useColorCycler(
 				}
 
 				await delay(PAUSE_FULL);
-
-				if (shouldStopAfterCurrentRef.current) {
-					setIsActive(false);
-					return;
-				}
-
-				// Delete phase
-				for (let i = target.length - 1; i >= 0; i--) {
-					if (cancelled) return;
-					onUpdateRef.current(target.slice(0, i), false);
-					await delay(DELETE_DELAY);
-				}
-
-				await delay(PAUSE_EMPTY);
 			}
 		}
 

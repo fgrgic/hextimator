@@ -18,7 +18,6 @@ import {
 } from './components';
 import { Context7Chat } from './components/context7-chat';
 import { HexControlProvider } from './components/hex-control';
-import { ThemeColorMeta } from './components/theme-color-meta';
 import { themeColorToPlaygroundPathHex } from './utils/playground-url-hex';
 
 const PLAYGROUND_ORIGIN = 'https://playground.hextimator.com';
@@ -46,7 +45,6 @@ function PlaygroundLink() {
 function App() {
 	return (
 		<HexControlProvider>
-			<ThemeColorMeta />
 			<NavBar />
 			<main className="flex w-full min-w-0 flex-col gap-28 pb-28 md:gap-40">
 				<Hero />
