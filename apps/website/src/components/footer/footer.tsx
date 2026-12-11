@@ -1,5 +1,8 @@
+import { useHextimatorTheme } from 'hextimator/react';
 import { ArrowUpRight } from 'iconoir-react/regular';
+import { generateRandomColor } from '../../utils';
 import { Button } from '../button';
+import { stopColorCycler } from '../hero/color-cycler-signal';
 import { HextimatorLogo } from '../hextimator-logo';
 
 const navigation = [
@@ -82,10 +85,28 @@ function FooterColumn({
 	);
 }
 
+function RandomColorWordmark() {
+	const { color, setColor } = useHextimatorTheme();
+
+	return (
+		<button
+			type="button"
+			onClick={() => {
+				stopColorCycler();
+				setColor(generateRandomColor(color));
+			}}
+			aria-label="Theme this page with a random color"
+			className="block w-full cursor-pointer px-4 pb-4 text-surface-foreground-accent transition-transform active:scale-[0.99]"
+		>
+			<HextimatorLogo aria-hidden style={{ width: '100%', height: 'auto' }} />
+		</button>
+	);
+}
+
 export function Footer() {
 	return (
 		<footer className="border-t border-surface-weak text-surface-foreground">
-			<div className="mx-auto max-w-5xl px-6 py-12">
+			<div className="mx-auto max-w-7xl px-6 py-12">
 				<div className="grid grid-cols-2 gap-8 md:grid-cols-4">
 					<div className="col-span-2 md:col-span-1">
 						<HextimatorLogo scale={0.6} />
@@ -103,6 +124,7 @@ export function Footer() {
 					&copy; {new Date().getFullYear()} hextimator
 				</div>
 			</div>
+			<RandomColorWordmark />
 		</footer>
 	);
 }

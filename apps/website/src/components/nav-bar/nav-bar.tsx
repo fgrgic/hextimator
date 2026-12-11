@@ -1,9 +1,10 @@
 import { useHextimatorTheme } from 'hextimator/react';
-import { HalfMoon, Menu, SunLight, Xmark } from 'iconoir-react';
+import { HalfMoon, Menu, Pause, Shuffle, SunLight, Xmark } from 'iconoir-react';
 import { Switch } from 'radix-ui';
-import { useEffect, useState } from 'react';
+import { type CSSProperties, useEffect, useState } from 'react';
 import { cn } from '../../utils/cn';
 import { Button } from '../button';
+import { useHexControl } from '../hex-control';
 import { HextimatorLogo } from '../hextimator-logo';
 
 function DarkModeSwitch() {
@@ -34,6 +35,14 @@ function DarkModeSwitch() {
 	);
 }
 
+// The hero is an accent field, so the transparent nav borrows accent colors until it floats.
+const ON_ACCENT = {
+	'--surface': 'var(--accent)',
+	'--accent': 'var(--accent-weak)',
+	'--surface-weak': 'var(--accent-strong)',
+	'--surface-foreground': 'var(--accent-foreground)',
+} as CSSProperties;
+
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
 	return (
 		<>
@@ -56,14 +65,68 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
 	);
 }
 
+function NavHex({ visible }: { visible: boolean }) {
+	const { input, applyValue, isActive, stop, toggleShuffle } = useHexControl();
+
+	return (
+		<div
+			className={cn(
+				'flex h-6 items-center gap-1 rounded-full bg-surface-weak px-0.5 font-mono text-sm leading-none transition-[opacity,translate] duration-300',
+				visible
+					? 'translate-y-0 opacity-100'
+					: 'pointer-events-none -translate-y-1 opacity-0',
+			)}
+			aria-hidden={!visible}
+		>
+			<span className="size-5 shrink-0 rounded-full bg-brand-exact" />
+			<label className="flex items-center pl-1">
+				#
+				<input
+					type="text"
+					value={input.toUpperCase()}
+					onChange={(e) => applyValue(e.target.value.toLowerCase())}
+					onPointerDown={stop}
+					onFocus={stop}
+					aria-label="Hex color code"
+					tabIndex={visible ? 0 : -1}
+					className="w-[6.2ch] bg-transparent focus:outline-none"
+					maxLength={6}
+					spellCheck={false}
+					autoComplete="off"
+					autoCorrect="off"
+					autoCapitalize="off"
+					data-form-type="other"
+					readOnly={isActive}
+				/>
+			</label>
+			<button
+				type="button"
+				onClick={toggleShuffle}
+				tabIndex={visible ? 0 : -1}
+				aria-label={isActive ? 'Stop shuffling colors' : 'Shuffle colors'}
+				className="flex size-5 cursor-pointer items-center justify-center rounded-full hover:bg-surface"
+			>
+				{isActive ? (
+					<Pause width="0.8rem" height="0.8rem" />
+				) : (
+					<Shuffle width="0.8rem" height="0.8rem" />
+				)}
+			</button>
+		</div>
+	);
+}
+
 export function NavBar() {
 	const [open, setOpen] = useState(false);
 	const [scrolled, setScrolled] = useState(false);
+	const [pastHero, setPastHero] = useState(false);
+	const { randomize } = useHexControl();
 
 	useEffect(() => {
 		const onScroll = () => {
 			const y = window.scrollY;
 			setScrolled((prev) => (prev ? y > 10 : y > 30));
+			setPastHero(y > window.innerHeight * 0.6);
 		};
 		onScroll();
 		window.addEventListener('scroll', onScroll, { passive: true });
@@ -84,13 +147,14 @@ export function NavBar() {
 						? 'py-2 pl-4 pr-3 -mx-2 md:mx-0 rounded-full bg-surface/70 backdrop-blur-lg shadow-lg'
 						: 'py-4 rounded-none bg-transparent',
 				)}
+				style={scrolled ? undefined : ON_ACCENT}
 			>
 				<button
 					type="button"
 					className="origin-left transition-transform duration-300 cursor-pointer"
 					style={{ transform: scrolled ? 'scale(0.9)' : 'scale(1)' }}
-					onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-					aria-label="Scroll to top"
+					onClick={randomize}
+					aria-label="Theme this page with a random color"
 				>
 					<HextimatorLogo scale={0.6} />
 				</button>
@@ -98,6 +162,7 @@ export function NavBar() {
 					<NavLinks />
 				</div>
 				<div className={'hidden items-center justify-end gap-4 md:flex'}>
+					<NavHex visible={pastHero} />
 					<DarkModeSwitch />
 				</div>
 

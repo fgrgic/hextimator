@@ -59,6 +59,7 @@ function drawGradient(ctx: CanvasRenderingContext2D) {
 
 type ColorPickerProps = {
 	className?: string;
+	canvasClassName?: string;
 	color: string;
 	initialColor: string;
 	onColorSelect: (hex: string) => void;
@@ -67,6 +68,7 @@ type ColorPickerProps = {
 
 export function ColorPicker({
 	className,
+	canvasClassName,
 	color,
 	initialColor,
 	onColorSelect,
@@ -119,7 +121,10 @@ export function ColorPicker({
 					ref={canvasCallbackRef}
 					width={PICKER_WIDTH}
 					height={PICKER_HEIGHT}
-					className="cursor-crosshair block w-full h-48 touch-none"
+					className={cn(
+						'cursor-crosshair block w-full h-48 touch-none',
+						canvasClassName,
+					)}
 					onPointerDown={(e) => {
 						e.preventDefault();
 						onInteract();
@@ -176,6 +181,15 @@ export function ColorPicker({
 					}}
 				/>
 				<SliderPrimitive.Thumb
+					// Radix focuses the thumb on press; at the hero's bottom edge that would scroll the page.
+					ref={(el) => {
+						if (!el) return;
+						el.focus = (options) =>
+							HTMLElement.prototype.focus.call(el, {
+								...options,
+								preventScroll: true,
+							});
+					}}
 					aria-label="Lightness"
 					className="block size-5 rounded-full border-3 border-white shadow-lg focus-visible:outline-hidden focus-visible:ring-3 ring-surface-foreground/30"
 					style={{ backgroundColor: `#${hslToHex(hsl)}` }}

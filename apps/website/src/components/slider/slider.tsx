@@ -32,6 +32,7 @@ export function RangeSlider({
 	max,
 	step,
 	onChange,
+	onCommit,
 	onInteract,
 	unit,
 	alwaysShowSign = false,
@@ -44,6 +45,7 @@ export function RangeSlider({
 	max: number;
 	step: number;
 	onChange: (value: number) => void;
+	onCommit?: (value: number) => void;
 	onInteract?: () => void;
 	unit?: string;
 	alwaysShowSign?: boolean;
@@ -75,6 +77,7 @@ export function RangeSlider({
 				step={step}
 				value={[value]}
 				onValueChange={([v]) => onChange(v)}
+				onValueCommit={onCommit && (([v]) => onCommit(v))}
 				onPointerDown={onInteract}
 			/>
 		</div>

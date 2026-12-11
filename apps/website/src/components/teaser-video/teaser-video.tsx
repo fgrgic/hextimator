@@ -58,15 +58,11 @@ export function TeaserVideo() {
 	return (
 		<div
 			ref={rootRef}
-			className={cn(
-				'w-full min-w-0 mx-auto px-6 mt-16 md:mt-20',
-				'transition-[max-width] duration-500 ease-in-out',
-				started ? 'max-w-7xl' : 'max-w-3xl',
-			)}
+			className="mx-auto w-full min-w-0 max-w-[calc((100svh-7rem)*16/9)]"
 		>
 			<div
 				className={cn(
-					'relative w-full overflow-hidden rounded-lg bg-surface-weak',
+					'relative w-full overflow-hidden bg-surface-weak md:rounded-2xl',
 					'transition-[aspect-ratio] duration-500 ease-in-out',
 					square ? 'aspect-square' : 'aspect-video',
 				)}
