@@ -40,6 +40,7 @@ This is a **Bun monorepo** with three workspaces:
 - Prefer editing over rewriting whole files.
 - Do not re-read files you have already read unless the file may have changed.
 - Test your code before declaring done.
+- Put one-off scripts and debugging output in `/tmp` outside the repo.
 - No sycophantic openers or closing fluff.
 - Keep solutions simple and direct.
 - User instructions always override this file.

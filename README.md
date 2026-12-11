@@ -12,7 +12,7 @@ Try it in the playground: **[hextimator.com](https://hextimator.com)**
 
 ## Why `hextimator` exists
 
-You are shipping a B2B, B2B2C, or white-label app. Every tenant brings their own brand color. The options today are:
+Each customer brings their own brand color, and your app needs to turn it into a theme. The options today are:
 
 - **Let them pick any hex**. Now legal-pad yellow buttons become unreadable; cheeto tangerine toasts look identical to your warning state.
 - **Curate a palette**. Now you are telling a paying customer their brand color is not allowed.

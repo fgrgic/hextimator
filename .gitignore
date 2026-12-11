@@ -14,6 +14,11 @@ dist/
 npm-debug.log*
 bun-debug.log*
 
+# local scratch files
+/tmp-*
+/tmp/
+/scratch/
+
 # claude (nested worktrees are full git repos; never commit as submodule)
 .claude/worktrees/
 

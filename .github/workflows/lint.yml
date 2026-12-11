@@ -12,6 +12,13 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+      - name: Check for tracked ignored files
+        run: |
+          ignored_files=$(git ls-files --cached --ignored --exclude-per-directory=.gitignore)
+          if [ -n "$ignored_files" ]; then
+            printf 'Remove these ignored files from Git:\n%s\n' "$ignored_files"
+            exit 1
+          fi
       - uses: oven-sh/setup-bun@v2
       - run: bun install
       - run: bun run lint

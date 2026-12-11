@@ -103,7 +103,7 @@ function App() {
 					<Section
 						title="Get started"
 						id="get-started"
-						description="Add hextimator to your project and start building your theme. Use it for B2B2C SaaS, white-label platforms, no-code builders, CMS themes, multi-brand design systems."
+						description="Add hextimator to your project and build themes for customer brands, white-label platforms, no-code builders, and content management systems."
 					>
 						<GetStarted />
 					</Section>
