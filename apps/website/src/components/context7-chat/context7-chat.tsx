@@ -115,7 +115,7 @@ export function Context7Chat() {
 	};
 
 	return (
-		<InteractiveCard className="mx-0 mt-0 flex h-128 min-w-0 w-full max-w-full flex-col gap-0 overflow-hidden p-0">
+		<InteractiveCard className="mx-0 mt-0 flex h-128 flex-none min-w-0 w-full max-w-full flex-col gap-0 overflow-hidden p-0">
 			<div className="hxp-pane-header shrink-0">
 				<div className="hxp-pane-header-left">
 					<div className="hxp-traffic-dots">

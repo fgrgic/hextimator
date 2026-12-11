@@ -44,7 +44,7 @@ export function CodeSnippet({
 	}, [activeCode]);
 
 	return (
-		<div className={`bg-surface-strong ${className ?? ''}`.trim()}>
+		<div className={cn('bg-surface-strong', className)}>
 			{tabs && (
 				<div className="flex gap-1">
 					{tabs.map((tab, i) => (

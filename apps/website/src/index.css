@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "hextimator/fallback.css";
+@import "hextimator/fallback.css" layer(base);
 @import "hextimator/tailwind.css";
 
 @theme {
@@ -28,19 +28,13 @@
 }
 
 @layer base {
-	body,
-	nav,
-	main,
-	section,
-	header,
-	footer,
-	a,
-	button,
-	input,
-	svg,
-	[class*="bg-"],
-	[class*="text-"],
-	[class*="border-"] {
+	/* Only elements that set a theme color transition it, so nested fades stay in sync. */
+	[class*="-accent"],
+	[class*="-surface"],
+	[class*="-positive"],
+	[class*="-negative"],
+	[class*="-caution"],
+	[class*="-brand-exact"] {
 		transition:
 			background-color 0.3s ease-in-out,
 			color 0.3s ease-in-out,

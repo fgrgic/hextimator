@@ -4,120 +4,105 @@ import { useHextimatorTheme } from 'hextimator/react';
 import { ArrowUpRight } from 'iconoir-react/regular';
 import { useMemo } from 'react';
 import {
-	Accessibility,
-	AIReady,
+	Chapter,
 	CodeEditor,
+	EveryEye,
 	Footer,
 	Hero,
 	NavBar,
-	OtherFeatures,
-	Section,
+	ShipOptions,
+	SpecList,
 	TeaserVideo,
-	ThemePreferences,
+	TenantWall,
+	TokenSpectrum,
 } from './components';
-import { Button } from './components/button';
 import { Context7Chat } from './components/context7-chat';
-import { GetStarted } from './components/interactive/get-started';
+import { HexControlProvider } from './components/hex-control';
 import { ThemeColorMeta } from './components/theme-color-meta';
 import { themeColorToPlaygroundPathHex } from './utils/playground-url-hex';
 
-const externalLinkIcon = () => (
-	<ArrowUpRight strokeWidth={1} width="0.875rem" height="0.875rem" />
-);
-
 const PLAYGROUND_ORIGIN = 'https://playground.hextimator.com';
 
-function PlaygroundSection() {
+function PlaygroundLink() {
 	const { color } = useHextimatorTheme();
-	const playgroundHref = useMemo(
+	const href = useMemo(
 		() => `${PLAYGROUND_ORIGIN}/${themeColorToPlaygroundPathHex(color)}`,
 		[color],
 	);
 
 	return (
-		<Section
-			title="Try it out"
-			description="Edit the code below and watch the theme update live. Copy the snippet to start your own theme."
-			stacked
-			id="playground"
+		<a
+			href={href}
+			target="_blank"
+			rel="noopener noreferrer"
+			className="flex items-center gap-1 self-end text-sm font-light hover:text-surface-foreground-accent"
 		>
-			<div className="flex w-full flex-col items-end gap-3">
-				<div className="w-full">
-					<CodeEditor />
-				</div>
-				<Button
-					variant="navigation"
-					href={playgroundHref}
-					className="text-sm font-light transition-colors"
-					icon={externalLinkIcon}
-					target="_blank"
-					rel="noopener noreferrer"
-				>
-					Try the full playground
-				</Button>
-			</div>
-		</Section>
+			Open the full playground
+			<ArrowUpRight strokeWidth={1} width="0.875rem" height="0.875rem" />
+		</a>
 	);
 }
 
 function App() {
 	return (
-		<div>
+		<HexControlProvider>
 			<ThemeColorMeta />
 			<NavBar />
-			<main className="flex w-full min-w-0 flex-col items-center md:gap-0 mt-12 mb-24">
+			<main className="flex w-full min-w-0 flex-col gap-28 pb-28 md:gap-40">
 				<Hero />
-				<TeaserVideo />
-				<div
-					className="flex w-full min-w-0 max-w-5xl mx-auto mt-16 flex-col items-stretch gap-8 md:mt-28 md:gap-16"
-					id="features"
+
+				<Chapter
+					title="Any color in. Whole theme out."
+					description="Every fill gets a foreground that passes your contrast target. The numbers are the live WCAG contrast ratios."
 				>
-					<Section
-						title="Your rules"
-						description="Set lightness, hue shift and background tint once. Every customer color follows them."
-						id="theme-preferences"
-					>
-						<ThemePreferences />
-					</Section>
-					<Section
-						title="AI ready"
-						description="Generate themes from the CLI: one command, one color, full output. Ships with llms.txt so AI agents can use it without docs."
-						reversed
-					>
-						<AIReady />
-					</Section>
-					<Section
-						title="Accessibility built-in"
-						description="Every generated foreground meets your minimum contrast ratio against its background, including positive, negative, caution, and accent text on every surface. Adapt palettes for color vision deficiencies in one call."
-					>
-						<Accessibility />
-					</Section>
-					<Section
-						title="Built for runtime theming"
-						description="Everything you need to go from one brand color to a production-ready theme at build time or on every request."
-						stacked
-					>
-						<OtherFeatures />
-					</Section>
-					<PlaygroundSection />
-					<Section
-						title="Get started"
-						id="get-started"
-						description="Add hextimator to your project and build themes for customer brands, white-label platforms, no-code builders, and content management systems."
-					>
-						<GetStarted />
-					</Section>
-					<Section
-						title="Ask the docs"
-						description="Get answers about hextimator grounded in the library documentation."
-						stacked
-					>
-						<Context7Chat />
-					</Section>
-				</div>
+					<TokenSpectrum />
+				</Chapter>
+
+				<Chapter
+					id="features"
+					title="Set it once. Forget it."
+					description="Define your theme rules one time. Every partner who signs up after that gets a theme that fits your product, whatever color they bring."
+				>
+					<TenantWall />
+				</Chapter>
+
+				<Chapter
+					title="Readable for every eye."
+					description="The same dashboard as people with color blindness see it. Drag across to compare it without and with one adaptFor() call."
+				>
+					<EveryEye />
+				</Chapter>
+
+				<Chapter
+					id="get-started"
+					title="From one hex to production."
+					description="Install it, run it from the CLI, or call it at runtime for every request. Build themes for customer brands, white-label platforms, no-code builders, and content management systems."
+				>
+					<ShipOptions />
+					<div id="playground" className="flex scroll-mt-24 flex-col gap-3">
+						<div className="flex flex-col gap-1">
+							<h3>Try it live</h3>
+							<p className="text-sm font-light">
+								Edit the code and this page follows.
+							</p>
+						</div>
+						<CodeEditor />
+						<PlaygroundLink />
+					</div>
+					<SpecList />
+				</Chapter>
+
+				<TeaserVideo />
+
+				<Chapter
+					title="Still have questions?"
+					description="Answers grounded in the hextimator docs."
+				>
+					<Context7Chat />
+				</Chapter>
 			</main>
 			<Footer />
-		</div>
+		</HexControlProvider>
 	);
 }
 

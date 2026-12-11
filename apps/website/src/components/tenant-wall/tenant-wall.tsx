@@ -1,0 +1,80 @@
+import { HextimatorScope, useHextimatorTheme } from 'hextimator/react';
+import { Plus } from 'iconoir-react';
+import { useRef, useState } from 'react';
+import { landingDarkMode } from '../../landing-theme';
+import { generateRandomColor } from '../../utils';
+import { cn } from '../../utils/cn';
+import { stopColorCycler } from '../hero/color-cycler-signal';
+import { MiniApp } from './mini-app';
+import { RuleControls } from './rule-controls';
+import { NEW_PARTNER_NAMES, TENANTS } from './tenants';
+
+const MOBILE_TENANTS = 4;
+
+export function TenantWall() {
+	const { color, setColor } = useHextimatorTheme();
+	const [tenants, setTenants] = useState(TENANTS);
+	const signups = useRef(0);
+
+	const onboard = () => {
+		const n = signups.current++;
+		const hex = generateRandomColor(tenants[0]?.hex);
+		const name = NEW_PARTNER_NAMES[n % NEW_PARTNER_NAMES.length];
+		setTenants((prev) => [{ id: `new-${n}`, name, hex }, ...prev.slice(0, -1)]);
+		stopColorCycler();
+		setColor(hex);
+	};
+
+	return (
+		<div className="grid items-start gap-6 md:grid-cols-[20rem_1fr] lg:gap-10">
+			<div className="md:sticky md:top-24">
+				<RuleControls />
+			</div>
+			<div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+				<button
+					type="button"
+					onClick={onboard}
+					className="m-1 flex cursor-pointer items-center gap-3 rounded-xl border-2 border-dashed border-surface-weak p-4 text-left transition-colors hover:border-surface-foreground sm:min-h-48 sm:flex-col sm:justify-center sm:gap-2 sm:text-center"
+				>
+					<Plus width="2rem" height="2rem" className="shrink-0" />
+					<span className="flex flex-col sm:items-center">
+						<span className="font-extrabold">New partner</span>
+						<span className="text-xs font-light text-surface-foreground-weak">
+							Signs up with a random color. Same rules apply.
+						</span>
+					</span>
+				</button>
+				{tenants.map(({ id, name, hex }, i) => (
+					<button
+						type="button"
+						key={id}
+						onClick={() => {
+							stopColorCycler();
+							setColor(hex);
+						}}
+						aria-label={`Theme this page with ${name} (#${hex})`}
+						className={cn(
+							'group flex cursor-pointer flex-col rounded-2xl p-1 transition-transform hover:-translate-y-1',
+							i >= MOBILE_TENANTS && 'max-sm:hidden',
+							id.startsWith('new-') && 'animate-[fade-in_0.4s_ease-out]',
+							color.toLowerCase().replace('#', '') === hex &&
+								'ring-2 ring-surface-foreground',
+						)}
+					>
+						<HextimatorScope
+							defaultColor={hex}
+							darkMode={landingDarkMode}
+							className="flex flex-1 flex-col"
+						>
+							<MiniApp
+								name={name}
+								hex={hex}
+								className="flex-1 group-hover:shadow-xl"
+							/>
+						</HextimatorScope>
+					</button>
+				))}
+			</div>
+		</div>
+	);
+}
