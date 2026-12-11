@@ -10,6 +10,20 @@ export default defineConfig({
 			title: 'hextimator',
 			head: [
 				{
+					tag: 'meta',
+					attrs: {
+						property: 'og:image',
+						content: 'https://docs.hextimator.com/og-image.png',
+					},
+				},
+				{
+					tag: 'meta',
+					attrs: {
+						name: 'twitter:image',
+						content: 'https://docs.hextimator.com/og-image.png',
+					},
+				},
+				{
 					tag: 'link',
 					attrs: {
 						rel: 'icon',
