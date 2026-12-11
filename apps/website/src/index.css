@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "hextimator/fallback.css" layer(base);
+@import "hextimator/fallback.css";
 @import "hextimator/tailwind.css";
 
 @theme {
