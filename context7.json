@@ -1,0 +1,6 @@
+{
+	"$schema": "https://context7.com/schema/context7.json",
+	"projectTitle": "hextimator",
+	"description": "Generate application theme tokens and CSS variables from a brand color.",
+	"folders": ["apps/docs/src/content/docs", "packages/hextimator"]
+}
