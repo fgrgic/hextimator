@@ -15,21 +15,28 @@ export function useColorCycler(
 	const shouldStopAfterCurrentRef = useRef(false);
 	const resumeColorRef = useRef<string | null>(null);
 
+	const stop = useCallback(() => {
+		shouldStopAfterCurrentRef.current = true;
+		setIsActive(false);
+	}, []);
+
 	useEffect(() => {
 		const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
 		const start = requestAnimationFrame(() => {
-			if (!preference.matches) setIsActive(true);
+			if (!preference.matches && !shouldStopAfterCurrentRef.current) {
+				setIsActive(true);
+			}
 		});
 
 		const stopForReducedMotion = (event: MediaQueryListEvent) => {
-			if (event.matches) setIsActive(false);
+			if (event.matches) stop();
 		};
 		preference.addEventListener('change', stopForReducedMotion);
 		return () => {
 			cancelAnimationFrame(start);
 			preference.removeEventListener('change', stopForReducedMotion);
 		};
-	}, []);
+	}, [stop]);
 
 	useEffect(() => {
 		if (!isActive) return;
@@ -90,8 +97,6 @@ export function useColorCycler(
 			clearTimeout(timeout);
 		};
 	}, [isActive, initialColor]);
-
-	const stop = useCallback(() => setIsActive(false), []);
 
 	const restart = useCallback((fromColor?: string) => {
 		shouldStopAfterCurrentRef.current = false;
