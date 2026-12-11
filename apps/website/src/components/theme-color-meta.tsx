@@ -1,20 +1,20 @@
 import { useHextimatorTheme } from 'hextimator/react';
 import { useEffect } from 'react';
 
-export function ThemeColorMeta() {
+export function ThemeColorMeta({ role }: { role: 'accent' | 'surface' }) {
 	const { palette, mode } = useHextimatorTheme();
 	const tokens = palette[mode] as Record<string, string>;
-	const surface = tokens['--surface'];
+	const themeColor = tokens[`--${role}`];
 
 	useEffect(() => {
-		if (!surface) return;
+		if (!themeColor) return;
 		const existing = document.querySelector('meta[name="theme-color"]');
 		if (existing) existing.remove();
 		const meta = document.createElement('meta');
 		meta.name = 'theme-color';
-		meta.content = surface;
+		meta.content = themeColor;
 		document.head.appendChild(meta);
-	}, [surface]);
+	}, [themeColor]);
 
 	return null;
 }

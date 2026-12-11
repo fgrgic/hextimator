@@ -37,7 +37,7 @@ function tryApplyColor(value: string, setColor: (c: string) => void) {
 export function HexControlProvider({ children }: { children: ReactNode }) {
 	const { color, setColor } = useHextimatorTheme();
 	const [initialColor] = useState(color);
-	const [input, setInput] = useState('');
+	const [input, setInput] = useState(() => initialColor.replace('#', ''));
 
 	const themeTimeout = useRef<ReturnType<typeof setTimeout>>(undefined);
 	const applyValue = useCallback(
