@@ -1,0 +1,36 @@
+{
+	"roles": {
+		"surface": {
+			"generate": "surface"
+		},
+		"accent": {
+			"generate": "accent"
+		},
+		"positive": {
+			"generate": "positive"
+		},
+		"negative": {
+			"generate": "negative"
+		},
+		"caution": {
+			"generate": "caution"
+		}
+	},
+	"tokens": [
+		{
+			"name": "brand-exact",
+			"value": {
+				"generate": "brand-exact"
+			}
+		},
+		{
+			"name": "brand-exact-foreground",
+			"value": {
+				"generate": "brand-exact-foreground"
+			}
+		}
+	],
+	"format": {
+		"as": "css"
+	}
+}
