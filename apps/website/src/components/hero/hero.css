@@ -50,7 +50,7 @@
 
 @media (width >= 1024px) {
 	.hero-hex {
-		font-size: min(20vw, 38svh, 17rem, 65svh - 10rem);
+		font-size: max(3.5rem, min(20vw, 38svh, 17rem, 65svh - 10rem));
 	}
 
 	.hero-copy {
