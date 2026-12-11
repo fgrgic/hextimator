@@ -1,0 +1,12 @@
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		/* biome-ignore lint/complexity/noImportantStyles: Override component and inline animations. */
+		animation: none !important;
+		/* biome-ignore lint/complexity/noImportantStyles: Override component and inline transitions. */
+		transition: none !important;
+		/* biome-ignore lint/complexity/noImportantStyles: Disable smooth scrolling across the page. */
+		scroll-behavior: auto !important;
+	}
+}

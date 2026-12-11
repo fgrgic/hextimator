@@ -7,6 +7,5 @@ export * from './interactive';
 export { NavBar } from './nav-bar';
 export { ShipOptions } from './ship-options';
 export { SpecList } from './spec-list';
-export { TeaserVideo } from './teaser-video';
 export { TenantWall } from './tenant-wall';
 export { TokenSpectrum } from './token-spectrum';

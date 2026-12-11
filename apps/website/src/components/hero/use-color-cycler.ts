@@ -10,10 +10,26 @@ export function useColorCycler(
 	onUpdate: (value: string, updateTheme?: boolean) => void,
 	initialColor: string,
 ) {
-	const [isActive, setIsActive] = useState(true);
+	const [isActive, setIsActive] = useState(false);
 	const onUpdateRef = useRef(onUpdate);
 	const shouldStopAfterCurrentRef = useRef(false);
 	const resumeColorRef = useRef<string | null>(null);
+
+	useEffect(() => {
+		const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+		const start = requestAnimationFrame(() => {
+			if (!preference.matches) setIsActive(true);
+		});
+
+		const stopForReducedMotion = (event: MediaQueryListEvent) => {
+			if (event.matches) setIsActive(false);
+		};
+		preference.addEventListener('change', stopForReducedMotion);
+		return () => {
+			cancelAnimationFrame(start);
+			preference.removeEventListener('change', stopForReducedMotion);
+		};
+	}, []);
 
 	useEffect(() => {
 		if (!isActive) return;

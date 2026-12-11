@@ -35,12 +35,7 @@ export function RuleControls() {
 
 	return (
 		<div className="flex flex-col gap-5 rounded-2xl bg-surface-strong p-5">
-			<div className="flex flex-col gap-1">
-				<h3>Your rules</h3>
-				<p className="text-sm font-light">
-					Change a rule and every partner follows.
-				</p>
-			</div>
+			<h3>Theme rules</h3>
 
 			<RangeSlider
 				label="Min contrast"
