@@ -34,20 +34,30 @@ function ExampleSnippet({
 
 	return (
 		<div className="palette-example-snippet">
-			<pre>
-				<code>
-					{before}
-					<mark>{color}</mark>
-					{after}
-				</code>
-			</pre>
-			<button type="button" onClick={copy} aria-live="polite">
-				{copyStatus === color
-					? 'Copied'
-					: copyStatus === 'Copy failed'
-						? copyStatus
-						: 'Copy'}
-			</button>
+			<div className="palette-example-snippet-header">
+				<span className="snippet-lights" aria-hidden="true">
+					<span className="snippet-light-red" />
+					<span className="snippet-light-amber" />
+					<span className="snippet-light-green" />
+				</span>
+				JavaScript
+			</div>
+			<div className="palette-example-snippet-body">
+				<pre>
+					<code>
+						{before}
+						<mark>{color}</mark>
+						{after}
+					</code>
+				</pre>
+				<button type="button" onClick={copy} aria-live="polite">
+					{copyStatus === color
+						? 'Copied'
+						: copyStatus === 'Copy failed'
+							? copyStatus
+							: 'Copy'}
+				</button>
+			</div>
 		</div>
 	);
 }
@@ -74,8 +84,7 @@ export default function TokenStrip({
 	return (
 		<div className="palette-example not-content">
 			<ExampleSnippet template={snippet} color={field.color} />
-			<fieldset className="token-preview">
-				<legend>Preview color</legend>
+			<fieldset className="token-preview" aria-label="Preview color">
 				<HexColorField {...field} />
 				<ul className="token-strip" aria-label="Generated color tokens">
 					{tokens.map((token) => (

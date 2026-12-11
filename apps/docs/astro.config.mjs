@@ -8,7 +8,18 @@ export default defineConfig({
 	integrations: [
 		starlight({
 			title: 'hextimator',
-			customCss: ['./src/playground.css'],
+			head: [
+				{
+					tag: 'link',
+					attrs: {
+						rel: 'icon',
+						href: '/favicon-96x96.png',
+						type: 'image/png',
+						sizes: '96x96',
+					},
+				},
+			],
+			customCss: ['./src/playground.css', './src/snippets.css'],
 			components: {
 				Head: './src/components/Head.astro',
 				SiteTitle: './src/components/SiteTitle.astro',
@@ -31,7 +42,12 @@ export default defineConfig({
 				},
 				{
 					label: 'Reference',
-					items: ['themes', 'presets', 'react-reference', 'contrast-and-stability'],
+					items: [
+						'themes',
+						'presets',
+						'react-reference',
+						'contrast-and-stability',
+					],
 				},
 				{ slug: 'migration' },
 			],
