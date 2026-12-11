@@ -26,6 +26,7 @@ Quote hex colors in the shell (`'#6366f1'`).
 
 | Flag | Meaning | Default |
 |------|---------|---------|
+| `--theme-file` | Load a saved `ThemeDefinition` JSON recipe. Explicit format flags override recipe defaults. | - |
 | `-p`, `--preset` | Preset name, **repeatable** in order (`muted` then `shadcn`, etc.) | - |
 | `-f`, `--format` | `css`, `object`, `tailwind`, `tailwind-css`, `scss`, `json` | `css` |
 | `-c`, `--colors` | `hex`, `rgb`, `hsl`, `oklch`, `p3` (+ `-raw` variants) | `hex` |

@@ -5,6 +5,7 @@ import { parseArgs } from 'node:util';
 import { hextimate } from './index';
 import * as presets from './presets';
 import type { HextimatePreset } from './presets/types';
+import type { ThemeDefinition } from './theme';
 import type {
 	ColorFormat,
 	HextimateFormatOptions,
@@ -34,6 +35,7 @@ Arguments:
   color                       Input color (quote hex values: '#ff6600')
 
 Presets:
+      --theme-file <path>     Load a saved ThemeDefinition JSON recipe
   -p, --preset <name>         Apply a preset (repeatable, applied in order):
                               Framework: shadcn, mui
                               Style:     muted, vibrant, tinted, bold
@@ -109,14 +111,39 @@ function parseBaseLightnessRange(
 	return [lo, hi];
 }
 
+function readThemeFile(path: string): ThemeDefinition {
+	let source: string;
+	try {
+		source = readFileSync(path, 'utf8');
+	} catch (error) {
+		throw new Error(
+			`Cannot read theme file "${path}": ${error instanceof Error ? error.message : String(error)}`,
+		);
+	}
+
+	let theme: unknown;
+	try {
+		theme = JSON.parse(source);
+	} catch {
+		throw new Error(`Invalid JSON in theme file "${path}".`);
+	}
+	if (!theme || typeof theme !== 'object' || Array.isArray(theme)) {
+		throw new Error(
+			`Expected a ThemeDefinition object in theme file "${path}".`,
+		);
+	}
+	return theme as ThemeDefinition;
+}
+
 function runCli(): void {
 	const { values, positionals } = parseArgs({
 		allowPositionals: true,
 		options: {
 			preset: { type: 'string', short: 'p', multiple: true },
+			'theme-file': { type: 'string' },
 			format: { type: 'string', short: 'f' },
 			colors: { type: 'string', short: 'c' },
-			theme: { type: 'string', short: 't', default: 'both' },
+			theme: { type: 'string', short: 't' },
 			'dark-mode': { type: 'string' },
 			selector: { type: 'string' },
 			separator: { type: 'string' },
@@ -239,7 +266,11 @@ function runCli(): void {
 		styleOptions.semanticColors = semanticColors;
 	}
 
-	const builder = hextimate(color);
+	const themeFile = values['theme-file'];
+	const theme = themeFile === undefined ? undefined : readThemeFile(themeFile);
+	const builder = hextimate(color, theme);
+	let defaultFormat = theme?.format?.as;
+	let defaultTheme = theme?.format?.theme;
 	if (Object.keys(styleOptions).length > 0) {
 		builder.style(styleOptions);
 	}
@@ -256,6 +287,8 @@ function runCli(): void {
 				process.exit(1);
 			}
 			builder.preset(preset);
+			defaultFormat = preset.format?.as ?? defaultFormat;
+			defaultTheme = preset.format?.theme ?? defaultTheme;
 		}
 	}
 
@@ -330,21 +363,18 @@ function runCli(): void {
 
 	const hasPreset = values.preset && values.preset.length > 0;
 	const formatOptions: HextimateFormatOptions = {};
-	formatOptions.theme = values.theme as HextimateFormatOptions['theme'];
-	if (values.format) {
-		formatOptions.as = values.format as HextimateFormatOptions['as'];
-	} else if (!hasPreset) {
-		formatOptions.as = 'css';
-	}
+	const outputTheme =
+		(values.theme as HextimateFormatOptions['theme']) ?? defaultTheme ?? 'both';
+	formatOptions.theme = outputTheme;
+	const outputFormat =
+		(values.format as HextimateFormatOptions['as']) ||
+		(defaultFormat ?? (hasPreset ? undefined : 'css'));
+	if (outputFormat) formatOptions.as = outputFormat;
 	if (values.colors) {
 		formatOptions.colors = values.colors as ColorFormat;
-	} else if (!hasPreset) {
-		formatOptions.colors = 'hex';
 	}
 	if (values.separator) {
 		formatOptions.separator = values.separator;
-	} else if (!hasPreset) {
-		formatOptions.separator = '-';
 	}
 	if (values['key-prefix'] !== undefined) {
 		formatOptions.keyPrefix = values['key-prefix'];
@@ -372,7 +402,7 @@ function runCli(): void {
 		formatOptions.selector = values.selector;
 	}
 
-	const output = renderOutput(builder, formatOptions, values.theme as string);
+	const output = renderOutput(builder, formatOptions, outputTheme);
 
 	if (values.output) {
 		writeFileSync(values.output, `${output}\n`);
