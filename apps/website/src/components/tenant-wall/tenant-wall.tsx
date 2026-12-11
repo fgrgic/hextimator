@@ -34,10 +34,10 @@ export function TenantWall() {
 				<button
 					type="button"
 					onClick={onboard}
-					className="m-1 flex cursor-pointer items-center gap-3 rounded-xl border-2 border-dashed border-surface-weak p-4 text-left transition-colors hover:border-surface-foreground sm:min-h-48 sm:flex-col sm:justify-center sm:gap-2 sm:text-center"
+					className="m-1 flex cursor-pointer items-center gap-3 rounded-xl border-2 border-dashed border-surface-weak p-4 text-left transition-colors hover:border-surface-foreground sm:max-xl:col-span-2 xl:min-h-48 xl:flex-col xl:justify-center xl:gap-2 xl:text-center"
 				>
 					<Plus width="2rem" height="2rem" className="shrink-0" />
-					<span className="flex flex-col sm:items-center">
+					<span className="flex flex-col xl:items-center">
 						<span className="font-extrabold">New partner</span>
 						<span className="text-xs font-light text-surface-foreground-weak">
 							Signs up with a random color. Same rules apply.
