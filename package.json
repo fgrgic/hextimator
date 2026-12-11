@@ -9,7 +9,7 @@
 		"@codemirror/theme-one-dark": "^6.1.3",
 		"@codemirror/view": "^6.41.0",
 		"codemirror": "^6.0.2",
-		"wrangler": "^4.83.0"
+		"wrangler": "^4.135.0"
 	},
 	"private": true,
 	"scripts": {
