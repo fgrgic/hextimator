@@ -71,6 +71,7 @@ export default function App() {
 					key={presetId}
 					className="min-h-0 min-w-0 flex-1"
 					defaultCode={buildPlaygroundCode(presetId)}
+					includeColorInCopiedCode
 					color={color}
 				/>
 				<PresetShowcase className="w-full shrink-0 md:h-full md:w-60 md:overflow-y-auto" />
