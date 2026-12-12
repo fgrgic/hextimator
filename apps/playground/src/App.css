@@ -30,7 +30,8 @@
 	text-decoration: underline;
 }
 
-.hxp-editor-layout {
+.app .hxp-editor-layout {
+	--hxp-background: var(--surface-strong);
 	flex: 1;
 }
 

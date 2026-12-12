@@ -8,6 +8,7 @@
 
 :root {
 	--hxp-font-mono: "picomono", monospace;
+	--brand-fade: 450ms;
 }
 
 @layer base {
@@ -27,8 +28,15 @@
 	}
 }
 
+.landing-playground.hxp-editor-layout {
+	--hxp-background: var(--surface-strong);
+}
+
 @layer base {
 	/* Only elements that set a theme color transition it, so nested fades stay in sync. */
+	body,
+	.landing-playground,
+	.landing-playground :is(.cm-editor, .cm-gutters, .cm-line span),
 	[class*="-accent"],
 	[class*="-surface"],
 	[class*="-positive"],
@@ -36,10 +44,10 @@
 	[class*="-caution"],
 	[class*="-brand-exact"] {
 		transition:
-			background-color 0.3s ease-in-out,
-			color 0.3s ease-in-out,
-			border-color 0.3s ease-in-out,
-			box-shadow 0.3s ease-in-out;
+			background-color var(--brand-fade) ease-in-out,
+			color var(--brand-fade) ease-in-out,
+			border-color var(--brand-fade) ease-in-out,
+			box-shadow var(--brand-fade) ease-in-out;
 	}
 }
 

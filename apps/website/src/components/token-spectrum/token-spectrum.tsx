@@ -70,7 +70,7 @@ function Band({
 							backgroundColor: fill,
 							color: fg,
 							transition:
-								'flex 400ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.3s, color 0.3s',
+								'flex 400ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color var(--brand-fade) ease-in-out, color var(--brand-fade) ease-in-out',
 						}}
 					>
 						<span
