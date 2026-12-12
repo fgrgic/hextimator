@@ -1,5 +1,12 @@
 # hextimate
 
+## 0.16.0
+
+### Patch Changes
+
+- Updated dependencies [[`b016bcd`](https://github.com/fgrgic/hextimator/commit/b016bcd5dcf3d5a38b00fa7cea3e2dbe28830392), [`e70e1a1`](https://github.com/fgrgic/hextimator/commit/e70e1a1ab1d43c87dcb5693391bcaa2db7f72ebd), [`5000b09`](https://github.com/fgrgic/hextimator/commit/5000b092ee506f61ee67d8891cd257b4c8364d1c)]:
+  - hextimator@0.16.0
+
 ## 0.15.3
 
 ### Patch Changes
