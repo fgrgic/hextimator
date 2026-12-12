@@ -32,12 +32,12 @@ const resources = [
 		external: true,
 	},
 	{
-		label: 'Built by frangrgic.com',
+		label: 'Built by @fgrgic',
 		href: 'https://frangrgic.com/',
 		external: true,
 	},
 	{
-		label: 'picomono typeface',
+		label: 'Picomono typeface',
 		href: 'https://github.com/picocherry/picotype#picomono-typeface',
 		external: true,
 	},
