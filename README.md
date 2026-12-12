@@ -4,6 +4,11 @@
     <img src="https://github.com/fgrgic/hextimator/blob/main/packages/hextimator/docs/assets/gh-cover.webp?raw=true" alt="hextimator" width="100%">
 </p>
 
+<p>
+  <a href="https://www.npmjs.com/package/hextimator"><img src="https://img.shields.io/npm/v/hextimator" alt="npm version"></a>
+  <a href="https://github.com/fgrgic/hextimator/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/fgrgic/hextimator/test.yml?branch=main" alt="CI status"></a>
+</p>
+
 Runtime theming for multi-tenant apps.
 
 Your customers pick a brand color; your app always looks good. No per-customer design reviews, no manual tuning, no edge cases where that shade of yellow breaks your UI.
@@ -23,6 +28,12 @@ hextimator is option three. **Theming for colors you don't control.** Light and 
 
 Read the [hextimator docs](https://docs.hextimator.com) for theme rules, integration guides, and examples.
 
+## How it works
+
+The generator builds light and dark scales in OKLCH, maps colors into the output gamut, and solves for contrast between generated fills and foregrounds. Tests check surface foregrounds across 11 seeds and five color formats at 4.5:1 and 7:1 in both modes.
+
+Read [How it works](https://docs.hextimator.com/contrast-and-stability/) for an example and the limits of the contrast targets.
+
 ## Monorepo structure
 
 | Workspace    | Path                   | Description                                                                                           |
@@ -35,6 +46,8 @@ Read the [hextimator docs](https://docs.hextimator.com) for theme rules, integra
 ## Contributing
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md) for dev setup and checks.
+
+Built by [frangrgic.com](https://frangrgic.com/). Type: picomono by picotype.
 
 ## License
 

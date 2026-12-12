@@ -31,6 +31,16 @@ const resources = [
 		href: 'https://www.npmjs.com/package/hextimator',
 		external: true,
 	},
+	{
+		label: 'Built by frangrgic.com',
+		href: 'https://frangrgic.com/',
+		external: true,
+	},
+	{
+		label: 'picomono typeface',
+		href: 'https://github.com/picocherry/picotype#picomono-typeface',
+		external: true,
+	},
 ];
 
 const support = [

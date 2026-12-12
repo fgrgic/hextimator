@@ -4,8 +4,29 @@
 }
 
 .hero-hex {
+	position: relative;
 	font-size: calc((100vw - 2rem) / 4.1);
 	line-height: 0.8;
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+	.hero-hex input[data-intro-pending]:not(:focus) {
+		color: transparent;
+	}
+}
+
+.hero-hex:has(input:focus-visible)::after {
+	content: "";
+	position: absolute;
+	inset-inline: 0;
+	inset-block-end: 0;
+	height: 2px;
+	background: currentColor;
+	pointer-events: none;
+}
+
+.hero-hex input::selection {
+	background: color-mix(in oklch, currentColor 22%, transparent);
 }
 
 .hero-copy {

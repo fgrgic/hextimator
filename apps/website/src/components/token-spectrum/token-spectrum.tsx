@@ -1,5 +1,5 @@
 import { useHextimatorTheme } from 'hextimator/react';
-import { type CSSProperties, useState } from 'react';
+import { type CSSProperties, useId, useState } from 'react';
 import { contrastRatio } from '../../utils';
 import { cn } from '../../utils/cn';
 
@@ -34,6 +34,8 @@ function Band({
 	onHover: (token: string) => void;
 	onSelect: (token: string) => void;
 }) {
+	const descriptionId = useId();
+
 	return (
 		<div className="flex h-56 min-w-0 overflow-hidden rounded-2xl border border-surface-weak md:h-80">
 			<span className="sr-only">{mode} theme</span>
@@ -52,8 +54,10 @@ function Band({
 
 				return (
 					<button
-						type="button"
 						key={token}
+						type="button"
+						aria-label={`${mode} ${token.replaceAll('-', ' ')}`}
+						aria-describedby={`${descriptionId}-${token}`}
 						aria-expanded={isActive}
 						onPointerEnter={(e) => e.pointerType === 'mouse' && onHover(token)}
 						onClick={() => onSelect(token)}
@@ -144,6 +148,14 @@ function Band({
 							>
 								{fill}
 							</span>
+						</span>
+						<span id={`${descriptionId}-${token}`} hidden>
+							Contrast {ratio.toFixed(1)} to 1.
+							{isActive &&
+								roles.map(
+									({ role, color }) =>
+										` ${role}: ${contrastRatio(fill, color).toFixed(1)} to 1.`,
+								)}
 						</span>
 					</button>
 				);

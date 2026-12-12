@@ -44,8 +44,18 @@ function PlaygroundLink() {
 function App() {
 	return (
 		<HexControlProvider>
+			<a
+				href="#main-content"
+				className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:rounded-md focus:bg-surface focus:p-3 focus:text-surface-foreground"
+			>
+				Skip to content
+			</a>
 			<NavBar />
-			<main className="flex w-full min-w-0 flex-col gap-28 pb-28 md:gap-40">
+			<main
+				id="main-content"
+				tabIndex={-1}
+				className="flex w-full min-w-0 flex-col gap-28 pb-28 md:gap-40"
+			>
 				<Hero />
 
 				<Chapter

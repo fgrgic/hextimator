@@ -146,6 +146,7 @@ export function CodeEditor({
 							<button
 								key={m}
 								type="button"
+								aria-pressed={outputMode === m}
 								className={`hxp-tab-btn ${outputMode === m ? 'hxp-tab-active' : ''}`}
 								onClick={() => setOutputMode(m)}
 							>

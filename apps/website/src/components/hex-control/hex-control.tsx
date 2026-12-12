@@ -18,6 +18,7 @@ type HexControl = {
 	input: string;
 	applyValue: (value: string, updateTheme?: boolean) => void;
 	isActive: boolean;
+	introPending: boolean;
 	stop: () => void;
 	toggleShuffle: () => void;
 	randomize: () => void;
@@ -34,7 +35,13 @@ function tryApplyColor(value: string, setColor: (c: string) => void) {
 }
 
 /** Shares the hero's hex input and shuffle state with the nav bar. */
-export function HexControlProvider({ children }: { children: ReactNode }) {
+export function HexControlProvider({
+	children,
+	autoShuffle = true,
+}: {
+	children: ReactNode;
+	autoShuffle?: boolean;
+}) {
 	const { color, setColor } = useHextimatorTheme();
 	const [initialColor] = useState(color);
 	const [input, setInput] = useState(
@@ -56,10 +63,8 @@ export function HexControlProvider({ children }: { children: ReactNode }) {
 		[setColor],
 	);
 
-	const { isActive, stop, restart, stopAfterCurrent } = useColorCycler(
-		applyValue,
-		initialColor,
-	);
+	const { isActive, introPending, stop, restart, stopAfterCurrent } =
+		useColorCycler(applyValue, initialColor, autoShuffle);
 
 	useEffect(() => {
 		registerColorCyclerStop(stopAfterCurrent);
@@ -77,6 +82,7 @@ export function HexControlProvider({ children }: { children: ReactNode }) {
 			input,
 			applyValue,
 			isActive,
+			introPending,
 			stop,
 			toggleShuffle: () => {
 				if (isActive) {
@@ -94,7 +100,7 @@ export function HexControlProvider({ children }: { children: ReactNode }) {
 				applyValue(generateRandomColor(input));
 			},
 		}),
-		[input, applyValue, isActive, stop, restart],
+		[input, applyValue, isActive, introPending, stop, restart],
 	);
 
 	return (

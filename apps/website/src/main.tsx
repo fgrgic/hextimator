@@ -5,7 +5,7 @@ import './index.css';
 const root = document.getElementById('root');
 if (!root) throw new Error('Root element not found');
 
-const app = <AppShell />;
+const app = <AppShell notFound={root.hasAttribute('data-not-found')} />;
 
 if (root.hasChildNodes()) {
 	hydrateRoot(root, app);
