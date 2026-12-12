@@ -18,6 +18,7 @@ export function CodeEditor() {
 		<PlaygroundEditor
 			defaultCode={DEFAULT_CODE}
 			color={color}
+			className="landing-playground"
 			outputClassName="max-h-75 md:max-h-80"
 			fontSize={20}
 		/>

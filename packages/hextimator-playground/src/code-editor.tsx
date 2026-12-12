@@ -70,6 +70,7 @@ function CopyButton({ getText }: { getText: () => string }) {
 }
 
 export interface CodeEditorProps {
+	includeColorInCopiedCode?: boolean;
 	defaultCode: string;
 	color: string;
 	className?: string;
@@ -78,6 +79,7 @@ export interface CodeEditorProps {
 }
 
 export function CodeEditor({
+	includeColorInCopiedCode = false,
 	defaultCode,
 	color,
 	className,
@@ -131,7 +133,13 @@ export function CodeEditor({
 						>
 							<RefreshDouble width=".6rem" height="0.6rem" strokeWidth={2} />
 						</button>
-						<CopyButton getText={() => code} />
+						<CopyButton
+							getText={() =>
+								includeColorInCopiedCode
+									? `const color = ${JSON.stringify(color)};\n\n${code}`
+									: code
+							}
+						/>
 					</div>
 				</div>
 				<div ref={containerRef} className="hxp-codemirror-container" />

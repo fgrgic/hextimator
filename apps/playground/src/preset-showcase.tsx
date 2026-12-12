@@ -31,16 +31,9 @@ export function activeGenerationPresetId(
 	return match?.id ?? 'default';
 }
 
-export function buildPlaygroundCode(
-	color: string,
-	presetId: GenerationPresetId,
-): string {
-	const literal =
-		color.includes("'") || color.includes('"') || color.includes('\n')
-			? JSON.stringify(color)
-			: `'${color}'`;
+export function buildPlaygroundCode(presetId: GenerationPresetId): string {
 	const theme = presetId === 'default' ? 'baseTheme' : `themes.${presetId}`;
-	return `hextimate(${literal}, {
+	return `hextimate(color, {
   ...${theme},
   // style: { minContrastRatio: 'AA' },
   // roles: { ...baseTheme.roles, cta: { color: '#ff006e' } },

@@ -2,14 +2,12 @@ import './hero.css';
 
 import { useHextimatorTheme } from 'hextimator/react';
 import { Github, NavArrowRight, Pause, Shuffle } from 'iconoir-react';
-import { useState } from 'react';
 import { cn } from '../../utils/cn';
 import { useHexControl } from '../hex-control';
 import { ColorPicker } from './color-picker';
 
 export function Hero({ notFound = false }: { notFound?: boolean }) {
 	const { color } = useHextimatorTheme();
-	const [initialColor] = useState(color);
 	const { input, applyValue, isActive, introPending, stop, toggleShuffle } =
 		useHexControl();
 
@@ -122,8 +120,7 @@ export function Hero({ notFound = false }: { notFound?: boolean }) {
 			</div>
 			<ColorPicker
 				canvasClassName="hero-picker"
-				color={input}
-				initialColor={initialColor}
+				color={color.replace(/^#/, '').toLowerCase()}
 				onColorSelect={applyValue}
 				onInteract={stop}
 			/>

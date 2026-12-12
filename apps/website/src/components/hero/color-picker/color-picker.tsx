@@ -63,7 +63,6 @@ type ColorPickerProps = {
 	className?: string;
 	canvasClassName?: string;
 	color: string;
-	initialColor: string;
 	onColorSelect: (hex: string) => void;
 	onInteract: () => void;
 };
@@ -72,23 +71,20 @@ export function ColorPicker({
 	className,
 	canvasClassName,
 	color,
-	initialColor,
 	onColorSelect,
 	onInteract,
 }: ColorPickerProps) {
 	const canvasRef = useRef<HTMLCanvasElement>(null);
 	const [isDragging, setIsDragging] = useState(false);
 	const [hsl, setHsl] = useState<HSL>(
-		() =>
-			hexToHSL(color) ??
-			hexToHSL(initialColor.replace('#', '')) ?? { h: 0, s: 1, l: 0.5 },
+		() => hexToHSL(color) ?? { h: 0, s: 1, l: 0.5 },
 	);
 
 	const [syncedColor, setSyncedColor] = useState(color);
 	if (color !== syncedColor) {
 		setSyncedColor(color);
 		const next = hexToHSL(color);
-		if (next) setHsl(next);
+		if (next && hslToHex(hsl) !== color) setHsl(next);
 	}
 
 	const canvasCallbackRef = useCallback((canvas: HTMLCanvasElement | null) => {
@@ -100,7 +96,6 @@ export function ColorPicker({
 	const select = (next: HSL) => {
 		const hex = hslToHex(next);
 		setHsl(next);
-		setSyncedColor(hex);
 		onColorSelect(hex);
 	};
 
@@ -113,7 +108,7 @@ export function ColorPicker({
 		select({ h: x * 360, s: 1 - y, l: hsl.l });
 	};
 
-	const transition = isDragging ? 'none' : 'all 300ms ease-in-out';
+	const transition = isDragging ? 'none' : 'var(--brand-fade) ease-in-out';
 	const pureHue = `#${hslToHex({ h: hsl.h, s: hsl.s, l: 0.5 })}`;
 
 	return (
@@ -201,7 +196,7 @@ export function ColorPicker({
 				className={cn(
 					'relative flex w-full h-3 touch-none items-center select-none cursor-pointer',
 					!isDragging &&
-						'[&_span:has(>[role=slider])]:transition-[left] [&_span:has(>[role=slider])]:duration-300 [&_span:has(>[role=slider])]:ease-in-out',
+						'[&_span:has(>[role=slider])]:transition-[left] [&_span:has(>[role=slider])]:duration-[var(--brand-fade)] [&_span:has(>[role=slider])]:ease-in-out',
 				)}
 			>
 				<SliderPrimitive.Track
