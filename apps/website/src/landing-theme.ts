@@ -1,6 +1,7 @@
 import type { HextimateStyleOptions } from 'hextimator';
 
 export const DEFAULT_COLOR = 'DA4F1B';
+export const NOT_FOUND_COLOR = '404';
 
 export const landingStyle = {
 	maxChroma: 0.18,

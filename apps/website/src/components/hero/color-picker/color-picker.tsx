@@ -20,6 +20,8 @@ function hslToHex({ h, s, l }: HSL): string {
 }
 
 function hexToHSL(hex: string): HSL | null {
+	if (/^[0-9a-f]{3}$/i.test(hex))
+		hex = hex.replace(/./g, (digit) => digit + digit);
 	if (!/^[0-9a-f]{6}$/i.test(hex)) return null;
 	const r = Number.parseInt(hex.slice(0, 2), 16) / 255;
 	const g = Number.parseInt(hex.slice(2, 4), 16) / 255;
@@ -117,6 +119,34 @@ export function ColorPicker({
 	return (
 		<div className={cn('flex flex-col', className)}>
 			<div className="relative select-none">
+				<div className="sr-only focus-within:not-sr-only focus-within:absolute focus-within:inset-x-0 focus-within:top-0 focus-within:z-10 focus-within:flex focus-within:flex-wrap focus-within:gap-4 focus-within:rounded-md focus-within:bg-surface focus-within:p-3 focus-within:text-sm focus-within:text-surface-foreground">
+					<label className="flex items-center gap-2">
+						Hue
+						<input
+							type="range"
+							min={0}
+							max={360}
+							value={Math.round(hsl.h)}
+							onFocus={onInteract}
+							onChange={(event) =>
+								select({ ...hsl, h: event.target.valueAsNumber })
+							}
+						/>
+					</label>
+					<label className="flex items-center gap-2">
+						Saturation
+						<input
+							type="range"
+							min={0}
+							max={100}
+							value={Math.round(hsl.s * 100)}
+							onFocus={onInteract}
+							onChange={(event) =>
+								select({ ...hsl, s: event.target.valueAsNumber / 100 })
+							}
+						/>
+					</label>
+				</div>
 				<canvas
 					ref={canvasCallbackRef}
 					width={PICKER_WIDTH}

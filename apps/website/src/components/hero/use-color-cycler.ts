@@ -9,21 +9,26 @@ const PAUSE_EMPTY = 400;
 export function useColorCycler(
 	onUpdate: (value: string, updateTheme?: boolean) => void,
 	initialColor: string,
+	autoShuffle: boolean,
 ) {
 	const [isActive, setIsActive] = useState(false);
+	const [introPending, setIntroPending] = useState(true);
 	const onUpdateRef = useRef(onUpdate);
 	const shouldStopAfterCurrentRef = useRef(false);
 	const resumeColorRef = useRef<string | null>(null);
 
 	const stop = useCallback(() => {
 		shouldStopAfterCurrentRef.current = true;
+		setIntroPending(false);
 		setIsActive(false);
 	}, []);
 
 	useEffect(() => {
 		const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
 		const start = requestAnimationFrame(() => {
+			setIntroPending(false);
 			if (!preference.matches && !shouldStopAfterCurrentRef.current) {
+				onUpdateRef.current('', false);
 				setIsActive(true);
 			}
 		});
@@ -55,7 +60,20 @@ export function useColorCycler(
 		}
 
 		async function cycle() {
-			if (resumeFrom === null) await delay(PAUSE_FULL);
+			if (resumeFrom === null) {
+				for (let length = 1; length <= initialColor.length; length++) {
+					await delay(TYPE_DELAY);
+					if (shouldStopAfterCurrentRef.current) break;
+					onUpdateRef.current(initialColor.slice(0, length), false);
+				}
+
+				if (!autoShuffle) {
+					setIsActive(false);
+					return;
+				}
+
+				if (!shouldStopAfterCurrentRef.current) await delay(PAUSE_FULL);
+			}
 
 			while (!cancelled) {
 				if (shouldStopAfterCurrentRef.current) {
@@ -96,7 +114,7 @@ export function useColorCycler(
 			cancelled = true;
 			clearTimeout(timeout);
 		};
-	}, [isActive, initialColor]);
+	}, [autoShuffle, isActive, initialColor]);
 
 	const restart = useCallback((fromColor?: string) => {
 		shouldStopAfterCurrentRef.current = false;
@@ -108,5 +126,5 @@ export function useColorCycler(
 		shouldStopAfterCurrentRef.current = true;
 	}, []);
 
-	return { isActive, stop, restart, stopAfterCurrent };
+	return { isActive, introPending, stop, restart, stopAfterCurrent };
 }

@@ -2,11 +2,15 @@ import { useHextimatorTheme } from 'hextimator/react';
 import { HalfMoon, Menu, Pause, Shuffle, SunLight, Xmark } from 'iconoir-react';
 import { Switch } from 'radix-ui';
 import { type CSSProperties, useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { cn } from '../../utils/cn';
 import { Button } from '../button';
 import { useHexControl } from '../hex-control';
 import { HextimatorLogo } from '../hextimator-logo';
 import { ThemeColorMeta } from '../theme-color-meta';
+
+let restoreTransitionsFrame = 0;
+let modeTransition: ViewTransition | undefined;
 
 function DarkModeSwitch() {
 	const { mode, setMode } = useHextimatorTheme();
@@ -15,11 +19,39 @@ function DarkModeSwitch() {
 	return (
 		<Switch.Root
 			checked={isDark}
-			onCheckedChange={(checked) => setMode(checked ? 'dark' : 'light')}
+			onCheckedChange={(checked) => {
+				const applyMode = () => {
+					const root = document.documentElement;
+					root.setAttribute('data-switching-mode', '');
+					flushSync(() => setMode(checked ? 'dark' : 'light'));
+					cancelAnimationFrame(restoreTransitionsFrame);
+					restoreTransitionsFrame = requestAnimationFrame(() => {
+						restoreTransitionsFrame = requestAnimationFrame(() => {
+							root.removeAttribute('data-switching-mode');
+						});
+					});
+				};
+
+				modeTransition?.skipTransition();
+				if (
+					!document.startViewTransition ||
+					window.matchMedia('(prefers-reduced-motion: reduce)').matches
+				) {
+					applyMode();
+					return;
+				}
+
+				const transition = document.startViewTransition(applyMode);
+				modeTransition = transition;
+				void transition.finished.finally(() => {
+					if (modeTransition === transition) modeTransition = undefined;
+				});
+			}}
 			className="relative h-6 w-11 cursor-pointer rounded-full bg-surface-weak transition-colors duration-200 hover:bg-accent"
 			aria-label="Toggle dark mode"
 		>
 			<Switch.Thumb
+				data-mode-thumb=""
 				className="flex h-5 w-5 items-center justify-center rounded-full bg-surface-foreground"
 				style={{
 					translate: isDark ? '1.375rem' : '0.125rem',
@@ -44,13 +76,27 @@ const ON_ACCENT = {
 	'--surface-foreground': 'var(--accent-foreground)',
 } as CSSProperties;
 
-function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
+function NavLinks({
+	homeLinks,
+	onNavigate,
+}: {
+	homeLinks: boolean;
+	onNavigate?: () => void;
+}) {
 	return (
 		<>
-			<Button href="#features" variant="navigation" onClick={onNavigate}>
+			<Button
+				href={homeLinks ? '/#features' : '#features'}
+				variant="navigation"
+				onClick={onNavigate}
+			>
 				Features
 			</Button>
-			<Button href="#playground" variant="navigation" onClick={onNavigate}>
+			<Button
+				href={homeLinks ? '/#playground' : '#playground'}
+				variant="navigation"
+				onClick={onNavigate}
+			>
 				Playground
 			</Button>
 			<Button
@@ -88,9 +134,9 @@ function NavHex({ visible }: { visible: boolean }) {
 					onChange={(e) => applyValue(e.target.value.toLowerCase())}
 					onPointerDown={stop}
 					onFocus={stop}
-					aria-label="Hex color code"
+					aria-label="Brand hex color in navigation"
 					tabIndex={visible ? 0 : -1}
-					className="w-[6.2ch] bg-transparent focus:outline-none"
+					className="w-[6.2ch] bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2"
 					maxLength={6}
 					spellCheck={false}
 					autoComplete="off"
@@ -117,7 +163,7 @@ function NavHex({ visible }: { visible: boolean }) {
 	);
 }
 
-export function NavBar() {
+export function NavBar({ homeLinks = false }: { homeLinks?: boolean }) {
 	const [open, setOpen] = useState(false);
 	const [scrolled, setScrolled] = useState(false);
 	const [pastHero, setPastHero] = useState(false);
@@ -127,11 +173,16 @@ export function NavBar() {
 		const onScroll = () => {
 			const y = window.scrollY;
 			setScrolled((prev) => (prev ? y > 10 : y > 30));
-			setPastHero(y > window.innerHeight * 0.6);
+			const heroHex = document.getElementById('hero-hex');
+			setPastHero((heroHex?.getBoundingClientRect().bottom ?? Infinity) <= 64);
 		};
-		onScroll();
 		window.addEventListener('scroll', onScroll, { passive: true });
-		return () => window.removeEventListener('scroll', onScroll);
+		window.addEventListener('resize', onScroll);
+		onScroll();
+		return () => {
+			window.removeEventListener('scroll', onScroll);
+			window.removeEventListener('resize', onScroll);
+		};
 	}, []);
 
 	return (
@@ -161,7 +212,7 @@ export function NavBar() {
 					<HextimatorLogo scale={0.6} />
 				</button>
 				<div className="hidden md:flex flex-row gap-4">
-					<NavLinks />
+					<NavLinks homeLinks={homeLinks} />
 				</div>
 				<div className={'hidden items-center justify-end gap-4 md:flex'}>
 					<NavHex visible={pastHero} />
@@ -196,7 +247,7 @@ export function NavBar() {
 						: 'opacity-0 -translate-y-2 pointer-events-none',
 				)}
 			>
-				<NavLinks onNavigate={() => setOpen(false)} />
+				<NavLinks homeLinks={homeLinks} onNavigate={() => setOpen(false)} />
 			</div>
 		</header>
 	);

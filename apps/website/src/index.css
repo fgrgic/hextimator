@@ -43,6 +43,36 @@
 	}
 }
 
+html[data-switching-mode] *:not([data-mode-thumb]) {
+	/* biome-ignore lint/complexity/noImportantStyles: Theme colors must switch together, including on elements with inline transitions. */
+	transition-duration: 0s !important;
+	/* biome-ignore lint/complexity/noImportantStyles: Delayed transitions can expose mismatched theme colors. */
+	transition-delay: 0s !important;
+}
+
+::view-transition-old(root) {
+	animation: none;
+}
+
+::view-transition-new(root) {
+	animation: mode-reveal 260ms ease-in-out both;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+	mix-blend-mode: normal;
+}
+
+@keyframes mode-reveal {
+	from {
+		clip-path: inset(0 0 0 100%);
+	}
+
+	to {
+		clip-path: inset(0);
+	}
+}
+
 [data-radix-popper-content-wrapper] {
 	/* biome-ignore lint/complexity/noImportantStyles: Radix popper injects inline transition styles */
 	transition-property: none !important;

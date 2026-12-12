@@ -3,6 +3,7 @@
 > Theming for colors you don't control. Any brand color in, an accessible light and dark theme out.
 
 Site: https://hextimator.com
+Docs: https://docs.hextimator.com
 Playground: https://playground.hextimator.com
 npm: https://www.npmjs.com/package/hextimator
 
