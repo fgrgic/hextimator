@@ -33,6 +33,8 @@ function PlaygroundLink() {
 			href={href}
 			target="_blank"
 			rel="noopener noreferrer"
+			data-goatcounter-click="playground-clicked"
+			data-goatcounter-title="Open the full playground"
 			className="flex items-center gap-1 self-end text-sm font-light hover:text-surface-foreground-accent"
 		>
 			Open the full playground
