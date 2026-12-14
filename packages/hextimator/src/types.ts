@@ -127,9 +127,6 @@ export interface ThemeAdjustments {
 	 */
 	lightness?: number;
 
-	/** Minimum OKLCH chroma. Generated semantic colors default to 0.06. */
-	minChroma?: number;
-
 	/**
 	 * Max chroma for accent and semantic fills in scope. Higher chroma is clamped.
 	 */

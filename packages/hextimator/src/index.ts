@@ -19,7 +19,6 @@ export { tailwindAliases } from './tailwindAliases';
 export type {
 	RoleDefinition,
 	RoleGenerator,
-	RoleStyle,
 	ThemeDefinition,
 	ThemeTokenValue,
 	TokenGenerator,

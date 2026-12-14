@@ -1,26 +1,24 @@
 import { convert } from '../convert';
 import { parse } from '../parse';
-import type { RoleStyle } from '../theme';
 import type { Color } from '../types';
-import { ACCENT_VS_SURFACE_L_GAP, SURFACE_SCALE } from './consts';
-import { resolveRoleAdjustments } from './mergeThemeAdjustments';
+import { SURFACE_SCALE } from './consts';
+import { resolveMergedThemeAdjustments } from './mergeThemeAdjustments';
 import type { ColorScale, GenerateOptions, ThemeType } from './types';
 import { expandColorToScale, wrapHue } from './utils';
+
+const BASELINE_MAX_CHROMA = 0.01;
 
 export function generateSurface(
 	color: Color,
 	themeType: ThemeType,
 	options?: GenerateOptions,
-	style?: RoleStyle,
 ): ColorScale {
 	const invertSurfaceAndAccent =
 		themeType === 'dark' && options?.invertDarkModeSurfaceAccent;
 
-	const themeAdjustments = resolveRoleAdjustments(
-		options ?? {},
+	const themeAdjustments = resolveMergedThemeAdjustments(
 		themeType,
-		style,
-		'surface',
+		options ?? {},
 	);
 	const effectiveSurfaceColor = themeAdjustments.surfaceColor;
 
@@ -28,12 +26,16 @@ export function generateSurface(
 		? (color ?? effectiveSurfaceColor)
 		: (effectiveSurfaceColor ?? color);
 
+	const surfaceMaxChroma =
+		themeAdjustments.surfaceMaxChroma ?? BASELINE_MAX_CHROMA;
+
 	const preferredSurfaceColor = convert(
 		parse(preferredSurfaceColorInput),
 		'oklch',
 	);
 
 	let surfaceHue = preferredSurfaceColor.h;
+	const surfaceChroma = Math.min(preferredSurfaceColor.c, surfaceMaxChroma);
 
 	const surfaceHueShift = themeAdjustments.surfaceHueShift ?? 0;
 	if (
@@ -46,26 +48,17 @@ export function generateSurface(
 
 	const s = themeType === 'light' ? SURFACE_SCALE.light : SURFACE_SCALE.dark;
 
-	const [lo, hi] = themeAdjustments.baseLightnessRange ?? [0, 1];
-	const requested = Math.max(
-		lo,
-		Math.min(hi, themeAdjustments.baseLightness ?? s.L),
-	);
-	const baseline =
-		themeType === 'light'
-			? Math.max(ACCENT_VS_SURFACE_L_GAP - s.weak, Math.min(1, requested))
-			: Math.min(1 - ACCENT_VS_SURFACE_L_GAP - s.weak, Math.max(0, requested));
 	const normalizedPreferredSurfaceColor = {
 		...preferredSurfaceColor,
 		h: surfaceHue,
-		l: baseline,
+		c: surfaceChroma,
+		l: s.L,
 	};
 
 	return expandColorToScale(normalizedPreferredSurfaceColor, themeType, {
-		...options,
-		[themeType]: themeAdjustments,
-		baselineLValueLight: baseline,
-		baselineLValueDark: baseline,
+		...(options ?? {}),
+		baselineLValueLight: SURFACE_SCALE.light.L,
+		baselineLValueDark: SURFACE_SCALE.dark.L,
 		strongDeltaLight: SURFACE_SCALE.light.strong,
 		strongDeltaDark: SURFACE_SCALE.dark.strong,
 		weakDeltaLight: SURFACE_SCALE.light.weak,

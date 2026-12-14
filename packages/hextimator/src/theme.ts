@@ -18,20 +18,10 @@ export type RoleGenerator =
 
 export type TokenGenerator = 'brand-exact' | 'brand-exact-foreground';
 
-type RoleAdjustments = Pick<
-	HextimateStyleOptions,
-	'baseLightness' | 'baseLightnessRange' | 'minChroma' | 'maxChroma'
->;
-export type RoleStyle = RoleAdjustments & {
-	light?: RoleAdjustments;
-	dark?: RoleAdjustments;
-};
-
-export type RoleDefinition = (
+export type RoleDefinition =
 	| { generate: RoleGenerator }
 	| { color: ColorInput }
-	| DerivedToken
-) & { style?: RoleStyle };
+	| DerivedToken;
 
 export type ThemeTokenValue = TokenValue | { generate: TokenGenerator };
 
@@ -90,6 +80,6 @@ export function isGeneratedToken(
 /** Generated role names keyed by generator, in declaration order. */
 export function generatedRoles(theme: ThemeDefinition) {
 	return Object.entries(theme.roles ?? {}).flatMap(([name, role]) =>
-		isGeneratedRole(role) ? [{ ...role, name }] : [],
+		isGeneratedRole(role) ? [{ name, generate: role.generate }] : [],
 	);
 }

@@ -1,4 +1,3 @@
-export const ACCENT_VS_SURFACE_L_GAP = 0.045;
 export const DEFAULT_LIGHT_THEME_LIGHTNESS = 0.7;
 export const DEFAULT_DARK_THEME_LIGHTNESS = 0.6;
 

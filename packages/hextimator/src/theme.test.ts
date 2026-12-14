@@ -41,14 +41,6 @@ describe('baseTheme', () => {
 });
 
 describe('ThemeDefinition', () => {
-	test('a role key takes precedence over an extra name property', () => {
-		const role = { name: 'other', generate: 'accent' } as const;
-		const result = objectTheme('#888', { roles: { brand: role } });
-		expect(result).toEqual(
-			objectTheme('#888', { roles: { brand: { generate: 'accent' } } }),
-		);
-	});
-
 	test('role keys set output names and surface foregrounds', () => {
 		const { light } = objectTheme('#ff6600', {
 			roles: {

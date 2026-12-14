@@ -1,7 +1,5 @@
 ---
-"hextimator": minor
+"hextimator": patch
 ---
 
-Set lightness and chroma per role with `roles[name].style`. Use `minChroma` to keep status colors vivid with gray brands.
-
-Accent and status fills now stay clear of surface variants. The default dark lightness cap rises from 0.8 to 0.9, so very light brands look brighter in dark mode.
+Keep accent and status fills distinct from surface variants. Raise the default dark lightness cap from 0.8 to 0.9 so bright brand colors stay brighter in dark mode.

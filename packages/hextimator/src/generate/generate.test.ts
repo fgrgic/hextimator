@@ -1003,7 +1003,7 @@ function extractRole(
 	return out;
 }
 
-describe('fill lightness and role styles', () => {
+describe('fill lightness', () => {
 	it('separates all fills from every surface variant', () => {
 		for (const brand of [
 			'#000000',
@@ -1029,6 +1029,19 @@ describe('fill lightness and role styles', () => {
 		}
 	});
 
+	it('preserves high foreground contrast when a dark fill must move above the surface', () => {
+		const { accent, surface } = generate(parse('#000'), 'dark', {
+			minContrastRatio: 15,
+		});
+		const edge = convert(parse(surface.weak), 'oklch').l;
+		for (const fill of [accent.DEFAULT, accent.strong, accent.weak]) {
+			const l = convert(parse(fill), 'oklch').l;
+			expect(l).toBeGreaterThanOrEqual(edge + 0.045);
+			expect(l).toBeLessThanOrEqual(1);
+			expect(contrast(fill, accent.foreground)).toBeGreaterThanOrEqual(15);
+		}
+	});
+
 	it('keeps bright dark-mode accents up to L 0.9', () => {
 		for (const [brand, expected] of [
 			['#ffffff', '#dedede'],
@@ -1041,210 +1054,13 @@ describe('fill lightness and role styles', () => {
 		}
 	});
 
-	it('merges role settings over theme modes independently for repeated generators', () => {
-		const result = hextimate('#888888', {
-			style: {
-				baseLightness: 0.8,
-				dark: { baseLightness: 0.85, maxChroma: 0.09 },
-			},
-			roles: {
-				status: { generate: 'positive' },
-				vivid: {
-					generate: 'positive',
-					style: {
-						baseLightness: 0.77,
-						minChroma: 0.12,
-						dark: { baseLightnessRange: [0.82, 0.9] },
-					},
-				},
-				neutral: { generate: 'negative', style: { minChroma: 0 } },
-			},
+	it('leaves the lightness anchor unchanged without a surface', () => {
+		const { light } = hextimate('#fff', {
+			style: { baseLightness: 0.9 },
+			roles: { brand: { generate: 'accent' } },
 		}).format({ as: 'object', colors: 'oklch' });
-		for (const mode of THEME_TYPES) {
-			const p = result[mode] as Record<string, string>;
-			const read = (key: string) => convert(parse(p[key]), 'oklch');
-			expect(read('status').l).toBeCloseTo(mode === 'dark' ? 0.85 : 0.8, 3);
-			expect(read('status').c).toBeCloseTo(0.06, 3);
-			expect(read('vivid').l).toBeCloseTo(mode === 'dark' ? 0.82 : 0.77, 3);
-			expect(read('vivid').c).toBeCloseTo(mode === 'dark' ? 0.09 : 0.12, 3);
-			expect(read('neutral').c).toBeCloseTo(0, 3);
-		}
-	});
-
-	it('keeps custom surface variants in range and preserves foreground contrast', () => {
-		for (const baseLightness of [0, 0.3, 0.35]) {
-			const { dark } = hextimate('#000000', {
-				roles: {
-					surface: { generate: 'surface', style: { dark: { baseLightness } } },
-					accent: { generate: 'accent' },
-				},
-			}).format({ as: 'object', colors: 'oklch' });
-			const p = dark as Record<string, string>;
-			for (const role of ['accent', 'surface']) {
-				for (const suffix of ['', '-strong', '-weak']) {
-					const fill = p[role + suffix];
-					expect(convert(parse(fill), 'oklch').l).toBeGreaterThanOrEqual(0);
-					expect(
-						contrast(fill, p[`${role}-foreground`]),
-					).toBeGreaterThanOrEqual(7);
-				}
-			}
-		}
-	});
-
-	it('uses the declared surface for generated, fixed and derived roles', () => {
-		const { dark } = hextimate('#000000', {
-			roles: {
-				brand: { generate: 'accent' },
-				canvas: {
-					generate: 'surface',
-					style: { dark: { baseLightness: 0.25 } },
-				},
-				fixed: {
-					color: '#000000',
-					style: { dark: { baseLightness: 0.2, minChroma: 0.07 } },
-				},
-				copy: { from: 'fixed', style: { baseLightness: 0.2, maxChroma: 0.04 } },
-			},
-		}).format({ as: 'object', colors: 'oklch' });
-		const read = (key: string) =>
-			convert(parse((dark as Record<string, string>)[key]), 'oklch');
-		expect(read('canvas').l).toBeCloseTo(0.25, 3);
-		for (const key of ['brand', 'fixed', 'copy'])
-			expect(read(key).l).toBeCloseTo(0.395, 3);
-		expect(read('fixed').c).toBeCloseTo(0.07, 3);
-		expect(read('copy').c).toBeCloseTo(0.04, 3);
-	});
-});
-
-describe('role style boundaries', () => {
-	it('keeps fills clear of the closest surface variant after hue shifts', () => {
-		const style = { baseLightness: 0.9 };
-		const { light } = hextimate('#f00', {
-			style: { hueShift: 120 },
-			roles: {
-				canvas: {
-					generate: 'surface',
-					style: { baseLightness: 0.46, maxChroma: 0.2 },
-				},
-				accent: { generate: 'accent', style },
-				fixed: { color: '#f00', style },
-				derived: { from: 'fixed', style },
-			},
-		}).format({ as: 'object', colors: 'oklch' });
-		const l = (name: string) =>
-			convert(parse((light as Record<string, string>)[name]), 'oklch').l;
-		const edge = Math.min(l('canvas'), l('canvas-strong'), l('canvas-weak'));
-		for (const role of ['accent', 'fixed', 'derived']) {
-			for (const suffix of ['', '-strong', '-weak']) {
-				expect(edge - l(role + suffix)).toBeGreaterThanOrEqual(0.045 - 1e-8);
-			}
-		}
-	});
-
-	it('leaves fills unconstrained when the theme declares no surface', () => {
-		const style = {
-			light: { baseLightness: 0.9 },
-			dark: { baseLightness: 0.2 },
-		};
-		const result = hextimate('#fff', {
-			roles: {
-				accent: { generate: 'accent', style },
-				fixed: { color: '#fff', style },
-				derived: { from: 'fixed', style },
-			},
-		}).format({ as: 'object', colors: 'oklch' });
-		for (const mode of THEME_TYPES) {
-			const p = result[mode] as Record<string, string>;
-			for (const role of ['accent', 'fixed', 'derived']) {
-				expect(convert(parse(p[role]), 'oklch').l).toBeCloseTo(
-					style[mode].baseLightness,
-					4,
-				);
-			}
-		}
-	});
-
-	it('preserves fixed and derived scales for no-op chroma settings', () => {
-		const build = (style?: { minChroma?: number; maxChroma?: number }) =>
-			hextimate('#888', {
-				roles: {
-					source: { color: '#000' },
-					fixed: { color: '#000', style },
-					derived: { from: 'source', style },
-				},
-			}).format({ as: 'object', colors: 'oklch' });
-		const baseline = build();
-		expect(build({ minChroma: 0 })).toEqual(baseline);
-		expect(build({ maxChroma: 0.2 })).toEqual(baseline);
-	});
-
-	it('caps surface chroma after applying the role minimum', () => {
-		const result = hextimate('#888', {
-			style: { surfaceMaxChroma: 0.01 },
-			roles: {
-				surface: {
-					generate: 'surface',
-					style: { minChroma: 0.1, dark: { maxChroma: 0.05 } },
-				},
-			},
-		}).format({ as: 'object', colors: 'oklch' });
-		for (const mode of THEME_TYPES) {
-			const p = result[mode] as Record<string, string>;
-			for (const key of ['surface', 'surface-strong', 'surface-weak']) {
-				expect(convert(parse(p[key]), 'oklch').c).toBeCloseTo(
-					mode === 'light' ? 0.01 : 0.05,
-					4,
-				);
-			}
-		}
-	});
-
-	it('reserves the fill gap at both surface lightness limits', () => {
-		for (const baseLightness of [0, 1]) {
-			const result = hextimate('#888', {
-				roles: {
-					surface: { generate: 'surface', style: { baseLightness } },
-					accent: { generate: 'accent' },
-					positive: { generate: 'positive' },
-				},
-			}).format({ as: 'object', colors: 'oklch' });
-			for (const mode of THEME_TYPES) {
-				const p = result[mode] as Record<string, string>;
-				const lightness = (key: string) => convert(parse(p[key]), 'oklch').l;
-				const edge = lightness('surface-weak');
-				for (const role of ['accent', 'positive']) {
-					for (const suffix of ['', '-strong', '-weak']) {
-						const fill = lightness(role + suffix);
-						expect(fill).toBeGreaterThanOrEqual(0);
-						expect(fill).toBeLessThanOrEqual(1);
-						expect(
-							mode === 'light' ? edge - fill : fill - edge,
-						).toBeGreaterThanOrEqual(0.045 - 1e-8);
-					}
-				}
-			}
-		}
-	});
-
-	it('isolates single-mode styles on fixed and derived roles', () => {
-		const build = (mode?: 'light' | 'dark') => {
-			const style = mode ? { [mode]: { minChroma: 0.1 } } : undefined;
-			return hextimate('#888', {
-				roles: {
-					source: { color: '#000' },
-					fixed: { color: '#000', style },
-					derived: { from: 'source', style },
-				},
-			}).format({ as: 'object', colors: 'oklch' });
-		};
-		const baseline = build();
-		for (const mode of THEME_TYPES) {
-			const other = mode === 'light' ? 'dark' : 'light';
-			const styled = build(mode);
-			expect(styled[other]).toEqual(baseline[other]);
-			for (const role of ['fixed', 'derived'])
-				expect(styled[mode][role]).not.toEqual(baseline[mode][role]);
-		}
+		expect(
+			convert(parse((light as Record<string, string>).brand), 'oklch').l,
+		).toBeCloseTo(0.9, 4);
 	});
 });

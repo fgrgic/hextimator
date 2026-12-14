@@ -1,4 +1,3 @@
-import type { RoleStyle } from '../theme';
 import type { HextimateStyleOptions, ThemeAdjustments } from '../types';
 import type { GenerateOptions, ThemeType } from './types';
 
@@ -69,24 +68,4 @@ export function withMergedThemeBranch<
 		return { ...base, light: themeAdjustments };
 	}
 	return { ...base, dark: themeAdjustments };
-}
-
-export function resolveRoleAdjustments(
-	options: HextimateStyleOptions,
-	mode: ThemeType,
-	style?: RoleStyle,
-	kind: 'fill' | 'surface' = 'fill',
-): ThemeAdjustments {
-	const theme = resolveMergedThemeAdjustments(mode, options);
-	if (kind === 'surface') {
-		// Surface lightness follows its own scale unless the surface role sets an anchor.
-		theme.baseLightness = undefined;
-		theme.baseLightnessRange = undefined;
-		theme.maxChroma = Math.min(
-			theme.surfaceMaxChroma ?? 0.01,
-			theme.maxChroma ?? Infinity,
-		);
-	}
-	const { light, dark, ...shared } = style ?? {};
-	return { ...theme, ...shared, ...(mode === 'light' ? light : dark) };
 }

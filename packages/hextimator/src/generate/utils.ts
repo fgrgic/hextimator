@@ -1,10 +1,9 @@
 import { convert } from '../convert';
-import { parse } from '../parse';
 import type { Color, HextimateStyleOptions, OKLCH } from '../types';
 import {
-	ACCENT_VS_SURFACE_L_GAP,
 	DEFAULT_DARK_THEME_LIGHTNESS,
 	DEFAULT_LIGHT_THEME_LIGHTNESS,
+	SURFACE_SCALE,
 } from './consts';
 import {
 	extractGlobalThemeAdjustments,
@@ -29,6 +28,20 @@ const EXACT_CHIP_MIN_STRONG_DELTA_OKLCH = VARIANT_DELTA / 2;
 /** Clamp for theme anchor lightness; aligns with AAA-style contrast reasoning in docs. */
 const LIGHT_THEME_LIGHTNESS_RANGE = [0.4, 0.9] as const;
 const DARK_THEME_LIGHTNESS_RANGE = [0.2, 0.9] as const;
+
+const ACCENT_VS_SURFACE_L_GAP = 0.045;
+
+/** OKLCH L range spanned by the built-in surface scale (DEFAULT / strong / weak), from `SURFACE_SCALE`. Used only to clamp accent and semantic fills so they do not sit in the same lightness band as surface. */
+function surfaceLightnessBand(themeType: ThemeType): {
+	min: number;
+	max: number;
+} {
+	const x = themeType === 'light' ? SURFACE_SCALE.light : SURFACE_SCALE.dark;
+	const a = x.L;
+	const b = x.L + x.strong;
+	const c = x.L + x.weak;
+	return { min: Math.min(a, b, c), max: Math.max(a, b, c) };
+}
 
 /**
  * Small buffer above the target to absorb gamut-mapping drift.
@@ -141,16 +154,6 @@ function computeStrongWeakWithoutBoundaryShift(
 	return { strong, weak };
 }
 
-export function surfaceLightnessEdge(
-	mode: ThemeType,
-	scale: ColorScale,
-): number {
-	const values = [scale.DEFAULT, scale.strong, scale.weak].map(
-		(color) => convert(parse(color), 'oklch').l,
-	);
-	return mode === 'light' ? Math.min(...values) : Math.max(...values);
-}
-
 function clampFillLightness(
 	themeType: ThemeType,
 	l: number,
@@ -193,7 +196,7 @@ interface ExpandColorToScaleOptions
 	> {
 	/** Set by `generate()`; omitted only in narrow internal call sites that use surface baselines. */
 	inputLightness?: number;
-	surfaceEdge?: number;
+	hasSurface?: boolean;
 	baselineLValueDark?: number;
 	baselineLValueLight?: number;
 	foregroundLValueDark?: number;
@@ -257,16 +260,26 @@ export function expandColorToScale(
 
 	const colorOKLCH = convert(color, 'oklch');
 
-	const { minChroma = 0, maxChroma = Infinity } = themeAdjustments;
+	const maxChroma = themeAdjustments.maxChroma;
+
 	const chipOKLCH: OKLCH = {
 		...colorOKLCH,
-		c: Math.min(maxChroma, Math.max(minChroma, colorOKLCH.c)),
+		c:
+			maxChroma !== undefined
+				? Math.min(colorOKLCH.c, maxChroma)
+				: colorOKLCH.c,
 	};
 
 	const isSurfaceScale =
 		baselineLValueLight !== undefined || baselineLValueDark !== undefined;
 
-	const surfaceEdge = isSurfaceScale ? undefined : options?.surfaceEdge;
+	const band = surfaceLightnessBand(themeType);
+	const surfaceEdge =
+		isSurfaceScale || !options?.hasSurface
+			? undefined
+			: themeType === 'light'
+				? band.min
+				: band.max;
 	const rawHueShift = themeAdjustments.hueShift ?? 0;
 
 	let useExactChip = false;
@@ -406,17 +419,14 @@ export function expandColorToScale(
 				? (weakDeltaLight ?? FALLBACK_WEAK_DELTA_LIGHT)
 				: (weakDeltaDark ?? FALLBACK_WEAK_DELTA_DARK);
 
-		const surfaceVariant = (delta: number) =>
-			ensureContrast(
-				{
-					...normalizedColorOKLCH,
-					l: Math.min(1, Math.max(0, normalizedColorOKLCH.l + delta)),
-				},
-				foregroundColorOKLCH,
-				contrastTarget,
-			);
-		strongColorOKLCH = surfaceVariant(sd);
-		weakColorOKLCH = surfaceVariant(wd);
+		strongColorOKLCH = {
+			...normalizedColorOKLCH,
+			l: normalizedColorOKLCH.l + sd,
+		};
+		weakColorOKLCH = {
+			...normalizedColorOKLCH,
+			l: normalizedColorOKLCH.l + wd,
+		};
 	} else {
 		// Strong = more contrast with surface, weak = less contrast with surface.
 		// Light mode: strong darker (-1), weak lighter.
