@@ -16,6 +16,9 @@ const STATUS_ROLES = ['positive', 'caution', 'negative'];
 /** Minimum OKLab distance between status fills as seen with the deficiency, at full severity. */
 const STATUS_SEPARATION = 0.1;
 
+// Near black, equal OKLCH steps produce very little contrast between hex colors.
+const MIN_STRONG_LIGHTNESS = 0.1;
+
 // Redistribute simulation error into channels the person can still perceive
 const ERROR_REDISTRIBUTION: Record<
 	string,
@@ -300,7 +303,12 @@ function separateStatusFills(
 
 	const roles = STATUS_ROLES.filter((role) => palette[role]?.DEFAULT)
 		.map((role) => {
+			const { DEFAULT, strong } = palette[role];
 			const [lo, hi] = windows[role];
+			if (strong && strong.l < DEFAULT.l) {
+				const limit = Math.min(0, MIN_STRONG_LIGHTNESS - strong.l);
+				windows[role][0] = Math.min(hi, Math.max(lo, limit));
+			}
 			return { role, lab: simulated(role, Math.max(lo, Math.min(hi, 0))) };
 		})
 		.sort((a, b) => a.lab.l - b.lab.l);
