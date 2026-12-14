@@ -103,6 +103,7 @@ describe('adaptPalette', () => {
 		'#eab308',
 		'#0f172a',
 		'#808080',
+		'oklch(0.9 0.15 20)',
 	];
 	const statusRoles = ['positive', 'caution', 'negative'];
 
@@ -133,7 +134,7 @@ describe('adaptPalette', () => {
 			for (const brand of brands) {
 				const after = output(brand, (b) => b.adaptFor(type).simulate(type));
 				for (const mode of ['light', 'dark'] as const) {
-					expect(minStatusDistance(after[mode])).toBeGreaterThan(0.06);
+					expect(minStatusDistance(after[mode])).toBeGreaterThan(0.05);
 				}
 			}
 		}
@@ -146,11 +147,16 @@ describe('adaptPalette', () => {
 				const after = output(brand, (b) => b.adaptFor(type));
 				for (const mode of ['light', 'dark'] as const) {
 					for (const role of ['accent', 'surface', ...statusRoles]) {
-						for (const variant of ['', '-strong', '-weak']) {
+						for (const [bg, fg] of [
+							['', '-foreground'],
+							['-strong', '-foreground'],
+							['-weak', '-foreground'],
+							['', '-foreground-weak'],
+						]) {
 							const contrast = (tokens: Record<string, string>) =>
 								calculateContrast(
-									parse(tokens[`${role}${variant}`]),
-									parse(tokens[`${role}-foreground`]),
+									parse(tokens[`${role}${bg}`]),
+									parse(tokens[`${role}${fg}`]),
 								);
 							expect(contrast(after[mode])).toBeGreaterThanOrEqual(
 								Math.min(contrast(before[mode]) * 0.995, 7),

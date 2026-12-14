@@ -1,6 +1,11 @@
 import { convert } from '../../convert';
 import type { HextimatePalette } from '../../generate/types';
-import { calculateContrast } from '../../generate/utils';
+import {
+	CONTRAST_MARGIN,
+	calculateContrast,
+	computeSoftestForeground,
+	resolveContrastRatio,
+} from '../../generate/utils';
 import { parse } from '../../parse';
 import type { Color, OKLab, OKLCH } from '../../types';
 import { type CVDType, simulateCVD } from './matrices';
@@ -113,12 +118,13 @@ export function daltonizeColor(
  *
  * Daltonize a palette for a specific type of color vision deficiency (CVD).
  *
- * This applies the daltonization process to each color in the palette, attempting to preserve the appearance
+ * This applies the daltonization process to each fill color in the palette, attempting to preserve the appearance
  * of the colors for someone with the specified type and severity of CVD.
+ * Foregrounds keep their original colors, and `foreground-weak` is derived again from the adapted fill.
  * Achromatopsia skips daltonization because no hue remains to carry the difference.
  *
  * It then shifts each role's fills by one lightness step, which keeps the steps between variants.
- * The shift keeps every fill at least as far from its foregrounds in contrast as before,
+ * The shift keeps every fill at the contrast target against its foregrounds, or at its original contrast if that was lower,
  * and moves the positive, caution and negative fills apart when they would look alike with the CVD.
  *
  * Note that daltonization is not a perfect solution and may not work well for all colors or all types of CVD.
@@ -133,6 +139,7 @@ export function adaptPalette(
 	palette: HextimatePalette,
 	type: CVDType,
 	severity = 1,
+	contrastTarget = resolveContrastRatio(undefined) + CONTRAST_MARGIN,
 ): HextimatePalette {
 	const s = Math.max(0, Math.min(1, severity));
 	const daltonized: Record<string, Record<string, OKLCH>> = {};
@@ -143,9 +150,9 @@ export function adaptPalette(
 
 		for (const variant of Object.keys(scale)) {
 			const color = parse(scale[variant]);
-			// Without hue to redistribute into, only lightness separation helps
+			// Foregrounds keep their contrast targets; without hue, only lightness separation helps
 			newScale[variant] =
-				type === 'achromatopsia'
+				!isFill(variant) || type === 'achromatopsia'
 					? convert(color, 'oklch')
 					: daltonizeColor(color, type, s);
 		}
@@ -157,7 +164,11 @@ export function adaptPalette(
 
 	const windows: Record<string, [number, number]> = {};
 	for (const role of Object.keys(daltonized)) {
-		windows[role] = shiftWindow(palette[role], daltonized[role]);
+		windows[role] = shiftWindow(
+			palette[role],
+			daltonized[role],
+			contrastTarget,
+		);
 	}
 
 	const shifts = separateStatusFills(daltonized, windows, type, s);
@@ -166,10 +177,15 @@ export function adaptPalette(
 	for (const role of Object.keys(daltonized)) {
 		const [lo, hi] = windows[role];
 		const shift = shifts[role] ?? Math.max(lo, Math.min(hi, 0));
-		result[role] = shiftFills(
-			daltonized[role],
-			shift,
-		) as HextimatePalette[string];
+		const scale = shiftFills(daltonized[role], shift);
+		if (scale.DEFAULT && scale.foreground && scale['foreground-weak']) {
+			scale['foreground-weak'] = computeSoftestForeground(
+				scale.foreground,
+				scale.DEFAULT,
+				contrastTarget,
+			);
+		}
+		result[role] = scale as HextimatePalette[string];
 	}
 
 	return result;
@@ -183,7 +199,6 @@ function shiftFills(
 	scale: Record<string, OKLCH>,
 	shift: number,
 ): Record<string, OKLCH> {
-	if (shift === 0) return scale;
 	const shifted: Record<string, OKLCH> = {};
 	for (const [variant, color] of Object.entries(scale)) {
 		shifted[variant] = isFill(variant)
@@ -195,11 +210,12 @@ function shiftFills(
 
 /**
  * Range of lightness shifts for a role's fills that keeps them in range and
- * keeps every fill/foreground pair at its contrast before adaptation.
+ * keeps every fill/foreground pair at the contrast target, or at its original contrast if lower.
  */
 function shiftWindow(
 	original: HextimatePalette[string],
 	adapted: Record<string, OKLCH>,
+	contrastTarget: number,
 ): [number, number] {
 	const fills = Object.keys(adapted).filter(isFill);
 	const fillLightness = fills.map((v) => adapted[v].l);
@@ -208,10 +224,15 @@ function shiftWindow(
 
 	const pairs: [string, string, number][] = [];
 	for (const fg of Object.keys(adapted).filter((v) => !isFill(v))) {
+		// foreground-weak is derived from the final DEFAULT afterwards
+		if (fg === 'foreground-weak') continue;
 		const backgrounds =
 			fg === 'foreground' ? fills : fills.filter((v) => v === 'DEFAULT');
 		for (const bg of backgrounds) {
-			const floor = calculateContrast(parse(original[bg]), parse(original[fg]));
+			const floor = Math.min(
+				contrastTarget,
+				calculateContrast(parse(original[bg]), parse(original[fg])),
+			);
 			pairs.push([bg, fg, floor]);
 		}
 	}
@@ -230,6 +251,9 @@ function shiftWindow(
 	const away = reference.l >= adapted.foreground.l ? 1 : -1;
 	const far = away === 1 ? hi : lo;
 	const near = away === 1 ? lo : hi;
+
+	// No shift reaches the floor, so take the highest contrast available
+	if (!meetsContrast(far)) return [far, far];
 
 	let bad = meetsContrast(0) ? near : 0;
 	let good = meetsContrast(0) ? 0 : far;
