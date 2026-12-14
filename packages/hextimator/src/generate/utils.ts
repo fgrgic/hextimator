@@ -571,7 +571,10 @@ export function expandColorToScale(
 		// Distinct OKLCH lightness values can round to the same 8-bit color.
 		const base = convert(normalizedColorOKLCH, 'srgb');
 		const weak = convert(weakColorOKLCH, 'srgb');
-		if (base.r === weak.r && base.g === weak.g && base.b === weak.b) {
+		if (
+			normalizedColorOKLCH.l === weakColorOKLCH.l ||
+			(base.r === weak.r && base.g === weak.g && base.b === weak.b)
+		) {
 			normalizedColorOKLCH = ensureContrast(
 				{
 					...normalizedColorOKLCH,

@@ -1060,14 +1060,16 @@ describe('fill lightness', () => {
 	});
 
 	it('orders weak, default and strong fills at both surface boundaries', () => {
-		for (const [brand, mode] of [
-			['#fff', 'light'],
-			['#000', 'dark'],
+		for (const [brand, mode, hueShift] of [
+			['#fff', 'light', 0],
+			['#000', 'dark', 0],
+			['#ffff00', 'light', 10],
+			['#1a1a2e', 'dark', -10],
 		] as const) {
 			for (const colors of ['oklch', 'hex'] as const) {
-				const palette = hextimate(brand).format({ as: 'object', colors })[
-					mode
-				] as Record<string, string>;
+				const palette = hextimate(brand)
+					.style({ hueShift })
+					.format({ as: 'object', colors })[mode] as Record<string, string>;
 				const lightness = (key: string) =>
 					convert(parse(palette[key]), 'oklch').l;
 				const direction = mode === 'light' ? -1 : 1;
