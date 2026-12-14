@@ -1,0 +1,49 @@
+<div class="scales not-content">
+	{['HSL', 'OKLCH'].map((model) => {
+		const steps = [20, 35, 50, 65, 80];
+		return (
+			<div class="scale">
+				<strong>{model}</strong>
+				{steps.map((step) => <span>{step}%</span>)}
+				{['Blue', 'Yellow'].map((name) => (
+					<>
+						<span>{name}</span>
+						{steps.map((step) => (
+							<div style={{ background: model === 'HSL'
+								? `hsl(${name === 'Blue' ? 240 : 60} 100% ${step}%)`
+								: `oklch(${step}% 0.14 ${name === 'Blue' ? 264 : 110})` }} />
+						))}
+					</>
+				))}
+			</div>
+		);
+	})}
+</div>
+
+<style>
+	.scales {
+		display: grid;
+		gap: 1rem;
+		margin-block: 1.5rem;
+	}
+
+	.scale {
+		display: grid;
+		grid-template-columns: 4.5rem repeat(5, 1fr);
+		gap: 0.2rem;
+		font-size: var(--sl-text-xs);
+	}
+
+	span {
+		align-self: center;
+	}
+
+	span:nth-child(-n+6) {
+		text-align: center;
+	}
+
+	.scale div {
+		height: 2rem;
+		border-radius: 0.25rem;
+	}
+</style>

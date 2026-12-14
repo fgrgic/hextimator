@@ -3,6 +3,10 @@ title: How it works
 description: See how hextimator turns a brand color into light and dark themes with OKLCH, gamut mapping, and WCAG contrast.
 ---
 
+import { baseTheme } from 'hextimator';
+import PaletteComparison from '../../components/PaletteComparison.astro';
+import LightnessScales from '../../components/LightnessScales.astro';
+
 ## From brand color to theme
 
 Start with `#FFFF00`. It can work as a logo color, but white text on it is hard to read. A button needs a fill and a foreground that work together. A theme also needs surfaces, semantic colors, and variants with enough contrast for their own jobs.
@@ -31,9 +35,18 @@ for (const [mode, tokens] of Object.entries(themes)) {
 
 The logo stays yellow in both modes. Use the generated accent and its matching foreground for the button. The accent can move away from the original yellow to fit the mode and meet the contrast target. The logo token serves places where you need the exact input.
 
+<PaletteComparison showContrast samples={[
+  { label: 'White text on brand yellow', color: '#FFFF00', theme: baseTheme, role: 'original' },
+  { label: 'Generated button', color: '#FFFF00', theme: baseTheme },
+]} />
+
 ## Why OKLCH?
 
 OKLCH describes a color by perceived lightness, chroma, and hue. Equal steps in HSL lightness can look very different for blue and yellow. Working in OKLCH lets hextimator adjust lightness while keeping hue and chroma independent. That gives the light and dark scales a more consistent shape across brand colors. Surfaces use low chroma so the brand can tint the page without competing with its accent.
+
+Compare the two colors at 50% lightness in each model. The gap in perceived brightness is much smaller in OKLCH.
+
+<LightnessScales />
 
 Some OKLCH colors fall outside sRGB. For sRGB output, the [gamut mapper](https://github.com/fgrgic/hextimator/blob/main/packages/hextimator/src/convert/gamut.ts) searches for the highest in-gamut chroma at the same lightness and hue. A saturated color can lose intensity during this step. Keeping lightness and hue steady helps preserve the scale and the brand color's character.
 

@@ -1,13 +1,15 @@
 ---
 import { hextimate, type ThemeDefinition } from 'hextimator';
+import { contrastRatio } from '../../../website/src/utils';
 import { partnerTheme } from '../examples/partner-theme';
 
 interface Props {
+	showContrast?: boolean;
 	samples: {
 		label?: string;
 		color: string;
 		theme?: ThemeDefinition;
-		role?: 'accent' | 'secondary' | 'surface';
+		role?: 'original' | 'accent' | 'secondary' | 'surface';
 	}[];
 }
 ---
@@ -24,15 +26,23 @@ interface Props {
 				</div>
 				{(['light', 'dark'] as const).map((mode) => {
 					const tokens = palette[mode];
+					const fill = role === 'original' ? color : tokens[role];
+					const text = role === 'original' ? '#ffffff' : tokens[`${role}-foreground`];
 					return (
 						<div class="mode" style={{ background: tokens.surface, color: tokens['surface-foreground'] }}>
 							<span>{mode === 'light' ? 'Light' : 'Dark'}</span>
 							{role !== 'surface' && (
-								<span class="action" style={{ background: tokens[role], color: tokens[`${role}-foreground`] }}>
+								<span class="action" style={{ background: fill, color: text }}>
 									Pay invoice
 								</span>
 							)}
-							<code>--{role}: {tokens[role]}</code>
+							<code>{role === 'original' ? 'Fill' : `--${role}`}: {fill}</code>
+							{Astro.props.showContrast && (
+								<>
+									<code>Text: {text}</code>
+									<strong>{contrastRatio(fill, text).toFixed(2)}:1 contrast</strong>
+								</>
+							)}
 						</div>
 					);
 				})}

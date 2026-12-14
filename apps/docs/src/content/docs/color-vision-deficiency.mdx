@@ -2,7 +2,17 @@
 title: "Color vision deficiency"
 ---
 
+import { VisionComparison } from '../../components/InvoiceComparisons';
+
 hextimator can simulate and adapt palettes for color vision deficiencies (CVD). Both methods chain onto the builder like any other operation.
+
+## Compare invoice statuses
+
+Choose a color vision deficiency to see how someone with that condition might see the invoice statuses before and after hextimator adapts the colors. All three examples start with `#3a86ff`.
+
+<VisionComparison client:load />
+
+Simulations approximate color perception. Keep status labels visible even when the colors look distinct.
 
 ## `.simulate()` — preview what users see
 
