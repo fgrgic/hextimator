@@ -166,6 +166,23 @@ describe('adaptPalette', () => {
 		}
 	});
 
+	it('keeps positive-strong darker after hex rounding at 15:1 contrast', () => {
+		const { light } = hextimate('#000')
+			.style({ minContrastRatio: 15 })
+			.adaptFor('deuteranopia')
+			.format({ as: 'object', colors: 'hex' }) as Modes;
+
+		const fill = parse(light.positive);
+		const strong = parse(light['positive-strong']);
+		const foreground = parse(light['positive-foreground']);
+		expect(convert(strong, 'oklch').l).toBeLessThan(convert(fill, 'oklch').l);
+		const originalGap = calculateContrast(parse('#000d05'), parse('#000502'));
+		expect(calculateContrast(fill, strong)).toBeGreaterThanOrEqual(originalGap);
+		for (const color of [fill, strong]) {
+			expect(calculateContrast(color, foreground)).toBeGreaterThanOrEqual(15);
+		}
+	});
+
 	it('keeps variant lightness steps for achromatopsia', () => {
 		for (const [brand, , setup] of cases) {
 			const before = output(brand, setup);
