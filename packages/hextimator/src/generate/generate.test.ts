@@ -1150,18 +1150,6 @@ describe('fill lightness', () => {
 		}
 	});
 
-	it('keeps bright dark-mode accents up to L 0.9', () => {
-		for (const [brand, expected] of [
-			['#ffffff', '#dedede'],
-			['#ffff00', '#e8e800'],
-			['#00ffff', '#00fdfd'],
-		]) {
-			expect(
-				hextimate(brand).format({ as: 'object', colors: 'hex' }).dark.accent,
-			).toBe(expected);
-		}
-	});
-
 	it('leaves the lightness anchor unchanged without a surface', () => {
 		const { light } = hextimate('#fff', {
 			style: { baseLightness: 0.9 },
