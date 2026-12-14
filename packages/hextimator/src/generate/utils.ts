@@ -154,6 +154,13 @@ function computeStrongWeakWithoutBoundaryShift(
 	return { strong, weak };
 }
 
+function clampFillLightness(themeType: ThemeType, l: number): number {
+	const { min, max } = surfaceLightnessBand(themeType);
+	return themeType === 'light'
+		? Math.min(l, min - ACCENT_VS_SURFACE_L_GAP)
+		: Math.max(l, max + ACCENT_VS_SURFACE_L_GAP);
+}
+
 function constrainAccentVariantVsSurface(
 	themeType: ThemeType,
 	variant: OKLCH,
@@ -163,27 +170,12 @@ function constrainAccentVariantVsSurface(
 ): OKLCH {
 	if (skipSurfaceCap) return variant;
 
-	const { min: sMin, max: sMax } = surfaceLightnessBand(themeType);
-	let v = { ...variant };
-
-	if (themeType === 'light') {
-		const hi = sMax - ACCENT_VS_SURFACE_L_GAP;
-		if (v.l > hi) v = { ...v, l: hi };
-	} else {
-		const lo = sMin + ACCENT_VS_SURFACE_L_GAP;
-		if (v.l < lo) v = { ...v, l: lo };
-	}
-
-	v = ensureContrast(v, foreground, contrastTarget);
-
-	if (themeType === 'light') {
-		const hi = sMax - ACCENT_VS_SURFACE_L_GAP;
-		if (v.l > hi) v = { ...v, l: hi };
-	} else {
-		const lo = sMin + ACCENT_VS_SURFACE_L_GAP;
-		if (v.l < lo) v = { ...v, l: lo };
-	}
-	return v;
+	const adjusted = ensureContrast(
+		{ ...variant, l: clampFillLightness(themeType, variant.l) },
+		foreground,
+		contrastTarget,
+	);
+	return { ...adjusted, l: clampFillLightness(themeType, adjusted.l) };
 }
 
 interface ExpandColorToScaleOptions
@@ -454,6 +446,17 @@ export function expandColorToScale(
 			);
 			distToBoundary =
 				boundaryL !== null ? Math.abs(normalizedColorOKLCH.l - boundaryL) : 0;
+		}
+
+		// Leave room for both variants when the surface limit would flatten the scale.
+		const limit = clampFillLightness(themeType, normalizedColorOKLCH.l);
+		if (limit !== normalizedColorOKLCH.l && boundaryL !== null) {
+			const step = Math.min(VARIANT_DELTA / 2, Math.abs(boundaryL - limit) / 2);
+			normalizedColorOKLCH = {
+				...normalizedColorOKLCH,
+				l: limit + contrastDirection * step,
+			};
+			distToBoundary = Math.abs(normalizedColorOKLCH.l - boundaryL);
 		}
 
 		const strongDelta = Math.min(VARIANT_DELTA, distToBoundary);

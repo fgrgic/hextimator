@@ -801,10 +801,10 @@ describe('surfaceHueShift: rotates surface hue relative to accent', () => {
 });
 
 describe('baseLightnessRange and light anchor clamp', () => {
-	it('super-light input uses default light-theme max (0.9) for accent', () => {
+	it('super-light input leaves room for the weak accent', () => {
 		const c = parse('#c0ffee');
 		const p = generate(c, 'light');
-		expect(convert(parse(p.accent.DEFAULT), 'oklch').l).toBeCloseTo(0.9, 5);
+		expect(convert(parse(p.accent.weak), 'oklch').l).toBeCloseTo(0.895, 5);
 	});
 
 	it('top-level baseLightnessRange widens light theme like light-only option', () => {
@@ -1002,3 +1002,29 @@ function extractRole(
 	}
 	return out;
 }
+
+it('keeps accent and status fills beyond every surface variant', () => {
+	const variants = ['DEFAULT', 'strong', 'weak'];
+	const lightness = (color: ColorInput) => convert(parse(color), 'oklch').l;
+	for (const input of ['#000000', '#1a1a2e', '#ffffff', ...TEST_COLORS]) {
+		for (const theme of THEME_TYPES) {
+			for (const semanticColors of [undefined, { positive: '#008800' }]) {
+				const palette = generate(parse(input), theme, { semanticColors });
+				const direction = theme === 'dark' ? 1 : -1;
+				const edge = Math.max(
+					...variants.map((key) => direction * lightness(palette.surface[key])),
+				);
+				for (const role of ['accent', 'positive', 'negative', 'caution']) {
+					const scale = palette[role];
+					const base = direction * lightness(scale.DEFAULT);
+					expect(direction * lightness(scale.strong)).toBeGreaterThan(base);
+					expect(direction * lightness(scale.weak)).toBeLessThan(base);
+					for (const key of variants) {
+						const fill = direction * lightness(palette[role][key]);
+						expect(fill - edge).toBeGreaterThanOrEqual(0.045 - 1e-6);
+					}
+				}
+			}
+		}
+	}
+});
