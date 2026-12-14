@@ -46,7 +46,7 @@ export function RuleControls() {
 				label="Min contrast"
 				value={contrast}
 				min={3}
-				max={14}
+				max={12}
 				step={0.5}
 				unit=":1"
 				valueClassName={
