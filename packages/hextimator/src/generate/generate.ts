@@ -43,9 +43,7 @@ export function generate(
 		if (kind === 'surface' && scale) {
 			palette[name] = scale;
 		} else if (kind !== 'surface') {
-			const opts =
-				resolveRoleOptions(resolvedOptions, themeType, style) ??
-				resolvedOptions;
+			const opts = resolveRoleOptions(resolvedOptions, themeType, style);
 			palette[name] =
 				kind === 'accent'
 					? generateAccent(color, themeType, opts)

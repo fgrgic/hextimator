@@ -103,7 +103,7 @@ roles: {
 }
 ```
 
-Lightness sets a starting point. Foreground contrast and surface separation can move the final fill. Fills stay at least 0.045 OKLCH lightness units below the light surface scale or above the dark one.
+Lightness sets a starting point. Foreground contrast and surface separation can move the final fill. The built-in fills (`DEFAULT`, `strong`, and `weak`) stay at least 0.045 OKLCH lightness units below the built-in light surface variants or above the built-in dark ones. Custom variants follow their placement rules and can have a smaller gap.
 
 ## Variants
 

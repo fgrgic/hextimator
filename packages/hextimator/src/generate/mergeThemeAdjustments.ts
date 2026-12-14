@@ -76,9 +76,8 @@ export function resolveRoleOptions<T extends HextimateStyleOptions>(
 	mode: ThemeType,
 	style?: RoleStyle,
 ) {
-	if (!style) return undefined;
+	if (!style) return options;
 	const { light, dark, ...shared } = style;
 	const active = { ...shared, ...(mode === 'light' ? light : dark) };
-	if (!Object.keys(active).length) return undefined;
 	return { ...options, [mode]: { ...options[mode], ...active } };
 }

@@ -696,10 +696,12 @@ export class HextimatePaletteBuilder {
 			palette: HextimatePalette,
 			source: Color,
 		) => {
-			const options = resolveRoleOptions(this.options, mode, style);
+			const options = resolveRoleOptions(defaults, mode, style);
+			const range =
+				style?.[mode]?.baseLightnessRange ?? style?.baseLightnessRange;
 			return {
-				...(options ?? defaults),
-				inputLightness: options ? convert(source, 'oklch').l : undefined,
+				...options,
+				inputLightness: range ? convert(source, 'oklch').l : undefined,
 				surfaceEdge: surface
 					? convert(parse(palette[surface].weak), 'oklch').l
 					: undefined,

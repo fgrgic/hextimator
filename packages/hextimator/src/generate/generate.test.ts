@@ -1100,8 +1100,11 @@ describe('fill lightness and role styles', () => {
 					generate: 'surface',
 					style: { dark: { baseLightness: 0.25 } },
 				},
-				fixed: { color: '#000000', style: { dark: { minChroma: 0.07 } } },
-				copy: { from: 'fixed', style: { maxChroma: 0.04 } },
+				fixed: {
+					color: '#000000',
+					style: { dark: { baseLightness: 0.2, minChroma: 0.07 } },
+				},
+				copy: { from: 'fixed', style: { baseLightness: 0.2, maxChroma: 0.04 } },
 			},
 		}).format({ as: 'object', colors: 'oklch' });
 		const read = (key: string) =>
@@ -1115,6 +1118,41 @@ describe('fill lightness and role styles', () => {
 });
 
 describe('role style boundaries', () => {
+	it('preserves fixed and derived scales for no-op chroma settings', () => {
+		const build = (style?: { minChroma?: number; maxChroma?: number }) =>
+			hextimate('#888', {
+				roles: {
+					source: { color: '#000' },
+					fixed: { color: '#000', style },
+					derived: { from: 'source', style },
+				},
+			}).format({ as: 'object', colors: 'oklch' });
+		const baseline = build();
+		expect(build({ minChroma: 0 })).toEqual(baseline);
+		expect(build({ maxChroma: 0.2 })).toEqual(baseline);
+	});
+
+	it('caps surface chroma after applying the role minimum', () => {
+		const result = hextimate('#888', {
+			style: { surfaceMaxChroma: 0.01 },
+			roles: {
+				surface: {
+					generate: 'surface',
+					style: { minChroma: 0.1, dark: { maxChroma: 0.05 } },
+				},
+			},
+		}).format({ as: 'object', colors: 'oklch' });
+		for (const mode of THEME_TYPES) {
+			const p = result[mode] as Record<string, string>;
+			for (const key of ['surface', 'surface-strong', 'surface-weak']) {
+				expect(convert(parse(p[key]), 'oklch').c).toBeCloseTo(
+					mode === 'light' ? 0.01 : 0.05,
+					4,
+				);
+			}
+		}
+	});
+
 	it('reserves the fill gap at both surface lightness limits', () => {
 		for (const baseLightness of [0, 1]) {
 			const result = hextimate('#888', {

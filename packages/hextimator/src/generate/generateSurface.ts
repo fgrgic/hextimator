@@ -30,7 +30,11 @@ export function generateSurface(
 
 	const role = { ...style, ...style?.[themeType] };
 	const surfaceMaxChroma =
-		role.maxChroma ?? themeAdjustments.surfaceMaxChroma ?? BASELINE_MAX_CHROMA;
+		role.maxChroma ??
+		Math.min(
+			themeAdjustments.surfaceMaxChroma ?? BASELINE_MAX_CHROMA,
+			themeAdjustments.maxChroma ?? Infinity,
+		);
 
 	const preferredSurfaceColor = convert(
 		parse(preferredSurfaceColorInput),
@@ -38,7 +42,6 @@ export function generateSurface(
 	);
 
 	let surfaceHue = preferredSurfaceColor.h;
-	const surfaceChroma = Math.min(preferredSurfaceColor.c, surfaceMaxChroma);
 
 	const surfaceHueShift = themeAdjustments.surfaceHueShift ?? 0;
 	if (
@@ -60,7 +63,6 @@ export function generateSurface(
 	const normalizedPreferredSurfaceColor = {
 		...preferredSurfaceColor,
 		h: surfaceHue,
-		c: surfaceChroma,
 		l: baseline,
 	};
 
@@ -69,7 +71,7 @@ export function generateSurface(
 		[themeType]: {
 			...themeAdjustments,
 			minChroma: role.minChroma,
-			maxChroma: role.maxChroma ?? themeAdjustments.maxChroma,
+			maxChroma: surfaceMaxChroma,
 		},
 		baselineLValueLight: baseline,
 		baselineLValueDark: baseline,
