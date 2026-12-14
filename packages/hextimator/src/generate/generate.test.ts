@@ -685,7 +685,7 @@ describe('end-to-end: output shape', () => {
 	});
 
 	it('accent matches brand-exact when the chip fits contrast and strong has enough OKLCH headroom', () => {
-		for (const brand of ['#00bcd4', '#d8d8d8', '#dbdbdb']) {
+		for (const brand of ['#00bcd4', '#d5d5d5']) {
 			const { light } = hextimate(brand).format({
 				as: 'object',
 				colors: 'hex',
@@ -710,7 +710,7 @@ describe('end-to-end: output shape', () => {
 				expect(direction * (channel('accent-strong') - base)).toBeGreaterThan(
 					0,
 				);
-				const weakLimit = mode === 'light' ? 0xdc : 0x39;
+				const weakLimit = mode === 'light' ? 0xd6 : 0x3e;
 				if (
 					unconstrained[mode].accent === brand &&
 					direction * (value - weakLimit) > 0
@@ -1113,6 +1113,26 @@ describe('fill lightness', () => {
 						previous = l;
 					}
 				}
+			}
+		}
+	});
+
+	it('keeps weak fills clearly apart from DEFAULT near the surface band', () => {
+		for (const [brand, mode, minContrastRatio] of [
+			['oklch(0.38 0.12 30)', 'dark', 4.5],
+			['oklch(0.85 0.12 315)', 'light', 10],
+		] as const) {
+			const p = hextimate(brand)
+				.style({ minContrastRatio })
+				.format({ as: 'object', colors: 'oklch' })[mode] as Record<
+				string,
+				string
+			>;
+			for (const role of ['accent', 'positive', 'negative', 'caution']) {
+				const gap =
+					convert(parse(p[role]), 'oklch').l -
+					convert(parse(p[`${role}-weak`]), 'oklch').l;
+				expect(Math.abs(gap)).toBeGreaterThanOrEqual(0.02);
 			}
 		}
 	});

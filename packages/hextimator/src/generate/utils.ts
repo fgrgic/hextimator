@@ -30,6 +30,8 @@ const LIGHT_THEME_LIGHTNESS_RANGE = [0.4, 0.9] as const;
 const DARK_THEME_LIGHTNESS_RANGE = [0.2, 0.9] as const;
 
 const ACCENT_VS_SURFACE_L_GAP = 0.045;
+// Keeps DEFAULT and weak apart so CVD adaptation cannot merge them.
+const MIN_WEAK_GAP = 0.02;
 
 /** OKLCH L range spanned by the built-in surface scale (DEFAULT / strong / weak), from `SURFACE_SCALE`. Used only to clamp accent and semantic fills so they do not sit in the same lightness band as surface. */
 function surfaceLightnessBand(themeType: ThemeType): {
@@ -295,6 +297,7 @@ export function expandColorToScale(
 					const wF = constrain(weakSim, chipFg);
 					useExactChip =
 						oklchBodyClose(defF, chipOKLCH) &&
+						Math.abs(defF.l - wF.l) >= MIN_WEAK_GAP &&
 						calculateContrast(defF, chipFg) >= contrastTarget &&
 						calculateContrast(sF, chipFg) >= contrastTarget &&
 						calculateContrast(wF, chipFg) >= contrastTarget;
@@ -331,10 +334,10 @@ export function expandColorToScale(
 		!useExactChip &&
 		(foregroundColorOKLCH.l - normalizedColorOKLCH.l) * contrastDirection > 0
 	) {
-		// Allow two distinct steps after rounding to 8-bit RGB.
+		// Leave room for weak, DEFAULT and strong to stay apart.
 		const strong = {
 			...normalizedColorOKLCH,
-			l: limit + contrastDirection * 0.01,
+			l: limit + contrastDirection * 2 * MIN_WEAK_GAP,
 		};
 		if (calculateContrast(strong, foregroundColorOKLCH) < contrastTarget) {
 			const extreme = { ...foregroundColorOKLCH, l: light ? 0 : 1, c: 0 };
@@ -481,22 +484,19 @@ export function expandColorToScale(
 	normalizedColorOKLCH = constrain(normalizedColorOKLCH, foregroundColorOKLCH);
 	strongColorOKLCH = constrain(strongColorOKLCH, foregroundColorOKLCH);
 	weakColorOKLCH = constrain(weakColorOKLCH, foregroundColorOKLCH);
-	if (hasSurface && weakColorOKLCH.l === limit) {
-		const base = convert(normalizedColorOKLCH, 'srgb');
-		const weak = convert(weakColorOKLCH, 'srgb');
-		if (
-			normalizedColorOKLCH.l === limit ||
-			(base.r === weak.r && base.g === weak.g && base.b === weak.b)
-		) {
-			normalizedColorOKLCH = ensureContrast(
-				{
-					...normalizedColorOKLCH,
-					l: (strongColorOKLCH.l + weakColorOKLCH.l) / 2,
-				},
-				foregroundColorOKLCH,
-				contrastTarget,
-			);
-		}
+	if (
+		hasSurface &&
+		weakColorOKLCH.l === limit &&
+		Math.abs(normalizedColorOKLCH.l - limit) < MIN_WEAK_GAP
+	) {
+		normalizedColorOKLCH = ensureContrast(
+			{
+				...normalizedColorOKLCH,
+				l: (strongColorOKLCH.l + weakColorOKLCH.l) / 2,
+			},
+			foregroundColorOKLCH,
+			contrastTarget,
+		);
 	}
 
 	const foregroundWeakColorOKLCH = computeSoftestForeground(
