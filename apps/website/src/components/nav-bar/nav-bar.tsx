@@ -41,13 +41,14 @@ function DarkModeSwitch() {
 					return;
 				}
 
+				document.documentElement.dataset.modeTo = checked ? 'dark' : 'light';
 				const transition = document.startViewTransition(applyMode);
 				modeTransition = transition;
 				void transition.finished.finally(() => {
 					if (modeTransition === transition) modeTransition = undefined;
 				});
 			}}
-			className="relative h-6 w-11 cursor-pointer rounded-full bg-surface-weak transition-colors duration-200 hover:bg-accent"
+			className="relative h-6 w-11 cursor-pointer rounded-full bg-surface-weak transition-colors duration-200 [view-transition-name:mode-switch] hover:bg-accent"
 			aria-label="Toggle dark mode"
 		>
 			<Switch.Thumb

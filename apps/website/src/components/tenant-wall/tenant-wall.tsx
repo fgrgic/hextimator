@@ -9,7 +9,7 @@ import { MiniApp } from './mini-app';
 import { RuleControls } from './rule-controls';
 import { NEW_PARTNER_NAMES, TENANTS } from './tenants';
 
-const MOBILE_TENANTS = 4;
+const MOBILE_TENANTS = 3;
 
 export function TenantWall() {
 	const { color, setColor } = useHextimatorTheme();
@@ -38,42 +38,45 @@ export function TenantWall() {
 				>
 					<Plus width="2rem" height="2rem" className="shrink-0" />
 					<span className="flex flex-col xl:items-center">
-						<span className="font-extrabold">Add a sample customer</span>
+						<span className="font-extrabold">Onboard a customer</span>
 						<span className="text-xs font-light text-balance text-surface-foreground-weak">
-							Preview the dashboard with a random brand color.
+							They bring a random brand color. Your app adapts.
 						</span>
 					</span>
 				</button>
-				{tenants.map(({ id, name, hex }, i) => (
-					<button
-						type="button"
-						key={id}
-						onClick={() => {
-							stopColorCycler();
-							setColor(hex);
-						}}
-						aria-label={`Theme this page with ${name} (#${hex})`}
-						className={cn(
-							'group flex cursor-pointer flex-col rounded-2xl p-1 transition-transform hover:-translate-y-1',
-							i >= MOBILE_TENANTS && 'max-sm:hidden',
-							id.startsWith('new-') && 'animate-[fade-in_0.4s_ease-out]',
-							color.toLowerCase().replace('#', '') === hex &&
-								'ring-2 ring-surface-foreground',
-						)}
-					>
-						<HextimatorScope
-							defaultColor={hex}
-							darkMode={landingDarkMode}
-							className="flex flex-1 flex-col"
+				{tenants.map(({ id, name, hex }, i) => {
+					const isSelected = color.toLowerCase().replace('#', '') === hex;
+					return (
+						<button
+							type="button"
+							key={id}
+							onClick={() => {
+								stopColorCycler();
+								setColor(hex);
+							}}
+							aria-label={`Theme this page with ${name} (#${hex})`}
+							className={cn(
+								'group flex min-w-0 cursor-pointer flex-col rounded-2xl p-1 transition-transform hover:-translate-y-1',
+								i >= MOBILE_TENANTS && 'max-sm:hidden',
+								id.startsWith('new-') && 'animate-[fade-in_0.4s_ease-out]',
+								isSelected && 'ring-2 ring-surface-foreground',
+							)}
 						>
-							<MiniApp
-								name={name}
-								hex={hex}
-								className="flex-1 group-hover:shadow-xl"
-							/>
-						</HextimatorScope>
-					</button>
-				))}
+							<HextimatorScope
+								defaultColor={hex}
+								darkMode={landingDarkMode}
+								className="flex flex-1 flex-col"
+							>
+								<MiniApp
+									name={name}
+									hex={hex}
+									selected={isSelected}
+									className="flex-1 group-hover:shadow-xl"
+								/>
+							</HextimatorScope>
+						</button>
+					);
+				})}
 			</div>
 		</div>
 	);
