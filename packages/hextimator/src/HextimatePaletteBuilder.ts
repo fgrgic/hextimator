@@ -307,11 +307,15 @@ export class HextimatePaletteBuilder {
 					this.lightPalette,
 					op.args[0],
 					op.args[1],
+					this.variantContrastTarget('light'),
+					this.foregroundAnchoredVariants,
 				);
 				this.darkPalette = adaptPalette(
 					this.darkPalette,
 					op.args[0],
 					op.args[1],
+					this.variantContrastTarget('dark'),
+					this.foregroundAnchoredVariants,
 				);
 				return;
 			case 'preset':
@@ -481,8 +485,20 @@ export class HextimatePaletteBuilder {
 	 */
 	adaptFor(type: CVDType, severity = 1): this {
 		this.operations.push({ method: 'adaptFor', args: [type, severity] });
-		this.lightPalette = adaptPalette(this.lightPalette, type, severity);
-		this.darkPalette = adaptPalette(this.darkPalette, type, severity);
+		this.lightPalette = adaptPalette(
+			this.lightPalette,
+			type,
+			severity,
+			this.variantContrastTarget('light'),
+			this.foregroundAnchoredVariants,
+		);
+		this.darkPalette = adaptPalette(
+			this.darkPalette,
+			type,
+			severity,
+			this.variantContrastTarget('dark'),
+			this.foregroundAnchoredVariants,
+		);
 		return this;
 	}
 
