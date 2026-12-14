@@ -658,23 +658,19 @@ export class HextimatePaletteBuilder {
 	}
 
 	private applyRole(name: string, color: ColorInput | DerivedToken): void {
-		const parsedColor = this.isDerivedToken(color)
-			? this.resolveDerivedToken(color, this.lightPalette, 'light')
-			: parse(color);
-		const opts = this.resolvedOptions();
+		const { light, dark, minContrastRatio, hueShift } = this.resolvedOptions();
+		const opts = { light, dark, minContrastRatio, hueShift };
+		const lightSource = this.resolveTokenSingle(
+			color,
+			this.lightPalette,
+			'light',
+		);
+		const darkSource = this.resolveTokenSingle(color, this.darkPalette, 'dark');
+		const lightScale = expandColorToScale(lightSource, 'light', opts);
+		const darkScale = expandColorToScale(darkSource, 'dark', opts);
 
-		this.lightPalette[name] = expandColorToScale(parsedColor, 'light', {
-			light: opts.light,
-			dark: opts.dark,
-			minContrastRatio: opts.minContrastRatio,
-			hueShift: opts.hueShift,
-		});
-		this.darkPalette[name] = expandColorToScale(parsedColor, 'dark', {
-			light: opts.light,
-			dark: opts.dark,
-			minContrastRatio: opts.minContrastRatio,
-			hueShift: opts.hueShift,
-		});
+		this.lightPalette[name] = lightScale;
+		this.darkPalette[name] = darkScale;
 	}
 
 	private applyVariant(name: string, placement: VariantPlacement): void {
