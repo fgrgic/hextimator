@@ -1,4 +1,5 @@
 import { convert } from '../../convert';
+import { serializeColor } from '../../format/serializeColor';
 import type { HextimatePalette } from '../../generate/types';
 import {
 	CONTRAST_MARGIN,
@@ -15,9 +16,6 @@ const STATUS_ROLES = ['positive', 'caution', 'negative'];
 
 /** Minimum OKLab distance between status fills as seen with the deficiency, at full severity. */
 const STATUS_SEPARATION = 0.1;
-
-// Near black, equal OKLCH steps produce very little contrast between hex colors.
-const MIN_STRONG_LIGHTNESS = 0.1;
 
 // Redistribute simulation error into channels the person can still perceive
 const ERROR_REDISTRIBUTION: Record<
@@ -303,12 +301,7 @@ function separateStatusFills(
 
 	const roles = STATUS_ROLES.filter((role) => palette[role]?.DEFAULT)
 		.map((role) => {
-			const { DEFAULT, strong } = palette[role];
 			const [lo, hi] = windows[role];
-			if (strong && strong.l < DEFAULT.l) {
-				const limit = Math.min(0, MIN_STRONG_LIGHTNESS - strong.l);
-				windows[role][0] = Math.min(hi, Math.max(lo, limit));
-			}
 			return { role, lab: simulated(role, Math.max(lo, Math.min(hi, 0))) };
 		})
 		.sort((a, b) => a.lab.l - b.lab.l);
@@ -376,5 +369,35 @@ function separateStatusFills(
 		}
 		shifts[role] = (a + b) / 2;
 	});
+	// Back off a darkening shift only when hex rounding hides the strong variant.
+	const hex = (color: OKLCH, shift: number) =>
+		serializeColor({ ...color, l: color.l + shift });
+	for (const { role } of roles) {
+		const { DEFAULT, strong } = palette[role];
+		const shift = shifts[role];
+		if (
+			!strong ||
+			strong.l >= DEFAULT.l ||
+			hex(DEFAULT, shift) !== hex(strong, shift)
+		)
+			continue;
+
+		const limit = Math.min(0, windows[role][1]);
+		for (let next = shift; next < limit; ) {
+			next = Math.min(next + 0.001, limit);
+			const fill = hex(DEFAULT, next);
+			if (fill === hex(strong, next)) continue;
+			if (
+				roles.some(
+					({ role: other }) =>
+						other !== role &&
+						hex(palette[other].DEFAULT, shifts[other]) === fill,
+				)
+			)
+				continue;
+			shifts[role] = next;
+			break;
+		}
+	}
 	return shifts;
 }
