@@ -1,13 +1,14 @@
 import { HextimatorProvider } from 'hextimator/react';
 import { StrictMode } from 'react';
 import App from './App.tsx';
-import { HexControlProvider } from './components/hex-control';
 import { Hero } from './components/hero';
+import { HexControlProvider } from './components/hex-control';
 import { NavBar } from './components/nav-bar';
 import {
 	DEFAULT_COLOR,
 	landingDarkMode,
 	landingStyle,
+	landingTheme,
 	NOT_FOUND_COLOR,
 } from './landing-theme';
 
@@ -17,6 +18,7 @@ export function AppShell({ notFound = false }: { notFound?: boolean }) {
 			<HextimatorProvider
 				defaultColor={notFound ? NOT_FOUND_COLOR : DEFAULT_COLOR}
 				darkMode={landingDarkMode}
+				theme={landingTheme}
 				style={landingStyle}
 			>
 				{notFound ? (

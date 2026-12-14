@@ -30,50 +30,53 @@ export function TenantWall() {
 			<div className="md:sticky md:top-24">
 				<RuleControls />
 			</div>
-			<div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+			<div className="grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-3">
 				<button
 					type="button"
 					onClick={onboard}
-					className="m-1 flex cursor-pointer items-center gap-3 rounded-xl border-2 border-dashed border-surface-weak p-4 text-left transition-colors hover:border-surface-foreground sm:max-xl:col-span-2 xl:min-h-48 xl:flex-col xl:justify-center xl:gap-2 xl:text-center"
+					className="order-last col-span-2 m-1 flex cursor-pointer items-center gap-3 rounded-xl border-2 border-dashed border-surface-weak p-4 text-left transition-colors hover:border-surface-foreground xl:order-none xl:col-span-1 xl:min-h-48 xl:flex-col xl:justify-center xl:gap-2 xl:text-center"
 				>
 					<Plus width="2rem" height="2rem" className="shrink-0" />
 					<span className="flex flex-col xl:items-center">
-						<span className="font-extrabold">Add a sample customer</span>
+						<span className="font-extrabold">Onboard a customer</span>
 						<span className="text-xs font-light text-balance text-surface-foreground-weak">
-							Preview the dashboard with a random brand color.
+							They bring a random brand color. Your app adapts.
 						</span>
 					</span>
 				</button>
-				{tenants.map(({ id, name, hex }, i) => (
-					<button
-						type="button"
-						key={id}
-						onClick={() => {
-							stopColorCycler();
-							setColor(hex);
-						}}
-						aria-label={`Theme this page with ${name} (#${hex})`}
-						className={cn(
-							'group flex cursor-pointer flex-col rounded-2xl p-1 transition-transform hover:-translate-y-1',
-							i >= MOBILE_TENANTS && 'max-sm:hidden',
-							id.startsWith('new-') && 'animate-[fade-in_0.4s_ease-out]',
-							color.toLowerCase().replace('#', '') === hex &&
-								'ring-2 ring-surface-foreground',
-						)}
-					>
-						<HextimatorScope
-							defaultColor={hex}
-							darkMode={landingDarkMode}
-							className="flex flex-1 flex-col"
+				{tenants.map(({ id, name, hex }, i) => {
+					const isSelected = color.toLowerCase().replace('#', '') === hex;
+					return (
+						<button
+							type="button"
+							key={id}
+							onClick={() => {
+								stopColorCycler();
+								setColor(hex);
+							}}
+							aria-label={`Theme this page with ${name} (#${hex})`}
+							className={cn(
+								'group flex min-w-0 cursor-pointer flex-col rounded-2xl p-1 transition-transform hover:-translate-y-1',
+								i >= MOBILE_TENANTS && 'max-sm:hidden',
+								id.startsWith('new-') && 'animate-[fade-in_0.4s_ease-out]',
+								isSelected && 'ring-2 ring-surface-foreground',
+							)}
 						>
-							<MiniApp
-								name={name}
-								hex={hex}
-								className="flex-1 group-hover:shadow-xl"
-							/>
-						</HextimatorScope>
-					</button>
-				))}
+							<HextimatorScope
+								defaultColor={hex}
+								darkMode={landingDarkMode}
+								className="flex flex-1 flex-col"
+							>
+								<MiniApp
+									name={name}
+									hex={hex}
+									selected={isSelected}
+									className="flex-1 group-hover:shadow-xl"
+								/>
+							</HextimatorScope>
+						</button>
+					);
+				})}
 			</div>
 		</div>
 	);

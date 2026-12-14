@@ -6,6 +6,15 @@
 	--font-mono: "picomono", monospace;
 }
 
+@theme inline {
+	--color-secondary: var(--secondary);
+	--color-secondary-strong: var(--secondary-strong);
+	--color-secondary-weak: var(--secondary-weak);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-secondary-foreground-weak: var(--secondary-foreground-weak);
+	--color-surface-foreground-secondary: var(--surface-foreground-secondary);
+}
+
 :root {
 	--hxp-font-mono: "picomono", monospace;
 	--brand-fade: 450ms;
@@ -42,6 +51,7 @@
 	[class*="-positive"],
 	[class*="-negative"],
 	[class*="-caution"],
+	[class*="-secondary"],
 	[class*="-brand-exact"] {
 		transition:
 			background-color var(--brand-fade) ease-in-out,

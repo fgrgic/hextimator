@@ -8,6 +8,7 @@ import {
 	CodeEditor,
 	EveryEye,
 	Footer,
+	HandRolled,
 	Hero,
 	NavBar,
 	ShipOptions,
@@ -61,16 +62,16 @@ function App() {
 				<Hero />
 
 				<Chapter
-					title="Any color in. Whole theme out."
-					description="See the live WCAG contrast ratio for each token pair."
+					title="You can't hand-tune every customer."
+					description="Picking black or white text fixes the buttons. But your brand color is also your links, tabs, and active states, and a customer's yellow turns those invisible. Drag across to compare."
 				>
-					<TokenSpectrum />
+					<HandRolled />
 				</Chapter>
 
 				<Chapter
 					id="features"
 					title="One app. A theme for every customer."
-					description="Each card shows the same billing dashboard in a different customer's brand color. Adjust the theme rules to see every dashboard update."
+					description="Built for white-label apps, no-code builders, and content management systems. Each card is the same app in a different customer's brand color, plus a secondary color derived from it. Change your rules once and every customer updates."
 				>
 					<TenantWall />
 				</Chapter>
@@ -83,9 +84,16 @@ function App() {
 				</Chapter>
 
 				<Chapter
+					title="Every customer gets a full theme."
+					description="Light and dark tokens, each paired with a foreground that meets your contrast rule. Tap a band to see its WCAG contrast ratio."
+				>
+					<TokenSpectrum />
+				</Chapter>
+
+				<Chapter
 					id="get-started"
-					title="From one hex to production."
-					description="Install it, run it from the CLI, or call it at runtime for every request. Build themes for customer brands, white-label platforms, no-code builders, and content management systems."
+					title="Add it to your app."
+					description="Install it, run it from the CLI, or call it at runtime for every request."
 				>
 					<ShipOptions />
 					<div id="playground" className="flex scroll-mt-24 flex-col gap-3">

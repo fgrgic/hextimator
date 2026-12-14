@@ -57,7 +57,7 @@ export function Hero({ notFound = false }: { notFound?: boolean }) {
 						<p className="max-w-sm text-xs font-light md:text-sm lg:text-base">
 							{notFound
 								? 'Try another color here, or head back to hextimator.'
-								: 'Any brand color in. Light and dark themes out, with WCAG contrast on every foreground.'}
+								: 'Your customers pick the brand color. hextimator turns it into readable light and dark themes at runtime.'}
 						</p>
 						<div className="flex flex-wrap items-center gap-3">
 							<a

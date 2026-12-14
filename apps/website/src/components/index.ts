@@ -2,6 +2,7 @@ export { Chapter } from './chapter';
 export { CodeSnippet } from './code-snippet';
 export { EveryEye } from './every-eye';
 export { Footer } from './footer';
+export { HandRolled } from './hand-rolled';
 export { Hero } from './hero';
 export * from './interactive';
 export { NavBar } from './nav-bar';
