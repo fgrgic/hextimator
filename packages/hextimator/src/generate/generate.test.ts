@@ -801,10 +801,10 @@ describe('surfaceHueShift: rotates surface hue relative to accent', () => {
 });
 
 describe('baseLightnessRange and light anchor clamp', () => {
-	it('super-light input uses default light-theme max (0.9) for accent', () => {
+	it('light fills stop below the weakest surface', () => {
 		const c = parse('#c0ffee');
 		const p = generate(c, 'light');
-		expect(convert(parse(p.accent.DEFAULT), 'oklch').l).toBeCloseTo(0.9, 5);
+		expect(convert(parse(p.accent.DEFAULT), 'oklch').l).toBeCloseTo(0.895, 5);
 	});
 
 	it('top-level baseLightnessRange widens light theme like light-only option', () => {
@@ -1002,3 +1002,114 @@ function extractRole(
 	}
 	return out;
 }
+
+describe('fill lightness and role styles', () => {
+	it('separates all fills from every surface variant', () => {
+		for (const brand of [
+			'#000000',
+			'#1a1a2e',
+			'#ffffff',
+			'#ffff00',
+			'#00ffff',
+		]) {
+			for (const mode of THEME_TYPES) {
+				const p = generate(parse(brand), mode);
+				for (const role of ['accent', 'positive', 'negative', 'caution']) {
+					for (const key of ['DEFAULT', 'strong', 'weak']) {
+						const fill = convert(parse(p[role][key]), 'oklch').l;
+						for (const surface of ['DEFAULT', 'strong', 'weak']) {
+							const background = convert(parse(p.surface[surface]), 'oklch').l;
+							expect(
+								mode === 'dark' ? fill - background : background - fill,
+							).toBeGreaterThanOrEqual(0.045 - 1e-8);
+						}
+					}
+				}
+			}
+		}
+	});
+
+	it('keeps bright dark-mode accents up to L 0.9', () => {
+		for (const [brand, expected] of [
+			['#ffffff', '#dedede'],
+			['#ffff00', '#e8e800'],
+			['#00ffff', '#00fdfd'],
+		]) {
+			expect(
+				hextimate(brand).format({ as: 'object', colors: 'hex' }).dark.accent,
+			).toBe(expected);
+		}
+	});
+
+	it('merges role settings over theme modes independently for repeated generators', () => {
+		const result = hextimate('#888888', {
+			style: {
+				baseLightness: 0.8,
+				dark: { baseLightness: 0.85, maxChroma: 0.09 },
+			},
+			roles: {
+				status: { generate: 'positive' },
+				vivid: {
+					generate: 'positive',
+					style: {
+						baseLightness: 0.77,
+						minChroma: 0.12,
+						dark: { baseLightnessRange: [0.82, 0.9] },
+					},
+				},
+				neutral: { generate: 'negative', style: { minChroma: 0 } },
+			},
+		}).format({ as: 'object', colors: 'oklch' });
+		for (const mode of THEME_TYPES) {
+			const p = result[mode] as Record<string, string>;
+			const read = (key: string) => convert(parse(p[key]), 'oklch');
+			expect(read('status').l).toBeCloseTo(mode === 'dark' ? 0.85 : 0.8, 3);
+			expect(read('status').c).toBeCloseTo(0.06, 3);
+			expect(read('vivid').l).toBeCloseTo(mode === 'dark' ? 0.82 : 0.77, 3);
+			expect(read('vivid').c).toBeCloseTo(mode === 'dark' ? 0.09 : 0.12, 3);
+			expect(read('neutral').c).toBeCloseTo(0, 3);
+		}
+	});
+
+	it('keeps custom surface variants in range and preserves foreground contrast', () => {
+		for (const baseLightness of [0, 0.3, 0.35]) {
+			const { dark } = hextimate('#000000', {
+				roles: {
+					surface: { generate: 'surface', style: { dark: { baseLightness } } },
+					accent: { generate: 'accent' },
+				},
+			}).format({ as: 'object', colors: 'oklch' });
+			const p = dark as Record<string, string>;
+			for (const role of ['accent', 'surface']) {
+				for (const suffix of ['', '-strong', '-weak']) {
+					const fill = p[role + suffix];
+					expect(convert(parse(fill), 'oklch').l).toBeGreaterThanOrEqual(0);
+					expect(
+						contrast(fill, p[`${role}-foreground`]),
+					).toBeGreaterThanOrEqual(7);
+				}
+			}
+		}
+	});
+
+	it('uses the declared surface for generated, fixed and derived roles', () => {
+		const { dark } = hextimate('#000000', {
+			roles: {
+				brand: { generate: 'accent' },
+				canvas: {
+					generate: 'surface',
+					style: { dark: { baseLightness: 0.25 } },
+				},
+				fixed: { color: '#000000', style: { dark: { minChroma: 0.07 } } },
+				copy: { from: 'fixed', style: { maxChroma: 0.04 } },
+			},
+		}).format({ as: 'object', colors: 'oklch' });
+		const read = (key: string) =>
+			convert(parse((dark as Record<string, string>)[key]), 'oklch');
+		expect(read('canvas').l).toBeCloseTo(0.25, 3);
+		for (const key of ['brand', 'fixed', 'copy'])
+			expect(read(key).l).toBeCloseTo(0.395, 3);
+		expect(read('fixed').c).toBeCloseTo(0.07, 3);
+		expect(read('copy').c).toBeCloseTo(0.04, 3);
+	});
+});

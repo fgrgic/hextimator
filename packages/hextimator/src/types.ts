@@ -116,7 +116,7 @@ export interface ThemeAdjustments {
 	 *
 	 * If omitted, seed from the brand color's OKLCH **L**, clamped via
 	 * `baseLightnessRange` (per theme object, then top-level, then built-ins:
-	 * light `[0.4, 0.9]`, dark `[0.2, 0.8]`).
+	 * light `[0.4, 0.9]`, dark `[0.2, 0.9]`).
 	 */
 	baseLightness?: number;
 
@@ -127,6 +127,9 @@ export interface ThemeAdjustments {
 	 */
 	lightness?: number;
 
+	/** Minimum OKLCH chroma. Generated semantic colors default to 0.06. */
+	minChroma?: number;
+
 	/**
 	 * Max chroma for accent and semantic fills in scope. Higher chroma is clamped.
 	 */
@@ -134,6 +137,7 @@ export interface ThemeAdjustments {
 
 	/**
 	 * OKLCH **L** bounds `[min, max]` (0–1) for `baseLightness` and input-derived anchors.
+	 * Defaults to `[0.4, 0.9]` in light mode and `[0.2, 0.9]` in dark mode.
 	 * Top-level: use one tuple for both themes unless `light` / `dark` set their own.
 	 */
 	baseLightnessRange?: readonly [number, number];

@@ -1,9 +1,11 @@
 import { convert } from '../convert';
-import type { RoleGenerator } from '../theme';
+import { parse } from '../parse';
+import { baseTheme, generatedRoles } from '../theme';
 import type { Color, HextimateStyleOptions } from '../types';
 import { generateAccent } from './generateAccent';
-import { generateSemanticColors } from './generateSemanticColors';
+import { generateSemanticColor } from './generateSemanticColors';
 import { generateSurface } from './generateSurface';
+import { withRoleStyle } from './mergeThemeAdjustments';
 import type { GenerateOptions, HextimatePalette, ThemeType } from './types';
 
 export class GeneratePaletteError extends Error {
@@ -13,19 +15,11 @@ export class GeneratePaletteError extends Error {
 	}
 }
 
-const DEFAULT_ROLES: Array<{ name: string; generate: RoleGenerator }> = [
-	{ name: 'surface', generate: 'surface' },
-	{ name: 'accent', generate: 'accent' },
-	{ name: 'positive', generate: 'positive' },
-	{ name: 'negative', generate: 'negative' },
-	{ name: 'caution', generate: 'caution' },
-];
-
 export function generate(
 	color: Color,
 	themeType: ThemeType,
 	options?: HextimateStyleOptions,
-	roles = DEFAULT_ROLES,
+	roles = generatedRoles(baseTheme),
 ): HextimatePalette {
 	if (roles.filter((r) => r.generate === 'surface').length > 1) {
 		throw new GeneratePaletteError(
@@ -38,16 +32,22 @@ export function generate(
 		inputLightness: convert(color, 'oklch').l,
 	};
 
-	let semantic: ReturnType<typeof generateSemanticColors> | undefined;
+	const surface = roles.find((r) => r.generate === 'surface');
+	const scale =
+		surface &&
+		generateSurface(color, themeType, resolvedOptions, surface.style);
+	if (scale)
+		resolvedOptions.surfaceEdge = convert(parse(scale.weak), 'oklch').l;
 	const palette: HextimatePalette = {};
-	for (const { name, generate: kind } of roles) {
-		if (kind === 'surface') {
-			palette[name] = generateSurface(color, themeType, resolvedOptions);
-		} else if (kind === 'accent') {
-			palette[name] = generateAccent(color, themeType, resolvedOptions);
-		} else {
-			semantic ??= generateSemanticColors(color, themeType, resolvedOptions);
-			palette[name] = { ...semantic[kind] };
+	for (const { name, generate: kind, style } of roles) {
+		if (kind === 'surface' && scale) {
+			palette[name] = scale;
+		} else if (kind !== 'surface') {
+			const opts = withRoleStyle(resolvedOptions, themeType, style);
+			palette[name] =
+				kind === 'accent'
+					? generateAccent(color, themeType, opts)
+					: generateSemanticColor(kind, color, themeType, opts);
 		}
 	}
 	return palette;

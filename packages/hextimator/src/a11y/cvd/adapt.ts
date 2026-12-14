@@ -263,11 +263,10 @@ function shiftWindow(
 	const far = away === 1 ? hi : lo;
 	const near = away === 1 ? lo : hi;
 
-	// No shift reaches the floor, so take the highest contrast available
-	if (!meetsContrast(far)) return [far, far];
-
-	let bad = meetsContrast(0) ? near : 0;
-	let good = meetsContrast(0) ? 0 : far;
+	// Allow an extreme variant to clip only when the full scale cannot meet contrast.
+	const needsClipping = !meetsContrast(far);
+	let bad = needsClipping ? far : meetsContrast(0) ? near : 0;
+	let good = needsClipping ? away : meetsContrast(0) ? 0 : far;
 	if (meetsContrast(bad)) good = bad;
 	else {
 		for (let i = 0; i < 20; i++) {
@@ -277,6 +276,7 @@ function shiftWindow(
 		}
 	}
 
+	if (needsClipping) return [good, good];
 	if (away === 1) lo = good;
 	else hi = good;
 	return [lo, hi];

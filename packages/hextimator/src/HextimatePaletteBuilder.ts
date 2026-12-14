@@ -10,7 +10,10 @@ import { toFlatKey } from './format/formatters';
 import { serializeColor } from './format/serializeColor';
 import type { TokenEntry } from './format/types';
 import { generate } from './generate';
-import { resolveMergedThemeAdjustments } from './generate/mergeThemeAdjustments';
+import {
+	resolveMergedThemeAdjustments,
+	withRoleStyle,
+} from './generate/mergeThemeAdjustments';
 import {
 	isRoleForeground,
 	type SurfaceForegroundRoles,
@@ -34,6 +37,7 @@ import {
 	generatedRoles,
 	isGeneratedRole,
 	isGeneratedToken,
+	type RoleStyle,
 	type ThemeDefinition,
 	type ThemeTokenValue,
 } from './theme';
@@ -221,7 +225,7 @@ export class HextimatePaletteBuilder {
 		const theme = this.theme;
 		for (const [name, role] of Object.entries(theme.roles ?? {})) {
 			if (isGeneratedRole(role)) continue;
-			this.applyRole(name, 'color' in role ? role.color : role);
+			this.applyRole(name, 'color' in role ? role.color : role, role.style);
 		}
 		for (const variant of theme.variants ?? []) {
 			this.applyVariant(variant.name, variant.placement);
@@ -673,17 +677,49 @@ export class HextimatePaletteBuilder {
 		return palette;
 	}
 
-	private applyRole(name: string, color: ColorInput | DerivedToken): void {
+	private applyRole(
+		name: string,
+		color: ColorInput | DerivedToken,
+		style?: RoleStyle,
+	): void {
 		const { light, dark, minContrastRatio, hueShift } = this.resolvedOptions();
-		const opts = { light, dark, minContrastRatio, hueShift };
+		const opts = style
+			? this.options
+			: {
+					light,
+					dark,
+					minContrastRatio,
+					hueShift,
+					minChroma: this.options.minChroma,
+				};
+		const { surface } = this.surfaceForegroundRoles();
+		const roleOptions = (
+			mode: ThemeType,
+			palette: HextimatePalette,
+			source: Color,
+		) => ({
+			...withRoleStyle(opts, mode, style),
+			inputLightness: style ? convert(source, 'oklch').l : undefined,
+			surfaceEdge: surface
+				? convert(parse(palette[surface].weak), 'oklch').l
+				: undefined,
+		});
 		const lightSource = this.resolveTokenSingle(
 			color,
 			this.lightPalette,
 			'light',
 		);
 		const darkSource = this.resolveTokenSingle(color, this.darkPalette, 'dark');
-		const lightScale = expandColorToScale(lightSource, 'light', opts);
-		const darkScale = expandColorToScale(darkSource, 'dark', opts);
+		const lightScale = expandColorToScale(
+			lightSource,
+			'light',
+			roleOptions('light', this.lightPalette, lightSource),
+		);
+		const darkScale = expandColorToScale(
+			darkSource,
+			'dark',
+			roleOptions('dark', this.darkPalette, darkSource),
+		);
 
 		this.lightPalette[name] = lightScale;
 		this.darkPalette[name] = darkScale;

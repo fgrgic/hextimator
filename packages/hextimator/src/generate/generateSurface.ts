@@ -1,5 +1,6 @@
 import { convert } from '../convert';
 import { parse } from '../parse';
+import type { RoleStyle } from '../theme';
 import type { Color } from '../types';
 import { SURFACE_SCALE } from './consts';
 import { resolveMergedThemeAdjustments } from './mergeThemeAdjustments';
@@ -12,6 +13,7 @@ export function generateSurface(
 	color: Color,
 	themeType: ThemeType,
 	options?: GenerateOptions,
+	style?: RoleStyle,
 ): ColorScale {
 	const invertSurfaceAndAccent =
 		themeType === 'dark' && options?.invertDarkModeSurfaceAccent;
@@ -26,8 +28,9 @@ export function generateSurface(
 		? (color ?? effectiveSurfaceColor)
 		: (effectiveSurfaceColor ?? color);
 
+	const role = { ...style, ...style?.[themeType] };
 	const surfaceMaxChroma =
-		themeAdjustments.surfaceMaxChroma ?? BASELINE_MAX_CHROMA;
+		role.maxChroma ?? themeAdjustments.surfaceMaxChroma ?? BASELINE_MAX_CHROMA;
 
 	const preferredSurfaceColor = convert(
 		parse(preferredSurfaceColorInput),
@@ -48,17 +51,24 @@ export function generateSurface(
 
 	const s = themeType === 'light' ? SURFACE_SCALE.light : SURFACE_SCALE.dark;
 
+	const [lo, hi] = role.baseLightnessRange ?? [0, 1];
+	const baseline = Math.max(lo, Math.min(hi, role.baseLightness ?? s.L));
 	const normalizedPreferredSurfaceColor = {
 		...preferredSurfaceColor,
 		h: surfaceHue,
 		c: surfaceChroma,
-		l: s.L,
+		l: baseline,
 	};
 
 	return expandColorToScale(normalizedPreferredSurfaceColor, themeType, {
-		...(options ?? {}),
-		baselineLValueLight: SURFACE_SCALE.light.L,
-		baselineLValueDark: SURFACE_SCALE.dark.L,
+		...options,
+		[themeType]: {
+			...themeAdjustments,
+			minChroma: role.minChroma,
+			maxChroma: role.maxChroma ?? themeAdjustments.maxChroma,
+		},
+		baselineLValueLight: baseline,
+		baselineLValueDark: baseline,
 		strongDeltaLight: SURFACE_SCALE.light.strong,
 		strongDeltaDark: SURFACE_SCALE.dark.strong,
 		weakDeltaLight: SURFACE_SCALE.light.weak,

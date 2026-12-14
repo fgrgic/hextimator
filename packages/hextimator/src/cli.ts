@@ -61,7 +61,7 @@ Style options:
       --light-base-lightness-range <min,max>  Clamp input/base L for light theme (default: 0.4,0.9)
       --light-max-chroma <n>  Light theme max chroma
       --dark-lightness <n>    Dark theme lightness 0-1             (default: from input OKLCH L)
-      --dark-base-lightness-range <min,max> Clamp input/base L for dark theme (default: 0.2,0.8)
+      --dark-base-lightness-range <min,max> Clamp input/base L for dark theme (default: 0.2,0.9)
       --dark-max-chroma <n>   Dark theme max chroma
       --base-lightness-range <min,max>     Default clamp for both themes (overridden by per-theme flags)
       --min-contrast <value>  AAA | AA | <number>                  (default: AAA)

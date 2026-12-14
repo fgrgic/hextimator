@@ -48,7 +48,8 @@ Generation knobs. You can set any of these at the **top level** of `style` for b
 
 | Field                 | Type                                 | Default (when not set)                                                                                                                     | Description                                                                                                        |
 | --------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| `baseLightness`       | `number` (0-1)                       | Brand color OKLCH **L**, clamped via `baseLightnessRange` (per-theme, then top-level, then built-ins: light `[0.4,0.9]`, dark `[0.2,0.8]`) | Absolute lightness anchor for accent fills (not the relative `lightness` offset on tokens).                                |
+| `baseLightness`       | `number` (0-1)                       | Brand color OKLCH **L**, clamped via `baseLightnessRange` (per-theme, then top-level, then built-ins: light `[0.4,0.9]`, dark `[0.2,0.9]`) | Absolute lightness anchor for accent fills (not the relative `lightness` offset on tokens).                                |
+| `minChroma` | `number` | `0.06` for generated status hues, otherwise `0` | Minimum OKLCH chroma before gamut mapping. `maxChroma` takes precedence. |
 | `maxChroma`           | `number`                             | No extra cap                                                                                                                               | Max chroma for accent and semantic fills in scope; higher values are clamped.                                      |
 | `baseLightnessRange`  | `[min, max]` (OKLCH **L**, 0-1 each) | Built-in range per theme, unless top-level sets this tuple                                                                                 | Clamps `baseLightness` and input-derived anchors. Under `light` / `dark`, overrides top-level for that theme only. |
 | `minContrastRatio`    | `"AAA" \| "AA" \| number`            | `"AAA"` (= 7) at top level; nested inherits top-level                                                                                      | Minimum WCAG contrast between non-foreground variants and foreground. `"AA"` = 4.5, or pass a number.              |
@@ -83,6 +84,26 @@ Every role gets `DEFAULT`, `strong`, `weak`, `foreground`, and `foreground-weak`
 The surface also gets readable colored text for every other role: `surface-foreground-brand`, `surface-foreground-cta`, and so on. Each meets `minContrastRatio` on the surface's DEFAULT, weak, and strong.
 
 Any generator except `surface` can appear more than once. A second `surface` throws.
+
+### Role styles
+
+Any role can set `baseLightness`, `baseLightnessRange`, `minChroma`, and `maxChroma`. Role settings override the theme for that role alone. Within a role, `light` and `dark` override shared settings.
+
+```ts
+roles: {
+  accent: { generate: "accent" },
+  positive: {
+    generate: "positive",
+    style: {
+      baseLightness: 0.4,
+      minChroma: 0.12,
+      dark: { baseLightness: 0.8 },
+    },
+  },
+}
+```
+
+Lightness sets a starting point. Foreground contrast and surface separation can move the final fill. Fills stay at least 0.045 OKLCH lightness units below the light surface scale or above the dark one.
 
 ## Variants
 

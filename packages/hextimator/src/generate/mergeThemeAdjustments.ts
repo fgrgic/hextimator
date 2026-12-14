@@ -1,3 +1,4 @@
+import type { RoleStyle } from '../theme';
 import type { HextimateStyleOptions, ThemeAdjustments } from '../types';
 import type { GenerateOptions, ThemeType } from './types';
 
@@ -68,4 +69,21 @@ export function withMergedThemeBranch<
 		return { ...base, light: themeAdjustments };
 	}
 	return { ...base, dark: themeAdjustments };
+}
+
+export function withRoleStyle<T extends HextimateStyleOptions>(
+	options: T,
+	mode: ThemeType,
+	style?: RoleStyle,
+) {
+	if (!style) return options;
+	const { light, dark, ...shared } = style;
+	return {
+		...options,
+		[mode]: {
+			...options[mode],
+			...shared,
+			...(mode === 'light' ? light : dark),
+		},
+	};
 }
