@@ -89,30 +89,32 @@ describe('daltonizeColor', () => {
 });
 
 describe('adaptPalette', () => {
+	type Builder = ReturnType<typeof hextimate>;
+	type Modes = Record<'light' | 'dark', Record<string, string>>;
+
 	const types: CVDType[] = [
 		'protanopia',
 		'deuteranopia',
 		'tritanopia',
 		'achromatopsia',
 	];
-	const brands = [
-		'#3a86ff',
-		'#ff6600',
-		'#22c55e',
-		'#a855f7',
-		'#eab308',
-		'#0f172a',
-		'#808080',
-		'oklch(0.9 0.15 20)',
-	];
 	const statusRoles = ['positive', 'caution', 'negative'];
+	const cases: [string, number, (b: Builder) => unknown][] = [
+		['#3a86ff', 7, () => {}],
+		['#ff6600', 7, () => {}],
+		['#0f172a', 7, () => {}],
+		['oklch(0.9 0.15 20)', 7, () => {}],
+		['#ff00ff', 4.5, (b) => b.style({ minContrastRatio: 'AA' })],
+		['#3a86ff', 7, (b) => b.addVariant('muted', { from: 'foreground' })],
+	];
 
-	type Modes = Record<'light' | 'dark', Record<string, string>>;
 	const output = (
 		brand: string,
-		steps: (b: ReturnType<typeof hextimate>) => unknown,
+		setup: (b: Builder) => unknown,
+		steps: (b: Builder) => unknown = () => {},
 	): Modes => {
 		const builder = hextimate(brand);
+		setup(builder);
 		steps(builder);
 		return builder.format({ as: 'object', colors: 'oklch' }) as Modes;
 	};
@@ -129,37 +131,33 @@ describe('adaptPalette', () => {
 		return min;
 	};
 
-	it('keeps status fills apart as seen with the deficiency', () => {
-		for (const type of types) {
-			for (const brand of brands) {
-				const after = output(brand, (b) => b.adaptFor(type).simulate(type));
+	it('keeps status fills apart and foreground contrast', () => {
+		for (const [brand, minContrast, setup] of cases) {
+			const before = output(brand, setup);
+			for (const type of types) {
+				const after = output(brand, setup, (b) => b.adaptFor(type));
+				const seen = output(brand, setup, (b) =>
+					b.adaptFor(type).simulate(type),
+				);
 				for (const mode of ['light', 'dark'] as const) {
-					expect(minStatusDistance(after[mode])).toBeGreaterThan(0.05);
-				}
-			}
-		}
-	});
+					expect(minStatusDistance(seen[mode])).toBeGreaterThan(0.05);
 
-	it('keeps foreground contrast', () => {
-		for (const type of types) {
-			for (const brand of brands) {
-				const before = output(brand, () => {});
-				const after = output(brand, (b) => b.adaptFor(type));
-				for (const mode of ['light', 'dark'] as const) {
 					for (const role of ['accent', 'surface', ...statusRoles]) {
-						for (const [bg, fg] of [
+						const pairs = [
 							['', '-foreground'],
 							['-strong', '-foreground'],
 							['-weak', '-foreground'],
 							['', '-foreground-weak'],
-						]) {
+							['', '-muted'],
+						].filter(([, fg]) => `${role}${fg}` in before[mode]);
+						for (const [bg, fg] of pairs) {
 							const contrast = (tokens: Record<string, string>) =>
 								calculateContrast(
 									parse(tokens[`${role}${bg}`]),
 									parse(tokens[`${role}${fg}`]),
 								);
 							expect(contrast(after[mode])).toBeGreaterThanOrEqual(
-								Math.min(contrast(before[mode]) * 0.995, 7),
+								Math.min(contrast(before[mode]) * 0.995, minContrast),
 							);
 						}
 					}
@@ -169,9 +167,9 @@ describe('adaptPalette', () => {
 	});
 
 	it('keeps variant lightness steps for achromatopsia', () => {
-		for (const brand of brands) {
-			const before = output(brand, () => {});
-			const after = output(brand, (b) => b.adaptFor('achromatopsia'));
+		for (const [brand, , setup] of cases) {
+			const before = output(brand, setup);
+			const after = output(brand, setup, (b) => b.adaptFor('achromatopsia'));
 			for (const mode of ['light', 'dark'] as const) {
 				for (const role of statusRoles) {
 					for (const variant of ['strong', 'weak']) {

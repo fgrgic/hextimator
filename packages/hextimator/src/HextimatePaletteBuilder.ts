@@ -308,12 +308,14 @@ export class HextimatePaletteBuilder {
 					op.args[0],
 					op.args[1],
 					this.variantContrastTarget('light'),
+					this.foregroundAnchoredVariants,
 				);
 				this.darkPalette = adaptPalette(
 					this.darkPalette,
 					op.args[0],
 					op.args[1],
 					this.variantContrastTarget('dark'),
+					this.foregroundAnchoredVariants,
 				);
 				return;
 			case 'preset':
@@ -488,12 +490,14 @@ export class HextimatePaletteBuilder {
 			type,
 			severity,
 			this.variantContrastTarget('light'),
+			this.foregroundAnchoredVariants,
 		);
 		this.darkPalette = adaptPalette(
 			this.darkPalette,
 			type,
 			severity,
 			this.variantContrastTarget('dark'),
+			this.foregroundAnchoredVariants,
 		);
 		return this;
 	}

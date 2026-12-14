@@ -140,6 +140,7 @@ export function adaptPalette(
 	type: CVDType,
 	severity = 1,
 	contrastTarget = resolveContrastRatio(undefined) + CONTRAST_MARGIN,
+	foregroundVariants: ReadonlySet<string> = new Set(),
 ): HextimatePalette {
 	const s = Math.max(0, Math.min(1, severity));
 	const daltonized: Record<string, Record<string, OKLCH>> = {};
@@ -152,7 +153,7 @@ export function adaptPalette(
 			const color = parse(scale[variant]);
 			// Foregrounds keep their contrast targets; without hue, only lightness separation helps
 			newScale[variant] =
-				!isFill(variant) || type === 'achromatopsia'
+				!isFill(variant, foregroundVariants) || type === 'achromatopsia'
 					? convert(color, 'oklch')
 					: daltonizeColor(color, type, s);
 		}
@@ -168,6 +169,7 @@ export function adaptPalette(
 			palette[role],
 			daltonized[role],
 			contrastTarget,
+			foregroundVariants,
 		);
 	}
 
@@ -177,7 +179,7 @@ export function adaptPalette(
 	for (const role of Object.keys(daltonized)) {
 		const [lo, hi] = windows[role];
 		const shift = shifts[role] ?? Math.max(lo, Math.min(hi, 0));
-		const scale = shiftFills(daltonized[role], shift);
+		const scale = shiftFills(daltonized[role], shift, foregroundVariants);
 		if (scale.DEFAULT && scale.foreground && scale['foreground-weak']) {
 			scale['foreground-weak'] = computeSoftestForeground(
 				scale.foreground,
@@ -191,17 +193,21 @@ export function adaptPalette(
 	return result;
 }
 
-function isFill(variant: string): boolean {
-	return !variant.startsWith('foreground');
+function isFill(
+	variant: string,
+	foregroundVariants: ReadonlySet<string>,
+): boolean {
+	return !variant.startsWith('foreground') && !foregroundVariants.has(variant);
 }
 
 function shiftFills(
 	scale: Record<string, OKLCH>,
 	shift: number,
+	foregroundVariants: ReadonlySet<string>,
 ): Record<string, OKLCH> {
 	const shifted: Record<string, OKLCH> = {};
 	for (const [variant, color] of Object.entries(scale)) {
-		shifted[variant] = isFill(variant)
+		shifted[variant] = isFill(variant, foregroundVariants)
 			? { ...color, l: Math.max(0, Math.min(1, color.l + shift)) }
 			: color;
 	}
@@ -216,14 +222,19 @@ function shiftWindow(
 	original: HextimatePalette[string],
 	adapted: Record<string, OKLCH>,
 	contrastTarget: number,
+	foregroundVariants: ReadonlySet<string>,
 ): [number, number] {
-	const fills = Object.keys(adapted).filter(isFill);
+	const fills = Object.keys(adapted).filter((v) =>
+		isFill(v, foregroundVariants),
+	);
 	const fillLightness = fills.map((v) => adapted[v].l);
 	let lo = -Math.min(...fillLightness);
 	let hi = 1 - Math.max(...fillLightness);
 
 	const pairs: [string, string, number][] = [];
-	for (const fg of Object.keys(adapted).filter((v) => !isFill(v))) {
+	for (const fg of Object.keys(adapted).filter(
+		(v) => !isFill(v, foregroundVariants),
+	)) {
 		// foreground-weak is derived from the final DEFAULT afterwards
 		if (fg === 'foreground-weak') continue;
 		const backgrounds =
@@ -241,7 +252,7 @@ function shiftWindow(
 	if (pairs.length === 0 || !reference || !adapted.foreground) return [lo, hi];
 
 	const meetsContrast = (shift: number): boolean => {
-		const scale = shiftFills(adapted, shift);
+		const scale = shiftFills(adapted, shift, foregroundVariants);
 		return pairs.every(
 			([bg, fg, floor]) => calculateContrast(scale[bg], scale[fg]) >= floor,
 		);
@@ -288,7 +299,10 @@ function separateStatusFills(
 	};
 
 	const roles = STATUS_ROLES.filter((role) => palette[role]?.DEFAULT)
-		.map((role) => ({ role, lab: simulated(role, 0) }))
+		.map((role) => {
+			const [lo, hi] = windows[role];
+			return { role, lab: simulated(role, Math.max(lo, Math.min(hi, 0))) };
+		})
 		.sort((a, b) => a.lab.l - b.lab.l);
 	if (roles.length < 2) return {};
 
