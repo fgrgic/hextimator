@@ -75,13 +75,13 @@ function oklchBodyClose(a: OKLCH, b: OKLCH): boolean {
 	return Math.abs(a.l - b.l) < eps && Math.abs(a.c - b.c) < eps && dh < 0.05;
 }
 
-function pickAccentForegroundPair(
+function pickAccentForeground(
 	base: OKLCH,
 	themeType: ThemeType,
 	foregroundLValueLight: number,
 	foregroundLValueDark: number,
 	foregroundMaxChroma: number,
-): { preferred: OKLCH; fallback: OKLCH } {
+): OKLCH {
 	const candidates = [foregroundLValueLight, foregroundLValueDark].map((l) => ({
 		...base,
 		l,
@@ -94,12 +94,7 @@ function pickAccentForegroundPair(
 	const contrastA = calculateContrast(base, candidateA);
 	const contrastB = calculateContrast(base, candidateB);
 
-	const [preferred, fallback] =
-		contrastA >= contrastB
-			? [candidateA, candidateB]
-			: [candidateB, candidateA];
-
-	return { preferred, fallback };
+	return contrastA >= contrastB ? candidateA : candidateB;
 }
 
 function computeStrongWeakWithoutBoundaryShift(
@@ -149,40 +144,6 @@ function computeStrongWeakWithoutBoundaryShift(
 		l: Math.max(0, Math.min(1, base.l - weakDelta * contrastDirection)),
 	};
 	return { strong, weak };
-}
-
-function fillLightnessLimit(themeType: ThemeType, surfaceEdge: number): number {
-	return themeType === 'light'
-		? surfaceEdge - ACCENT_VS_SURFACE_L_GAP
-		: surfaceEdge + ACCENT_VS_SURFACE_L_GAP;
-}
-
-function clampFillLightness(
-	themeType: ThemeType,
-	l: number,
-	surfaceEdge: number,
-): number {
-	const limit = fillLightnessLimit(themeType, surfaceEdge);
-	return themeType === 'light' ? Math.min(l, limit) : Math.max(l, limit);
-}
-
-function constrainAccentVariantVsSurface(
-	themeType: ThemeType,
-	variant: OKLCH,
-	foreground: OKLCH,
-	contrastTarget: number,
-	surfaceEdge: number | undefined,
-): OKLCH {
-	if (surfaceEdge === undefined) return variant;
-	const adjusted = ensureContrast(
-		{ ...variant, l: clampFillLightness(themeType, variant.l, surfaceEdge) },
-		foreground,
-		contrastTarget,
-	);
-	return {
-		...adjusted,
-		l: clampFillLightness(themeType, adjusted.l, surfaceEdge),
-	};
 }
 
 interface ExpandColorToScaleOptions
@@ -275,14 +236,25 @@ export function expandColorToScale(
 	const isSurfaceScale =
 		baselineLValueLight !== undefined || baselineLValueDark !== undefined;
 
-	const band = surfaceLightnessBand(themeType);
-	const surfaceEdge =
-		isSurfaceScale || !options?.hasSurface
-			? undefined
-			: themeType === 'light'
-				? band.min
-				: band.max;
 	const rawHueShift = themeAdjustments.hueShift ?? 0;
+
+	const { min, max } = surfaceLightnessBand(themeType);
+	const light = themeType === 'light';
+	const limit = light
+		? min - ACCENT_VS_SURFACE_L_GAP
+		: max + ACCENT_VS_SURFACE_L_GAP;
+	const hasSurface = options?.hasSurface && !isSurfaceScale;
+	const clampFill = (l: number) =>
+		!hasSurface ? l : light ? Math.min(l, limit) : Math.max(l, limit);
+	const constrain = (variant: OKLCH, fg: OKLCH) => {
+		if (!hasSurface) return variant;
+		const adjusted = ensureContrast(
+			{ ...variant, l: clampFill(variant.l) },
+			fg,
+			contrastTarget,
+		);
+		return { ...adjusted, l: clampFill(adjusted.l) };
+	};
 
 	let useExactChip = false;
 	if (
@@ -293,13 +265,13 @@ export function expandColorToScale(
 	) {
 		const range = resolveBaseLightnessClampRange(themeType, options);
 		if (chipOKLCH.l >= range[0] && chipOKLCH.l <= range[1]) {
-			const chipFg = pickAccentForegroundPair(
+			const chipFg = pickAccentForeground(
 				chipOKLCH,
 				themeType,
 				foregroundLValueLight,
 				foregroundLValueDark,
 				foregroundMaxChroma,
-			).preferred;
+			);
 			if (calculateContrast(chipOKLCH, chipFg) >= contrastTarget) {
 				const chipBoundaryL = findContrastBoundaryLightness(
 					chipOKLCH,
@@ -318,28 +290,9 @@ export function expandColorToScale(
 							themeType,
 							contrastTarget,
 						);
-					const defF = constrainAccentVariantVsSurface(
-						themeType,
-						chipOKLCH,
-						chipFg,
-						contrastTarget,
-						surfaceEdge,
-					);
-					const sF = constrainAccentVariantVsSurface(
-						themeType,
-						strongSim,
-						chipFg,
-						contrastTarget,
-						surfaceEdge,
-					);
-					const wF = constrainAccentVariantVsSurface(
-						themeType,
-						weakSim,
-						chipFg,
-						contrastTarget,
-						surfaceEdge,
-					);
-
+					const defF = constrain(chipOKLCH, chipFg);
+					const sF = constrain(strongSim, chipFg);
+					const wF = constrain(weakSim, chipFg);
 					useExactChip =
 						oklchBodyClose(defF, chipOKLCH) &&
 						calculateContrast(defF, chipFg) >= contrastTarget &&
@@ -361,54 +314,34 @@ export function expandColorToScale(
 				c: chipOKLCH.c,
 			};
 
-	if (surfaceEdge !== undefined) {
-		normalizedColorOKLCH = {
-			...normalizedColorOKLCH,
-			l: clampFillLightness(themeType, normalizedColorOKLCH.l, surfaceEdge),
-		};
-	}
-	const { preferred, fallback } = pickAccentForegroundPair(
+	normalizedColorOKLCH = {
+		...normalizedColorOKLCH,
+		l: clampFill(normalizedColorOKLCH.l),
+	};
+	let foregroundColorOKLCH = pickAccentForeground(
 		normalizedColorOKLCH,
 		themeType,
 		foregroundLValueLight,
 		foregroundLValueDark,
 		foregroundMaxChroma,
 	);
-	let foregroundColorOKLCH = preferred;
-	const contrastDirection = themeType === 'light' ? -1 : 1;
-	if (surfaceEdge !== undefined && !useExactChip) {
-		const strongEnd = themeType === 'light' ? 0 : 1;
-		const towardsStrong =
-			(preferred.l - normalizedColorOKLCH.l) * contrastDirection > 0;
-		// Reserve two rounded steps at the surface and room for strong at black or white.
-		const nearSurface = {
+	const contrastDirection = light ? -1 : 1;
+	if (
+		hasSurface &&
+		!useExactChip &&
+		(foregroundColorOKLCH.l - normalizedColorOKLCH.l) * contrastDirection > 0
+	) {
+		// Allow two distinct steps after rounding to 8-bit RGB.
+		const strong = {
 			...normalizedColorOKLCH,
-			l: fillLightnessLimit(themeType, surfaceEdge) + contrastDirection * 0.01,
+			l: limit + contrastDirection * 0.01,
 		};
-		const nearEnd = {
-			...normalizedColorOKLCH,
-			l: strongEnd - contrastDirection * 2 * VARIANT_DELTA,
-		};
-		if (
-			towardsStrong &&
-			calculateContrast(nearSurface, preferred) < contrastTarget
-		) {
-			const extreme = { ...preferred, l: strongEnd, c: 0 };
+		if (calculateContrast(strong, foregroundColorOKLCH) < contrastTarget) {
+			const extreme = { ...foregroundColorOKLCH, l: light ? 0 : 1, c: 0 };
 			foregroundColorOKLCH =
-				calculateContrast(nearSurface, extreme) >= contrastTarget
+				calculateContrast(strong, extreme) >= contrastTarget
 					? extreme
-					: fallback;
-		}
-		if (
-			(foregroundColorOKLCH.l - normalizedColorOKLCH.l) * contrastDirection <
-				0 &&
-			calculateContrast(nearEnd, foregroundColorOKLCH) < contrastTarget
-		) {
-			foregroundColorOKLCH = {
-				...foregroundColorOKLCH,
-				l: 1 - strongEnd,
-				c: 0,
-			};
+					: { ...extreme, l: 1 - extreme.l };
 		}
 	}
 	normalizedColorOKLCH = ensureContrast(
@@ -453,21 +386,15 @@ export function expandColorToScale(
 			// Shift DEFAULT away from the foreground to open space for strong.
 			const awayFromForeground =
 				foregroundColorOKLCH.l < normalizedColorOKLCH.l ? 1 : -1;
-			const remaining =
-				awayFromForeground === 1
-					? 1 - normalizedColorOKLCH.l
-					: normalizedColorOKLCH.l;
+			const end = awayFromForeground === 1 ? 1 : 0;
 			const shift = Math.min(
 				VARIANT_DELTA - distToBoundary,
 				VARIANT_DELTA / 2,
-				remaining / 2,
+				Math.abs(end - normalizedColorOKLCH.l) / 2,
 			);
 			normalizedColorOKLCH = {
 				...normalizedColorOKLCH,
-				l: Math.max(
-					0,
-					Math.min(1, normalizedColorOKLCH.l + shift * awayFromForeground),
-				),
+				l: normalizedColorOKLCH.l + shift * awayFromForeground,
 			};
 
 			// Recompute boundary after shifting DEFAULT.
@@ -551,43 +478,20 @@ export function expandColorToScale(
 		);
 	}
 
-	normalizedColorOKLCH = constrainAccentVariantVsSurface(
-		themeType,
-		normalizedColorOKLCH,
-		foregroundColorOKLCH,
-		contrastTarget,
-		surfaceEdge,
-	);
-	strongColorOKLCH = constrainAccentVariantVsSurface(
-		themeType,
-		strongColorOKLCH,
-		foregroundColorOKLCH,
-		contrastTarget,
-		surfaceEdge,
-	);
-	weakColorOKLCH = constrainAccentVariantVsSurface(
-		themeType,
-		weakColorOKLCH,
-		foregroundColorOKLCH,
-		contrastTarget,
-		surfaceEdge,
-	);
-
-	if (
-		surfaceEdge !== undefined &&
-		weakColorOKLCH.l === fillLightnessLimit(themeType, surfaceEdge)
-	) {
-		// Distinct OKLCH lightness values can round to the same 8-bit color.
+	normalizedColorOKLCH = constrain(normalizedColorOKLCH, foregroundColorOKLCH);
+	strongColorOKLCH = constrain(strongColorOKLCH, foregroundColorOKLCH);
+	weakColorOKLCH = constrain(weakColorOKLCH, foregroundColorOKLCH);
+	if (hasSurface && weakColorOKLCH.l === limit) {
 		const base = convert(normalizedColorOKLCH, 'srgb');
 		const weak = convert(weakColorOKLCH, 'srgb');
 		if (
-			normalizedColorOKLCH.l === weakColorOKLCH.l ||
+			normalizedColorOKLCH.l === limit ||
 			(base.r === weak.r && base.g === weak.g && base.b === weak.b)
 		) {
 			normalizedColorOKLCH = ensureContrast(
 				{
 					...normalizedColorOKLCH,
-					l: (weakColorOKLCH.l + strongColorOKLCH.l) / 2,
+					l: (strongColorOKLCH.l + weakColorOKLCH.l) / 2,
 				},
 				foregroundColorOKLCH,
 				contrastTarget,
