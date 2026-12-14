@@ -71,19 +71,14 @@ export function withMergedThemeBranch<
 	return { ...base, dark: themeAdjustments };
 }
 
-export function withRoleStyle<T extends HextimateStyleOptions>(
+export function resolveRoleOptions<T extends HextimateStyleOptions>(
 	options: T,
 	mode: ThemeType,
 	style?: RoleStyle,
 ) {
-	if (!style) return options;
+	if (!style) return undefined;
 	const { light, dark, ...shared } = style;
-	return {
-		...options,
-		[mode]: {
-			...options[mode],
-			...shared,
-			...(mode === 'light' ? light : dark),
-		},
-	};
+	const active = { ...shared, ...(mode === 'light' ? light : dark) };
+	if (!Object.keys(active).length) return undefined;
+	return { ...options, [mode]: { ...options[mode], ...active } };
 }

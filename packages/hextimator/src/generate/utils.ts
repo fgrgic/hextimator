@@ -1,6 +1,7 @@
 import { convert } from '../convert';
 import type { Color, HextimateStyleOptions, OKLCH } from '../types';
 import {
+	ACCENT_VS_SURFACE_L_GAP,
 	DEFAULT_DARK_THEME_LIGHTNESS,
 	DEFAULT_LIGHT_THEME_LIGHTNESS,
 	SURFACE_SCALE,
@@ -28,8 +29,6 @@ const EXACT_CHIP_MIN_STRONG_DELTA_OKLCH = VARIANT_DELTA / 2;
 /** Clamp for theme anchor lightness; aligns with AAA-style contrast reasoning in docs. */
 const LIGHT_THEME_LIGHTNESS_RANGE = [0.4, 0.9] as const;
 const DARK_THEME_LIGHTNESS_RANGE = [0.2, 0.9] as const;
-
-const ACCENT_VS_SURFACE_L_GAP = 0.045;
 
 /**
  * Small buffer above the target to absorb gamut-mapping drift.

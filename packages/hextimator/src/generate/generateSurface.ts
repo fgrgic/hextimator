@@ -2,7 +2,7 @@ import { convert } from '../convert';
 import { parse } from '../parse';
 import type { RoleStyle } from '../theme';
 import type { Color } from '../types';
-import { SURFACE_SCALE } from './consts';
+import { ACCENT_VS_SURFACE_L_GAP, SURFACE_SCALE } from './consts';
 import { resolveMergedThemeAdjustments } from './mergeThemeAdjustments';
 import type { ColorScale, GenerateOptions, ThemeType } from './types';
 import { expandColorToScale, wrapHue } from './utils';
@@ -52,7 +52,11 @@ export function generateSurface(
 	const s = themeType === 'light' ? SURFACE_SCALE.light : SURFACE_SCALE.dark;
 
 	const [lo, hi] = role.baseLightnessRange ?? [0, 1];
-	const baseline = Math.max(lo, Math.min(hi, role.baseLightness ?? s.L));
+	const requested = Math.max(lo, Math.min(hi, role.baseLightness ?? s.L));
+	const baseline =
+		themeType === 'light'
+			? Math.max(ACCENT_VS_SURFACE_L_GAP - s.weak, Math.min(1, requested))
+			: Math.min(1 - ACCENT_VS_SURFACE_L_GAP - s.weak, Math.max(0, requested));
 	const normalizedPreferredSurfaceColor = {
 		...preferredSurfaceColor,
 		h: surfaceHue,
