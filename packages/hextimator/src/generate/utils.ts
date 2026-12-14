@@ -81,8 +81,7 @@ function pickAccentForegroundPair(
 	foregroundLValueLight: number,
 	foregroundLValueDark: number,
 	foregroundMaxChroma: number,
-	minContrast: number,
-): { foreground: OKLCH; preferred: OKLCH } {
+): { preferred: OKLCH; fallback: OKLCH } {
 	const candidates = [foregroundLValueLight, foregroundLValueDark].map((l) => ({
 		...base,
 		l,
@@ -100,9 +99,7 @@ function pickAccentForegroundPair(
 			? [candidateA, candidateB]
 			: [candidateB, candidateA];
 
-	const foreground =
-		calculateContrast(base, preferred) > minContrast ? preferred : fallback;
-	return { foreground, preferred };
+	return { preferred, fallback };
 }
 
 function computeStrongWeakWithoutBoundaryShift(
@@ -302,8 +299,7 @@ export function expandColorToScale(
 				foregroundLValueLight,
 				foregroundLValueDark,
 				foregroundMaxChroma,
-				minContrast,
-			).foreground;
+			).preferred;
 			if (calculateContrast(chipOKLCH, chipFg) >= contrastTarget) {
 				const chipBoundaryL = findContrastBoundaryLightness(
 					chipOKLCH,
@@ -371,45 +367,55 @@ export function expandColorToScale(
 			l: clampFillLightness(themeType, normalizedColorOKLCH.l, surfaceEdge),
 		};
 	}
-	let { foreground: foregroundColorOKLCH, preferred } =
-		pickAccentForegroundPair(
-			normalizedColorOKLCH,
-			themeType,
-			foregroundLValueLight,
-			foregroundLValueDark,
-			foregroundMaxChroma,
-			minContrast,
-		);
-
-	// If neither foreground meets the target, adjust the color's lightness
-	// minimally until the preferred foreground meets the threshold.
-	if (
-		!useExactChip &&
-		calculateContrast(normalizedColorOKLCH, foregroundColorOKLCH) <
-			contrastTarget
-	) {
-		foregroundColorOKLCH = preferred;
-		normalizedColorOKLCH = ensureContrast(
-			normalizedColorOKLCH,
-			preferred,
-			contrastTarget,
-		);
+	const { preferred, fallback } = pickAccentForegroundPair(
+		normalizedColorOKLCH,
+		themeType,
+		foregroundLValueLight,
+		foregroundLValueDark,
+		foregroundMaxChroma,
+	);
+	let foregroundColorOKLCH = preferred;
+	const contrastDirection = themeType === 'light' ? -1 : 1;
+	if (surfaceEdge !== undefined && !useExactChip) {
+		const strongEnd = themeType === 'light' ? 0 : 1;
+		const towardsStrong =
+			(preferred.l - normalizedColorOKLCH.l) * contrastDirection > 0;
+		// Reserve two rounded steps at the surface and room for strong at black or white.
+		const nearSurface = {
+			...normalizedColorOKLCH,
+			l: fillLightnessLimit(themeType, surfaceEdge) + contrastDirection * 0.01,
+		};
+		const nearEnd = {
+			...normalizedColorOKLCH,
+			l: strongEnd - contrastDirection * 2 * VARIANT_DELTA,
+		};
 		if (
-			surfaceEdge !== undefined &&
-			clampFillLightness(themeType, normalizedColorOKLCH.l, surfaceEdge) !==
-				normalizedColorOKLCH.l
+			towardsStrong &&
+			calculateContrast(nearSurface, preferred) < contrastTarget
+		) {
+			const extreme = { ...preferred, l: strongEnd, c: 0 };
+			foregroundColorOKLCH =
+				calculateContrast(nearSurface, extreme) >= contrastTarget
+					? extreme
+					: fallback;
+		}
+		if (
+			(foregroundColorOKLCH.l - normalizedColorOKLCH.l) * contrastDirection <
+				0 &&
+			calculateContrast(nearEnd, foregroundColorOKLCH) < contrastTarget
 		) {
 			foregroundColorOKLCH = {
-				...preferred,
-				l: themeType === 'dark' ? foregroundLValueLight : foregroundLValueDark,
+				...foregroundColorOKLCH,
+				l: 1 - strongEnd,
+				c: 0,
 			};
-			normalizedColorOKLCH = ensureContrast(
-				normalizedColorOKLCH,
-				foregroundColorOKLCH,
-				contrastTarget,
-			);
 		}
 	}
+	normalizedColorOKLCH = ensureContrast(
+		normalizedColorOKLCH,
+		foregroundColorOKLCH,
+		contrastTarget,
+	);
 
 	let strongColorOKLCH: typeof normalizedColorOKLCH;
 	let weakColorOKLCH: typeof normalizedColorOKLCH;
@@ -433,11 +439,6 @@ export function expandColorToScale(
 			l: normalizedColorOKLCH.l + wd,
 		};
 	} else {
-		// Strong = more contrast with surface, weak = less contrast with surface.
-		// Light mode: strong darker (-1), weak lighter.
-		// Dark mode: strong lighter (+1), weak darker.
-		const contrastDirection = themeType === 'light' ? -1 : 1;
-
 		// If DEFAULT is too close to the contrast boundary with the
 		// foreground, shift it toward the surface so strong has room.
 		let boundaryL = findContrastBoundaryLightness(
@@ -449,10 +450,18 @@ export function expandColorToScale(
 			boundaryL !== null ? Math.abs(normalizedColorOKLCH.l - boundaryL) : 0;
 
 		if (!useExactChip && distToBoundary < VARIANT_DELTA) {
-			const shift = Math.min(VARIANT_DELTA - distToBoundary, VARIANT_DELTA / 2);
 			// Shift DEFAULT away from the foreground to open space for strong.
 			const awayFromForeground =
 				foregroundColorOKLCH.l < normalizedColorOKLCH.l ? 1 : -1;
+			const remaining =
+				awayFromForeground === 1
+					? 1 - normalizedColorOKLCH.l
+					: normalizedColorOKLCH.l;
+			const shift = Math.min(
+				VARIANT_DELTA - distToBoundary,
+				VARIANT_DELTA / 2,
+				remaining / 2,
+			);
 			normalizedColorOKLCH = {
 				...normalizedColorOKLCH,
 				l: Math.max(

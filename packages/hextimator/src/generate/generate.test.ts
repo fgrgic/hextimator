@@ -1086,6 +1086,37 @@ describe('fill lightness', () => {
 		}
 	});
 
+	it('keeps fills distinct and readable across foreground transitions', () => {
+		for (const [brand, mode] of [
+			['#000', 'dark'],
+			['#fff', 'light'],
+		] as const) {
+			for (let step = 100; step <= 190; step++) {
+				const minContrastRatio = step / 10;
+				const p = hextimate(brand)
+					.style({ minContrastRatio })
+					.format({ as: 'object', colors: 'hex' })[mode] as Record<
+					string,
+					string
+				>;
+				for (const role of ['accent', 'positive', 'negative', 'caution']) {
+					const fills = [p[`${role}-weak`], p[role], p[`${role}-strong`]];
+					let previous = convert(parse(p['surface-weak']), 'oklch').l;
+					for (const fill of fills) {
+						const l = convert(parse(fill), 'oklch').l;
+						expect(
+							mode === 'dark' ? l - previous : previous - l,
+						).toBeGreaterThan(0);
+						expect(
+							contrast(fill, p[`${role}-foreground`]),
+						).toBeGreaterThanOrEqual(minContrastRatio);
+						previous = l;
+					}
+				}
+			}
+		}
+	});
+
 	it('preserves high foreground contrast when a dark fill must move above the surface', () => {
 		const { accent, surface } = generate(parse('#000'), 'dark', {
 			minContrastRatio: 15,
