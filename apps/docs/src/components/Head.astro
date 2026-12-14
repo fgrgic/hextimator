@@ -28,3 +28,29 @@ import { defaultColor, docsThemeCss, themeStorageKey, themeStyleKey } from '../t
 	}
 	root.style.setProperty('--docs-color-swatch', root.dataset.brandColor);
 </script>
+<script>
+	const content = document.querySelector('.sl-markdown-content');
+	if (content) {
+		const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT);
+		const colors = /#(?:[\da-f]{8}|[\da-f]{6}|[\da-f]{4}|[\da-f]{3})\b/gi;
+		const nodes: Text[] = [];
+		while (walker.nextNode()) {
+			const node = walker.currentNode as Text;
+			if (node.data.includes('#') && !node.parentElement?.closest('astro-island, script, style, textarea')) {
+				nodes.push(node);
+			}
+		}
+
+		for (const node of nodes) {
+			for (const match of [...node.data.matchAll(colors)].reverse()) {
+				const color = node.splitText(match.index);
+				color.splitText(match[0].length);
+				const swatch = document.createElement('span');
+				swatch.className = 'hex-color';
+				swatch.style.setProperty('--swatch', match[0]);
+				color.replaceWith(swatch);
+				swatch.append(color);
+			}
+		}
+	}
+</script>

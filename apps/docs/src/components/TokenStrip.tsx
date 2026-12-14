@@ -4,7 +4,7 @@ import {
 	parseColor,
 	type ThemeDefinition,
 } from 'hextimator';
-import { useMemo, useState } from 'react';
+import { type CSSProperties, useMemo, useState } from 'react';
 import { HexColorField, useHexColor } from './HexColorField';
 import './token-strip.css';
 
@@ -46,7 +46,12 @@ function ExampleSnippet({
 				<pre>
 					<code>
 						{before}
-						<mark>{color}</mark>
+						<mark
+							className="hex-color"
+							style={{ '--swatch': color } as CSSProperties}
+						>
+							{color}
+						</mark>
 						{after}
 					</code>
 				</pre>

@@ -1,0 +1,83 @@
+---
+import { hextimate, type ThemeDefinition } from 'hextimator';
+import { partnerTheme } from '../examples/partner-theme';
+
+interface Props {
+	samples: {
+		label?: string;
+		color: string;
+		theme?: ThemeDefinition;
+		role?: 'accent' | 'secondary' | 'surface';
+	}[];
+}
+---
+
+<div class="comparison not-content">
+	{Astro.props.samples.map(({ label, color, theme = partnerTheme, role = 'accent' }) => {
+		const palette = hextimate(color, theme).format({ as: 'object', colors: 'hex' });
+		return (
+			<div class="sample">
+				<div class="inputs">
+					{label && <strong>{label}</strong>}
+					<code>Accent input: {color}</code>
+					<code>surfaceColor: {theme.style?.surfaceColor ?? 'omitted'}</code>
+				</div>
+				{(['light', 'dark'] as const).map((mode) => {
+					const tokens = palette[mode];
+					return (
+						<div class="mode" style={{ background: tokens.surface, color: tokens['surface-foreground'] }}>
+							<span>{mode === 'light' ? 'Light' : 'Dark'}</span>
+							{role !== 'surface' && (
+								<span class="action" style={{ background: tokens[role], color: tokens[`${role}-foreground`] }}>
+									Pay invoice
+								</span>
+							)}
+							<code>--{role}: {tokens[role]}</code>
+						</div>
+					);
+				})}
+			</div>
+		);
+	})}
+</div>
+
+<style>
+	.comparison {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+		gap: 1rem;
+		margin-block: 1.5rem;
+		font-size: var(--sl-text-sm);
+		text-align: center;
+	}
+
+	.sample {
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 0.625rem;
+		overflow: hidden;
+	}
+
+	.inputs {
+		display: grid;
+		gap: 0.125rem;
+		padding: 0.5rem;
+		background: var(--sl-color-bg-nav);
+	}
+
+	.mode {
+		display: grid;
+		justify-items: center;
+		gap: 0.625rem;
+		padding: 1rem;
+	}
+
+	.action {
+		padding: 0.5rem 1rem;
+		border-radius: 0.375rem;
+		font-weight: 600;
+	}
+
+	code {
+		font-size: var(--sl-text-xs);
+	}
+</style>
