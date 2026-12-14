@@ -71,13 +71,22 @@ export function withMergedThemeBranch<
 	return { ...base, dark: themeAdjustments };
 }
 
-export function resolveRoleOptions<T extends HextimateStyleOptions>(
-	options: T,
+export function resolveRoleAdjustments(
+	options: HextimateStyleOptions,
 	mode: ThemeType,
 	style?: RoleStyle,
-) {
-	if (!style) return options;
-	const { light, dark, ...shared } = style;
-	const active = { ...shared, ...(mode === 'light' ? light : dark) };
-	return { ...options, [mode]: { ...options[mode], ...active } };
+	kind: 'fill' | 'surface' = 'fill',
+): ThemeAdjustments {
+	const theme = resolveMergedThemeAdjustments(mode, options);
+	if (kind === 'surface') {
+		// Surface lightness follows its own scale unless the surface role sets an anchor.
+		theme.baseLightness = undefined;
+		theme.baseLightnessRange = undefined;
+		theme.maxChroma = Math.min(
+			theme.surfaceMaxChroma ?? 0.01,
+			theme.maxChroma ?? Infinity,
+		);
+	}
+	const { light, dark, ...shared } = style ?? {};
+	return { ...theme, ...shared, ...(mode === 'light' ? light : dark) };
 }

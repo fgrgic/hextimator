@@ -87,7 +87,14 @@ Any generator except `surface` can appear more than once. A second `surface` thr
 
 ### Role styles
 
-Any role can set `baseLightness`, `baseLightnessRange`, `minChroma`, and `maxChroma`. Role settings override the theme for that role alone. Within a role, `light` and `dark` override shared settings.
+Any role can set `baseLightness`, `baseLightnessRange`, `minChroma`, and `maxChroma`. Each setting resolves independently. Later values take precedence in this order.
+
+1. Theme settings
+2. Theme settings for the current mode
+3. Role settings
+4. Role settings for the current mode
+
+Surfaces keep their own lightness scale. Set `baseLightness` or `baseLightnessRange` on the surface role to change it. Surfaces inherit `minChroma` and use the lower of `surfaceMaxChroma` and `maxChroma` as their cap. An explicit surface role `maxChroma` overrides that cap.
 
 ```ts
 roles: {

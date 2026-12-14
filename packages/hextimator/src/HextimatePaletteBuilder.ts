@@ -12,7 +12,7 @@ import type { TokenEntry } from './format/types';
 import { generate } from './generate';
 import {
 	resolveMergedThemeAdjustments,
-	resolveRoleOptions,
+	resolveRoleAdjustments,
 } from './generate/mergeThemeAdjustments';
 import {
 	isRoleForeground,
@@ -682,26 +682,18 @@ export class HextimatePaletteBuilder {
 		color: ColorInput | DerivedToken,
 		style?: RoleStyle,
 	): void {
-		const { light, dark, minContrastRatio, hueShift } = this.resolvedOptions();
-		const defaults = {
-			light,
-			dark,
-			minContrastRatio,
-			hueShift,
-			minChroma: this.options.minChroma,
-		};
 		const { surface } = this.surfaceForegroundRoles();
 		const roleOptions = (
 			mode: ThemeType,
 			palette: HextimatePalette,
 			source: Color,
 		) => {
-			const options = resolveRoleOptions(defaults, mode, style);
-			const range =
-				style?.[mode]?.baseLightnessRange ?? style?.baseLightnessRange;
+			const adjustments = resolveRoleAdjustments(this.options, mode, style);
 			return {
-				...options,
-				inputLightness: range ? convert(source, 'oklch').l : undefined,
+				[mode]: adjustments,
+				inputLightness: adjustments.baseLightnessRange
+					? convert(source, 'oklch').l
+					: undefined,
 				surfaceEdge: surface
 					? convert(parse(palette[surface].weak), 'oklch').l
 					: undefined,

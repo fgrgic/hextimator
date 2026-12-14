@@ -5,7 +5,7 @@ import type { Color, HextimateStyleOptions } from '../types';
 import { generateAccent } from './generateAccent';
 import { generateSemanticColor } from './generateSemanticColors';
 import { generateSurface } from './generateSurface';
-import { resolveRoleOptions } from './mergeThemeAdjustments';
+import { resolveRoleAdjustments } from './mergeThemeAdjustments';
 import type { GenerateOptions, HextimatePalette, ThemeType } from './types';
 
 export class GeneratePaletteError extends Error {
@@ -43,7 +43,10 @@ export function generate(
 		if (kind === 'surface' && scale) {
 			palette[name] = scale;
 		} else if (kind !== 'surface') {
-			const opts = resolveRoleOptions(resolvedOptions, themeType, style);
+			const opts = {
+				...resolvedOptions,
+				[themeType]: resolveRoleAdjustments(resolvedOptions, themeType, style),
+			};
 			palette[name] =
 				kind === 'accent'
 					? generateAccent(color, themeType, opts)

@@ -3,11 +3,9 @@ import { parse } from '../parse';
 import type { RoleStyle } from '../theme';
 import type { Color } from '../types';
 import { ACCENT_VS_SURFACE_L_GAP, SURFACE_SCALE } from './consts';
-import { resolveMergedThemeAdjustments } from './mergeThemeAdjustments';
+import { resolveRoleAdjustments } from './mergeThemeAdjustments';
 import type { ColorScale, GenerateOptions, ThemeType } from './types';
 import { expandColorToScale, wrapHue } from './utils';
-
-const BASELINE_MAX_CHROMA = 0.01;
 
 export function generateSurface(
 	color: Color,
@@ -18,23 +16,17 @@ export function generateSurface(
 	const invertSurfaceAndAccent =
 		themeType === 'dark' && options?.invertDarkModeSurfaceAccent;
 
-	const themeAdjustments = resolveMergedThemeAdjustments(
-		themeType,
+	const themeAdjustments = resolveRoleAdjustments(
 		options ?? {},
+		themeType,
+		style,
+		'surface',
 	);
 	const effectiveSurfaceColor = themeAdjustments.surfaceColor;
 
 	const preferredSurfaceColorInput = invertSurfaceAndAccent
 		? (color ?? effectiveSurfaceColor)
 		: (effectiveSurfaceColor ?? color);
-
-	const role = { ...style, ...style?.[themeType] };
-	const surfaceMaxChroma =
-		role.maxChroma ??
-		Math.min(
-			themeAdjustments.surfaceMaxChroma ?? BASELINE_MAX_CHROMA,
-			themeAdjustments.maxChroma ?? Infinity,
-		);
 
 	const preferredSurfaceColor = convert(
 		parse(preferredSurfaceColorInput),
@@ -54,8 +46,11 @@ export function generateSurface(
 
 	const s = themeType === 'light' ? SURFACE_SCALE.light : SURFACE_SCALE.dark;
 
-	const [lo, hi] = role.baseLightnessRange ?? [0, 1];
-	const requested = Math.max(lo, Math.min(hi, role.baseLightness ?? s.L));
+	const [lo, hi] = themeAdjustments.baseLightnessRange ?? [0, 1];
+	const requested = Math.max(
+		lo,
+		Math.min(hi, themeAdjustments.baseLightness ?? s.L),
+	);
 	const baseline =
 		themeType === 'light'
 			? Math.max(ACCENT_VS_SURFACE_L_GAP - s.weak, Math.min(1, requested))
@@ -68,11 +63,7 @@ export function generateSurface(
 
 	return expandColorToScale(normalizedPreferredSurfaceColor, themeType, {
 		...options,
-		[themeType]: {
-			...themeAdjustments,
-			minChroma: role.minChroma,
-			maxChroma: surfaceMaxChroma,
-		},
+		[themeType]: themeAdjustments,
 		baselineLValueLight: baseline,
 		baselineLValueDark: baseline,
 		strongDeltaLight: SURFACE_SCALE.light.strong,
