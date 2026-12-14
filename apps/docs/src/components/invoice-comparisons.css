@@ -1,0 +1,72 @@
+.invoice-comparison {
+	display: grid;
+	gap: 0.875rem;
+	margin-block: 1.5rem;
+	font-size: var(--sl-text-sm);
+}
+
+.vision-controls,
+.vision-controls label {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.vision-controls {
+	column-gap: 1.5rem;
+}
+
+.vision-controls select {
+	padding: 0.375rem;
+	border: 1px solid var(--sl-color-gray-4);
+	border-radius: 0.375rem;
+	background: var(--sl-color-bg-nav);
+	color: inherit;
+	font: inherit;
+}
+
+.invoice-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr));
+	gap: 0.75rem;
+}
+
+.invoice-sample {
+	display: grid;
+	grid-row: span 6;
+	grid-template-rows: subgrid;
+	gap: 0.5rem;
+	padding: 0.875rem;
+	border: 1px solid var(--sl-color-gray-5);
+	border-radius: 0.75rem;
+	font-variant-numeric: tabular-nums;
+}
+
+.invoice-bar {
+	display: flex;
+	height: 1rem;
+	margin-block: 0.25rem;
+	overflow: hidden;
+	border-radius: 0.25rem;
+}
+
+.invoice-row {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+}
+
+.invoice-row span {
+	padding: 0.125rem 0.625rem;
+	border-radius: 1rem;
+	font-size: var(--sl-text-xs);
+}
+
+.invoice-action {
+	margin-top: 0.375rem;
+	padding: 0.375rem;
+	border-radius: 0.375rem;
+	text-align: center;
+	font-weight: 600;
+}

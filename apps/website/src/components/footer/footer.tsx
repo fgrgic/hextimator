@@ -32,6 +32,11 @@ const resources = [
 		external: true,
 	},
 	{
+		label: 'MIT License',
+		href: 'https://github.com/fgrgic/hextimator/blob/main/LICENSE.md',
+		external: true,
+	},
+	{
 		label: 'Built by @fgrgic',
 		href: 'https://frangrgic.com/',
 		external: true,

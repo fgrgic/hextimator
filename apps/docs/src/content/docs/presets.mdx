@@ -2,6 +2,8 @@
 title: "Built-in themes"
 ---
 
+import { PresetComparison } from '../../components/InvoiceComparisons';
+
 hextimator ships ready-made themes. Each is a plain `ThemeDefinition`, so you can use it as is or spread it into your own.
 
 ```ts
@@ -20,6 +22,12 @@ hextimate("#6366F1", themes.shadcn).format();
 | `bold`    | Style     | Darker accents on light themes, lighter on dark. Higher chroma on neutrals.                             |
 
 Style themes are `baseTheme` with a different `style`. Framework themes add tokens, `variantNames`, and `format` defaults.
+
+## Compare style themes
+
+Change the brand color to update all five dashboards. Compare the page tint, status colors and invoice button. Switch the docs theme to see the other mode.
+
+<PresetComparison client:load />
 
 ## shadcn
 
