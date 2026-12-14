@@ -1028,3 +1028,47 @@ it('keeps accent and status fills beyond every surface variant', () => {
 		}
 	}
 });
+
+it('keeps hex fills distinct at the light surface limit', () => {
+	for (const brand of ['#d8d8d8', '#dbdbdb', '#dcdcdc']) {
+		const { light } = hextimate(brand).format({ as: 'object', colors: 'hex' });
+		expect(light.accent).not.toBe(light['accent-weak']);
+		if (brand !== '#dcdcdc') expect(light.accent).toBe(brand);
+	}
+});
+
+it('keeps dark accent fills distinct and readable at high contrast', () => {
+	for (const minContrastRatio of [10.4, 11, 15]) {
+		const { dark } = hextimate('#000')
+			.style({ minContrastRatio })
+			.format({ as: 'object', colors: 'hex' });
+		const p = dark as Record<string, string>;
+		let previous = convert(parse(p['surface-weak']), 'oklch').l;
+		for (const key of ['accent-weak', 'accent', 'accent-strong']) {
+			expect(contrast(p[key], p['accent-foreground'])).toBeGreaterThanOrEqual(
+				minContrastRatio,
+			);
+			const l = convert(parse(p[key]), 'oklch').l;
+			expect(l).toBeGreaterThan(previous);
+			previous = l;
+		}
+	}
+});
+
+it('leaves fills at their anchors without a surface', () => {
+	const p = hextimate('#fff', {
+		style: { light: { baseLightness: 0.9 }, dark: { baseLightness: 0.2 } },
+		roles: {
+			brand: { generate: 'accent' },
+			fixed: { color: '#fff' },
+			copy: { from: 'fixed' },
+		},
+	}).format({ as: 'object', colors: 'oklch' });
+	for (const mode of THEME_TYPES) {
+		for (const key of ['brand', 'fixed', 'copy']) {
+			expect(
+				convert(parse((p[mode] as Record<string, string>)[key]), 'oklch').l,
+			).toBeCloseTo(mode === 'light' ? 0.9 : 0.2, 4);
+		}
+	}
+});
