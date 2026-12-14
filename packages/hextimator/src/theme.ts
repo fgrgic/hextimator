@@ -90,6 +90,6 @@ export function isGeneratedToken(
 /** Generated role names keyed by generator, in declaration order. */
 export function generatedRoles(theme: ThemeDefinition) {
 	return Object.entries(theme.roles ?? {}).flatMap(([name, role]) =>
-		isGeneratedRole(role) ? [{ name, ...role }] : [],
+		isGeneratedRole(role) ? [{ ...role, name }] : [],
 	);
 }
