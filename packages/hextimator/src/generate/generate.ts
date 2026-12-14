@@ -27,7 +27,8 @@ export function generate(
 	options?: HextimateStyleOptions,
 	roles = DEFAULT_ROLES,
 ): HextimatePalette {
-	if (roles.filter((r) => r.generate === 'surface').length > 1) {
+	const surfaceCount = roles.filter((r) => r.generate === 'surface').length;
+	if (surfaceCount > 1) {
 		throw new GeneratePaletteError(
 			'A theme can declare only one surface role.',
 		);
@@ -36,6 +37,7 @@ export function generate(
 	const resolvedOptions: GenerateOptions = {
 		...(options ?? {}),
 		inputLightness: convert(color, 'oklch').l,
+		hasSurface: surfaceCount > 0,
 	};
 
 	let semantic: ReturnType<typeof generateSemanticColors> | undefined;

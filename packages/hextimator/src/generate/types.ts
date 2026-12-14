@@ -17,6 +17,7 @@ export interface HextimatePalette {
 /** Style options plus values derived when building a palette (e.g. from the brand color). */
 export type GenerateOptions = HextimateStyleOptions & {
 	inputLightness: number;
+	hasSurface: boolean;
 };
 
 export type ThemeType = 'light' | 'dark';

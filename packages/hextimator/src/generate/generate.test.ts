@@ -801,10 +801,10 @@ describe('surfaceHueShift: rotates surface hue relative to accent', () => {
 });
 
 describe('baseLightnessRange and light anchor clamp', () => {
-	it('super-light input uses default light-theme max (0.9) for accent', () => {
+	it('super-light input leaves room for the weak accent', () => {
 		const c = parse('#c0ffee');
 		const p = generate(c, 'light');
-		expect(convert(parse(p.accent.DEFAULT), 'oklch').l).toBeCloseTo(0.9, 5);
+		expect(convert(parse(p.accent.weak), 'oklch').l).toBeCloseTo(0.895, 5);
 	});
 
 	it('top-level baseLightnessRange widens light theme like light-only option', () => {
@@ -1002,3 +1002,73 @@ function extractRole(
 	}
 	return out;
 }
+
+it('keeps accent and status fills beyond every surface variant', () => {
+	const variants = ['DEFAULT', 'strong', 'weak'];
+	const lightness = (color: ColorInput) => convert(parse(color), 'oklch').l;
+	for (const input of ['#000000', '#1a1a2e', '#ffffff', ...TEST_COLORS]) {
+		for (const theme of THEME_TYPES) {
+			for (const semanticColors of [undefined, { positive: '#008800' }]) {
+				const palette = generate(parse(input), theme, { semanticColors });
+				const direction = theme === 'dark' ? 1 : -1;
+				const edge = Math.max(
+					...variants.map((key) => direction * lightness(palette.surface[key])),
+				);
+				for (const role of ['accent', 'positive', 'negative', 'caution']) {
+					const scale = palette[role];
+					const base = direction * lightness(scale.DEFAULT);
+					expect(direction * lightness(scale.strong)).toBeGreaterThan(base);
+					expect(direction * lightness(scale.weak)).toBeLessThan(base);
+					for (const key of variants) {
+						const fill = direction * lightness(palette[role][key]);
+						expect(fill - edge).toBeGreaterThanOrEqual(0.045 - 1e-6);
+					}
+				}
+			}
+		}
+	}
+});
+
+it('keeps hex fills distinct at the light surface limit', () => {
+	for (const brand of ['#d8d8d8', '#dbdbdb', '#dcdcdc']) {
+		const { light } = hextimate(brand).format({ as: 'object', colors: 'hex' });
+		expect(light.accent).not.toBe(light['accent-weak']);
+		if (brand !== '#dcdcdc') expect(light.accent).toBe(brand);
+	}
+});
+
+it('keeps dark accent fills distinct and readable at high contrast', () => {
+	for (const minContrastRatio of [10.4, 11, 15]) {
+		const { dark } = hextimate('#000')
+			.style({ minContrastRatio })
+			.format({ as: 'object', colors: 'hex' });
+		const p = dark as Record<string, string>;
+		let previous = convert(parse(p['surface-weak']), 'oklch').l;
+		for (const key of ['accent-weak', 'accent', 'accent-strong']) {
+			expect(contrast(p[key], p['accent-foreground'])).toBeGreaterThanOrEqual(
+				minContrastRatio,
+			);
+			const l = convert(parse(p[key]), 'oklch').l;
+			expect(l).toBeGreaterThan(previous);
+			previous = l;
+		}
+	}
+});
+
+it('leaves fills at their anchors without a surface', () => {
+	const p = hextimate('#fff', {
+		style: { light: { baseLightness: 0.9 }, dark: { baseLightness: 0.2 } },
+		roles: {
+			brand: { generate: 'accent' },
+			fixed: { color: '#fff' },
+			copy: { from: 'fixed' },
+		},
+	}).format({ as: 'object', colors: 'oklch' });
+	for (const mode of THEME_TYPES) {
+		for (const key of ['brand', 'fixed', 'copy']) {
+			expect(
+				convert(parse((p[mode] as Record<string, string>)[key]), 'oklch').l,
+			).toBeCloseTo(mode === 'light' ? 0.9 : 0.2, 4);
+		}
+	}
+});

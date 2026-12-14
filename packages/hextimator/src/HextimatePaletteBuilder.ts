@@ -675,7 +675,13 @@ export class HextimatePaletteBuilder {
 
 	private applyRole(name: string, color: ColorInput | DerivedToken): void {
 		const { light, dark, minContrastRatio, hueShift } = this.resolvedOptions();
-		const opts = { light, dark, minContrastRatio, hueShift };
+		const opts = {
+			light,
+			dark,
+			minContrastRatio,
+			hueShift,
+			hasSurface: this.surfaceForegroundRoles().surface !== undefined,
+		};
 		const lightSource = this.resolveTokenSingle(
 			color,
 			this.lightPalette,
