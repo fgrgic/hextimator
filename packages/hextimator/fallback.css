@@ -46,7 +46,7 @@
 		--accent-strong: #525252;
 		--accent-weak: #393939;
 		--accent-foreground: #f5f5f5;
-		--accent-foreground-weak: #dedede;
+		--accent-foreground-weak: #e0e0e0;
 		--positive: #92b08c;
 		--positive-strong: #a2c09b;
 		--positive-weak: #83a07d;
@@ -57,11 +57,11 @@
 		--negative-weak: #542d26;
 		--negative-foreground: #fcf3f1;
 		--negative-foreground-weak: #e9dbd8;
-		--caution: #5a3f1f;
+		--caution: #5a401f;
 		--caution-strong: #684d2d;
 		--caution-weak: #4d3312;
 		--caution-foreground: #faf4ee;
-		--caution-foreground-weak: #e5ddd3;
+		--caution-foreground-weak: #e6ded4;
 		--brand-exact: #737373;
 		--brand-exact-foreground: #f5f5f5;
 	}
@@ -80,7 +80,7 @@
 	--accent-strong: #525252;
 	--accent-weak: #393939;
 	--accent-foreground: #f5f5f5;
-	--accent-foreground-weak: #dedede;
+	--accent-foreground-weak: #e0e0e0;
 	--positive: #92b08c;
 	--positive-strong: #a2c09b;
 	--positive-weak: #83a07d;
@@ -91,11 +91,11 @@
 	--negative-weak: #542d26;
 	--negative-foreground: #fcf3f1;
 	--negative-foreground-weak: #e9dbd8;
-	--caution: #5a3f1f;
+	--caution: #5a401f;
 	--caution-strong: #684d2d;
 	--caution-weak: #4d3312;
 	--caution-foreground: #faf4ee;
-	--caution-foreground-weak: #e5ddd3;
+	--caution-foreground-weak: #e6ded4;
 	--brand-exact: #737373;
 	--brand-exact-foreground: #f5f5f5;
 }

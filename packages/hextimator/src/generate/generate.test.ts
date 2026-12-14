@@ -804,7 +804,7 @@ describe('baseLightnessRange and light anchor clamp', () => {
 	it('light fills stop below the weakest surface', () => {
 		const c = parse('#c0ffee');
 		const p = generate(c, 'light');
-		expect(convert(parse(p.accent.DEFAULT), 'oklch').l).toBeCloseTo(0.895, 5);
+		expect(convert(parse(p.accent.weak), 'oklch').l).toBeCloseTo(0.895, 5);
 	});
 
 	it('top-level baseLightnessRange widens light theme like light-only option', () => {
@@ -1024,6 +1024,31 @@ describe('fill lightness', () => {
 							).toBeGreaterThanOrEqual(0.045 - 1e-8);
 						}
 					}
+				}
+			}
+		}
+	});
+
+	it('orders weak, default and strong fills at both surface boundaries', () => {
+		for (const [brand, mode] of [
+			['#fff', 'light'],
+			['#000', 'dark'],
+		] as const) {
+			for (const colors of ['oklch', 'hex'] as const) {
+				const palette = hextimate(brand).format({ as: 'object', colors })[
+					mode
+				] as Record<string, string>;
+				const lightness = (key: string) =>
+					convert(parse(palette[key]), 'oklch').l;
+				const direction = mode === 'light' ? -1 : 1;
+				for (const role of ['accent', 'positive', 'negative', 'caution']) {
+					const base = lightness(role);
+					expect(
+						direction * (base - lightness(`${role}-weak`)),
+					).toBeGreaterThan(0);
+					expect(
+						direction * (lightness(`${role}-strong`) - base),
+					).toBeGreaterThan(0);
 				}
 			}
 		}

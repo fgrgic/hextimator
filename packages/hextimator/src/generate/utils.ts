@@ -559,6 +559,21 @@ export function expandColorToScale(
 		surfaceEdge,
 	);
 
+	if (surfaceEdge !== undefined) {
+		const direction = themeType === 'light' ? -1 : 1;
+		const limit = surfaceEdge + direction * ACCENT_VS_SURFACE_L_GAP;
+		const room = direction * (strongColorOKLCH.l - limit);
+		// Share the available lightness range when the surface limits the weak step.
+		const weakStep = Math.min(VARIANT_DELTA, room) / 2;
+		if (direction * (normalizedColorOKLCH.l - limit) < weakStep) {
+			normalizedColorOKLCH = ensureContrast(
+				{ ...normalizedColorOKLCH, l: limit + direction * weakStep },
+				foregroundColorOKLCH,
+				contrastTarget,
+			);
+		}
+	}
+
 	const foregroundWeakColorOKLCH = computeSoftestForeground(
 		foregroundColorOKLCH,
 		normalizedColorOKLCH,
