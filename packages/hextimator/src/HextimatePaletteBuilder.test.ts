@@ -233,6 +233,25 @@ describe('HextimatePaletteBuilder: addRole()', () => {
 		expect(keys).toContain('cta-foreground');
 	});
 
+	it('keeps derived dark roles stable when light chroma changes', () => {
+		const build = (maxChroma: number) =>
+			formatObject(
+				hextimate('#ff6600', {
+					roles: {
+						surface: { generate: 'surface' },
+						accent: { generate: 'accent' },
+						secondary: { from: 'accent', hue: 60 },
+					},
+					style: { light: { maxChroma }, dark: { maxChroma: 0.25 } },
+				}),
+			);
+
+		const low = build(0.05);
+		const high = build(0.25);
+		expect(low.light.secondary).not.toBe(high.light.secondary);
+		expect(low.dark.secondary).toBe(high.dark.secondary);
+	});
+
 	it('derived role hue is shifted from source', () => {
 		const result = hextimate('#ff6600')
 			.addRole('complement', { from: 'accent', hue: 180 })
