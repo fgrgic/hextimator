@@ -9,7 +9,7 @@ import { MiniApp } from './mini-app';
 import { RuleControls } from './rule-controls';
 import { NEW_PARTNER_NAMES, TENANTS } from './tenants';
 
-const MOBILE_TENANTS = 4;
+const MOBILE_TENANTS = 3;
 
 export function TenantWall() {
 	const { color, setColor } = useHextimatorTheme();
@@ -30,11 +30,11 @@ export function TenantWall() {
 			<div className="md:sticky md:top-24">
 				<RuleControls />
 			</div>
-			<div className="grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-3">
+			<div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
 				<button
 					type="button"
 					onClick={onboard}
-					className="order-last col-span-2 m-1 flex cursor-pointer items-center gap-3 rounded-xl border-2 border-dashed border-surface-weak p-4 text-left transition-colors hover:border-surface-foreground xl:order-none xl:col-span-1 xl:min-h-48 xl:flex-col xl:justify-center xl:gap-2 xl:text-center"
+					className="m-1 flex cursor-pointer items-center gap-3 rounded-xl border-2 border-dashed border-surface-weak p-4 text-left transition-colors hover:border-surface-foreground sm:max-xl:col-span-2 xl:min-h-48 xl:flex-col xl:justify-center xl:gap-2 xl:text-center"
 				>
 					<Plus width="2rem" height="2rem" className="shrink-0" />
 					<span className="flex flex-col xl:items-center">

@@ -23,7 +23,21 @@ export function HandRolled() {
 
 	return (
 		<div className="flex flex-col gap-4">
-			<div className="flex flex-wrap items-center gap-2 text-sm font-light">
+			<div className="flex justify-between gap-4 text-sm">
+				<span className="font-extrabold">Hand-rolled</span>
+				<span className="text-right font-extrabold">With hextimator</span>
+			</div>
+
+			<CompareSlider
+				label="Hand-rolled and hextimator comparison divider"
+				before={
+					<div style={vars}>
+						<Dashboard />
+					</div>
+				}
+				after={<Dashboard />}
+			/>
+			<div className="flex flex-wrap items-center justify-end gap-2 text-sm font-light mr-3">
 				Try a hard one:
 				{HARD_COLORS[mode].map((hex) => (
 					<button
@@ -44,26 +58,6 @@ export function HandRolled() {
 					/>
 				))}
 			</div>
-
-			<div className="flex justify-between gap-4 text-sm">
-				<span className="font-extrabold">Hand-rolled</span>
-				<span className="text-right font-extrabold">With hextimator</span>
-			</div>
-
-			<CompareSlider
-				label="Hand-rolled and hextimator comparison divider"
-				before={
-					<div style={vars}>
-						<Dashboard />
-					</div>
-				}
-				after={<Dashboard />}
-			/>
-
-			<p className="text-sm font-light">
-				Hand-rolled uses the brand color as is, black or white text by contrast,
-				and HSL lightness ±10% for hover.
-			</p>
 		</div>
 	);
 }

@@ -106,7 +106,7 @@ export function MiniApp({
 						</li>
 					))}
 				</ul>
-				<div className="p-2 -mx-1.5 flex items-center justify-between gap-2 rounded-lg bg-accent text-[0.65rem] text-accent-foreground">
+				<div className="px-2 py-1 sm:px-2 sm:py-2 -mx-1 sm:-mx-1.5 flex items-center justify-between gap-2 rounded-lg bg-accent text-[0.65rem] text-accent-foreground">
 					New
 				</div>
 			</div>

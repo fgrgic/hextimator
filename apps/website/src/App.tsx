@@ -62,7 +62,12 @@ function App() {
 				<Hero />
 
 				<Chapter
-					title="You can't hand-tune every customer."
+					title={
+						<>
+							You can't <span className="whitespace-nowrap">hand-tune</span>{' '}
+							every customer.
+						</>
+					}
 					description="Picking black or white text fixes the buttons. But your brand color is also your links, tabs, and active states, and a customer's yellow turns those invisible. Drag across to compare."
 				>
 					<HandRolled />

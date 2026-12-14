@@ -91,6 +91,29 @@ html[data-switching-mode] *:not([data-mode-thumb]) {
 	}
 }
 
+/* The switch stays live above the reveal so its thumb slides from either side. */
+::view-transition-old(mode-switch) {
+	display: none;
+}
+
+::view-transition-new(mode-switch) {
+	animation: none;
+}
+
+html[data-mode-to="dark"]::view-transition-new(root) {
+	animation-name: mode-reveal-dark;
+}
+
+@keyframes mode-reveal-dark {
+	from {
+		clip-path: inset(0 100% 0 0);
+	}
+
+	to {
+		clip-path: inset(0);
+	}
+}
+
 [data-radix-popper-content-wrapper] {
 	/* biome-ignore lint/complexity/noImportantStyles: Radix popper injects inline transition styles */
 	transition-property: none !important;
