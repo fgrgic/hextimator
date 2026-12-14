@@ -252,6 +252,22 @@ describe('HextimatePaletteBuilder: addRole()', () => {
 		expect(low.dark.secondary).toBe(high.dark.secondary);
 	});
 
+	it('leaves both palettes unchanged when a dark role reference fails', () => {
+		const builder = hextimate('#ff6600').addToken('seed', {
+			light: '#00f',
+			dark: { from: 'missing' },
+		});
+
+		expect(() => builder.addRole('secondary', { from: 'seed' })).toThrow(
+			'Unknown role "missing"',
+		);
+
+		builder.addRole('missing', '#f00');
+		const result = formatObject(builder);
+		expect(result.light.secondary).toBeUndefined();
+		expect(result.dark.secondary).toBeUndefined();
+	});
+
 	it('derived role hue is shifted from source', () => {
 		const result = hextimate('#ff6600')
 			.addRole('complement', { from: 'accent', hue: 180 })
