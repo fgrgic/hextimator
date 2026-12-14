@@ -1,5 +1,3 @@
-import { cn } from '../../utils/cn';
-
 // Monthly revenue as [this year, last year], in percent of the chart height.
 const PAYMENTS = [
 	[60, 25, 15],
@@ -16,21 +14,13 @@ const PAYMENTS = [
 	[90, 5, 5],
 ];
 
-const MOBILE_MONTHS = 6;
-
 const REVENUE = [
-	[48, 40],
-	[55, 44],
-	[52, 50],
-	[63, 52],
-	[60, 58],
-	[72, 61],
-	[70, 64],
-	[78, 66],
-	[84, 70],
-	[80, 75],
-	[90, 78],
-	[96, 82],
+	[46, 38],
+	[60, 46],
+	[56, 52],
+	[72, 58],
+	[84, 64],
+	[96, 72],
 ];
 
 const INVOICES = [
@@ -163,10 +153,7 @@ function RevenueChart() {
 					<div
 						// biome-ignore lint/suspicious/noArrayIndexKey: static chart data
 						key={i}
-						className={cn(
-							'flex h-full flex-1 items-end gap-0.5',
-							i < REVENUE.length - MOBILE_MONTHS && 'max-sm:hidden',
-						)}
+						className="flex h-full flex-1 items-end gap-0.5"
 					>
 						<span
 							className="flex-1 rounded-t-sm bg-accent"

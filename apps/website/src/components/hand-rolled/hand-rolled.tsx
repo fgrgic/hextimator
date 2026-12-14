@@ -8,7 +8,7 @@ import { handRolledTheme } from './theme';
 
 const HARD_COLORS = {
 	light: ['ffff00', 'ffffff', '00ffff', '00ff00'],
-	dark: ['000000', '1a1a2e', '4b0082', '8b0000'],
+	dark: ['000000', '3b2314', '1e3a1e', '4a0e1e'],
 };
 
 export function HandRolled() {
