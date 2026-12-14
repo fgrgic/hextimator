@@ -1118,6 +1118,53 @@ describe('fill lightness and role styles', () => {
 });
 
 describe('role style boundaries', () => {
+	it('keeps fills clear of the closest surface variant after hue shifts', () => {
+		const style = { baseLightness: 0.9 };
+		const { light } = hextimate('#f00', {
+			style: { hueShift: 120 },
+			roles: {
+				canvas: {
+					generate: 'surface',
+					style: { baseLightness: 0.46, maxChroma: 0.2 },
+				},
+				accent: { generate: 'accent', style },
+				fixed: { color: '#f00', style },
+				derived: { from: 'fixed', style },
+			},
+		}).format({ as: 'object', colors: 'oklch' });
+		const l = (name: string) =>
+			convert(parse((light as Record<string, string>)[name]), 'oklch').l;
+		const edge = Math.min(l('canvas'), l('canvas-strong'), l('canvas-weak'));
+		for (const role of ['accent', 'fixed', 'derived']) {
+			for (const suffix of ['', '-strong', '-weak']) {
+				expect(edge - l(role + suffix)).toBeGreaterThanOrEqual(0.045 - 1e-8);
+			}
+		}
+	});
+
+	it('leaves fills unconstrained when the theme declares no surface', () => {
+		const style = {
+			light: { baseLightness: 0.9 },
+			dark: { baseLightness: 0.2 },
+		};
+		const result = hextimate('#fff', {
+			roles: {
+				accent: { generate: 'accent', style },
+				fixed: { color: '#fff', style },
+				derived: { from: 'fixed', style },
+			},
+		}).format({ as: 'object', colors: 'oklch' });
+		for (const mode of THEME_TYPES) {
+			const p = result[mode] as Record<string, string>;
+			for (const role of ['accent', 'fixed', 'derived']) {
+				expect(convert(parse(p[role]), 'oklch').l).toBeCloseTo(
+					style[mode].baseLightness,
+					4,
+				);
+			}
+		}
+	});
+
 	it('preserves fixed and derived scales for no-op chroma settings', () => {
 		const build = (style?: { minChroma?: number; maxChroma?: number }) =>
 			hextimate('#888', {

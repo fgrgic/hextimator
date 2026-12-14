@@ -1,10 +1,10 @@
 import { convert } from '../convert';
+import { parse } from '../parse';
 import type { Color, HextimateStyleOptions, OKLCH } from '../types';
 import {
 	ACCENT_VS_SURFACE_L_GAP,
 	DEFAULT_DARK_THEME_LIGHTNESS,
 	DEFAULT_LIGHT_THEME_LIGHTNESS,
-	SURFACE_SCALE,
 } from './consts';
 import {
 	extractGlobalThemeAdjustments,
@@ -141,6 +141,16 @@ function computeStrongWeakWithoutBoundaryShift(
 	return { strong, weak };
 }
 
+export function surfaceLightnessEdge(
+	mode: ThemeType,
+	scale: ColorScale,
+): number {
+	const values = [scale.DEFAULT, scale.strong, scale.weak].map(
+		(color) => convert(parse(color), 'oklch').l,
+	);
+	return mode === 'light' ? Math.min(...values) : Math.max(...values);
+}
+
 function clampFillLightness(
 	themeType: ThemeType,
 	l: number,
@@ -256,10 +266,7 @@ export function expandColorToScale(
 	const isSurfaceScale =
 		baselineLValueLight !== undefined || baselineLValueDark !== undefined;
 
-	const surface = SURFACE_SCALE[themeType];
-	const surfaceEdge = isSurfaceScale
-		? undefined
-		: (options?.surfaceEdge ?? surface.L + surface.weak);
+	const surfaceEdge = isSurfaceScale ? undefined : options?.surfaceEdge;
 	const rawHueShift = themeAdjustments.hueShift ?? 0;
 
 	let useExactChip = false;

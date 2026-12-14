@@ -1,5 +1,4 @@
 import { convert } from '../convert';
-import { parse } from '../parse';
 import { baseTheme, generatedRoles } from '../theme';
 import type { Color, HextimateStyleOptions } from '../types';
 import { generateAccent } from './generateAccent';
@@ -7,6 +6,7 @@ import { generateSemanticColor } from './generateSemanticColors';
 import { generateSurface } from './generateSurface';
 import { resolveRoleAdjustments } from './mergeThemeAdjustments';
 import type { GenerateOptions, HextimatePalette, ThemeType } from './types';
+import { surfaceLightnessEdge } from './utils';
 
 export class GeneratePaletteError extends Error {
 	constructor(message: string) {
@@ -37,7 +37,7 @@ export function generate(
 		surface &&
 		generateSurface(color, themeType, resolvedOptions, surface.style);
 	if (scale)
-		resolvedOptions.surfaceEdge = convert(parse(scale.weak), 'oklch').l;
+		resolvedOptions.surfaceEdge = surfaceLightnessEdge(themeType, scale);
 	const palette: HextimatePalette = {};
 	for (const { name, generate: kind, style } of roles) {
 		if (kind === 'surface' && scale) {

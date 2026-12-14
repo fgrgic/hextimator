@@ -28,6 +28,7 @@ import {
 	expandColorToScale,
 	findContrastBoundaryLightness,
 	resolveContrastRatio,
+	surfaceLightnessEdge,
 	wrapHue,
 } from './generate/utils';
 import { parse } from './parse';
@@ -695,7 +696,7 @@ export class HextimatePaletteBuilder {
 					? convert(source, 'oklch').l
 					: undefined,
 				surfaceEdge: surface
-					? convert(parse(palette[surface].weak), 'oklch').l
+					? surfaceLightnessEdge(mode, palette[surface])
 					: undefined,
 			};
 		};
