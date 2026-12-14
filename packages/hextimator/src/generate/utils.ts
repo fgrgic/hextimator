@@ -390,8 +390,12 @@ export function expandColorToScale(
 			const awayFromForeground =
 				foregroundColorOKLCH.l < normalizedColorOKLCH.l ? 1 : -1;
 			const end = awayFromForeground === 1 ? 1 : 0;
+			const targetStep =
+				hasSurface && awayFromForeground !== contrastDirection
+					? EXACT_CHIP_MIN_STRONG_DELTA_OKLCH
+					: VARIANT_DELTA;
 			const shift = Math.min(
-				VARIANT_DELTA - distToBoundary,
+				Math.max(0, targetStep - distToBoundary),
 				VARIANT_DELTA / 2,
 				Math.abs(end - normalizedColorOKLCH.l) / 2,
 			);
@@ -492,7 +496,7 @@ export function expandColorToScale(
 		normalizedColorOKLCH = ensureContrast(
 			{
 				...normalizedColorOKLCH,
-				l: (strongColorOKLCH.l + weakColorOKLCH.l) / 2,
+				l: limit + contrastDirection * MIN_WEAK_GAP,
 			},
 			foregroundColorOKLCH,
 			contrastTarget,

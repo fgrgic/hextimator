@@ -695,6 +695,7 @@ describe('end-to-end: output shape', () => {
 	});
 
 	it('preserves eligible exact grays and distinct hex variants throughout the grayscale range', () => {
+		const previous = { light: 0, dark: 0 };
 		for (let value = 0; value <= 255; value++) {
 			const brand = `#${value.toString(16).padStart(2, '0').repeat(3)}`;
 			const output = hextimate(brand).format({ as: 'object', colors: 'hex' });
@@ -711,6 +712,10 @@ describe('end-to-end: output shape', () => {
 					0,
 				);
 				const weakLimit = mode === 'light' ? 0xd6 : 0x3e;
+				if (Math.abs(value - weakLimit) <= 8) {
+					expect(base).toBeGreaterThanOrEqual(previous[mode]);
+				}
+				previous[mode] = base;
 				if (
 					unconstrained[mode].accent === brand &&
 					direction * (value - weakLimit) > 0
