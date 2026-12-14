@@ -685,9 +685,39 @@ describe('end-to-end: output shape', () => {
 	});
 
 	it('accent matches brand-exact when the chip fits contrast and strong has enough OKLCH headroom', () => {
-		const result = hextimate('#00bcd4').format({ as: 'object', colors: 'hex' });
-		const light = result.light as Record<string, string>;
-		expect(light.accent).toBe(light['brand-exact']);
+		for (const brand of ['#00bcd4', '#d8d8d8', '#dbdbdb']) {
+			const { light } = hextimate(brand).format({
+				as: 'object',
+				colors: 'hex',
+			});
+			expect(light.accent).toBe(light['brand-exact']);
+		}
+	});
+
+	it('preserves eligible exact grays and distinct hex variants throughout the grayscale range', () => {
+		for (let value = 0; value <= 255; value++) {
+			const brand = `#${value.toString(16).padStart(2, '0').repeat(3)}`;
+			const output = hextimate(brand).format({ as: 'object', colors: 'hex' });
+			const unconstrained = hextimate(brand, {
+				roles: { accent: { generate: 'accent' } },
+			}).format({ as: 'object', colors: 'hex' });
+			for (const mode of THEME_TYPES) {
+				const p = output[mode] as Record<string, string>;
+				const direction = mode === 'light' ? -1 : 1;
+				const channel = (key: string) => parseInt(p[key].slice(1, 3), 16);
+				const base = channel('accent');
+				expect(direction * (base - channel('accent-weak'))).toBeGreaterThan(0);
+				expect(direction * (channel('accent-strong') - base)).toBeGreaterThan(
+					0,
+				);
+				const weakLimit = mode === 'light' ? 0xdc : 0x39;
+				if (
+					unconstrained[mode].accent === brand &&
+					direction * (value - weakLimit) > 0
+				)
+					expect(p.accent).toBe(brand);
+			}
+		}
 	});
 
 	it('accent nudges off brand-exact when the chip is too close to the contrast boundary for strong', () => {

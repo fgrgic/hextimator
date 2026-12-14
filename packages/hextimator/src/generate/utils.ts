@@ -154,14 +154,19 @@ function computeStrongWeakWithoutBoundaryShift(
 	return { strong, weak };
 }
 
+function fillLightnessLimit(themeType: ThemeType, surfaceEdge: number): number {
+	return themeType === 'light'
+		? surfaceEdge - ACCENT_VS_SURFACE_L_GAP
+		: surfaceEdge + ACCENT_VS_SURFACE_L_GAP;
+}
+
 function clampFillLightness(
 	themeType: ThemeType,
 	l: number,
 	surfaceEdge: number,
 ): number {
-	return themeType === 'light'
-		? Math.min(l, surfaceEdge - ACCENT_VS_SURFACE_L_GAP)
-		: Math.max(l, surfaceEdge + ACCENT_VS_SURFACE_L_GAP);
+	const limit = fillLightnessLimit(themeType, surfaceEdge);
+	return themeType === 'light' ? Math.min(l, limit) : Math.max(l, limit);
 }
 
 function constrainAccentVariantVsSurface(
@@ -559,15 +564,19 @@ export function expandColorToScale(
 		surfaceEdge,
 	);
 
-	if (surfaceEdge !== undefined) {
-		const direction = themeType === 'light' ? -1 : 1;
-		const limit = surfaceEdge + direction * ACCENT_VS_SURFACE_L_GAP;
-		const room = direction * (strongColorOKLCH.l - limit);
-		// Share the available lightness range when the surface limits the weak step.
-		const weakStep = Math.min(VARIANT_DELTA, room) / 2;
-		if (direction * (normalizedColorOKLCH.l - limit) < weakStep) {
+	if (
+		surfaceEdge !== undefined &&
+		weakColorOKLCH.l === fillLightnessLimit(themeType, surfaceEdge)
+	) {
+		// Distinct OKLCH lightness values can round to the same 8-bit color.
+		const base = convert(normalizedColorOKLCH, 'srgb');
+		const weak = convert(weakColorOKLCH, 'srgb');
+		if (base.r === weak.r && base.g === weak.g && base.b === weak.b) {
 			normalizedColorOKLCH = ensureContrast(
-				{ ...normalizedColorOKLCH, l: limit + direction * weakStep },
+				{
+					...normalizedColorOKLCH,
+					l: (weakColorOKLCH.l + strongColorOKLCH.l) / 2,
+				},
 				foregroundColorOKLCH,
 				contrastTarget,
 			);
