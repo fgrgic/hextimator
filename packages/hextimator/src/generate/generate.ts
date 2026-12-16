@@ -1,6 +1,6 @@
 import { convert } from '../convert';
 import type { RoleGenerator } from '../theme';
-import type { Color, HextimateStyleOptions } from '../types';
+import type { Color, ColorFormat, HextimateStyleOptions } from '../types';
 import { generateAccent } from './generateAccent';
 import { generateSemanticColors } from './generateSemanticColors';
 import { generateSurface } from './generateSurface';
@@ -26,6 +26,7 @@ export function generate(
 	themeType: ThemeType,
 	options?: HextimateStyleOptions,
 	roles = DEFAULT_ROLES,
+	format?: ColorFormat,
 ): HextimatePalette {
 	const surfaceCount = roles.filter((r) => r.generate === 'surface').length;
 	if (surfaceCount > 1) {
@@ -44,7 +45,12 @@ export function generate(
 	const palette: HextimatePalette = {};
 	for (const { name, generate: kind } of roles) {
 		if (kind === 'surface') {
-			palette[name] = generateSurface(color, themeType, resolvedOptions);
+			palette[name] = generateSurface(
+				color,
+				themeType,
+				resolvedOptions,
+				format,
+			);
 		} else if (kind === 'accent') {
 			palette[name] = generateAccent(color, themeType, resolvedOptions);
 		} else {

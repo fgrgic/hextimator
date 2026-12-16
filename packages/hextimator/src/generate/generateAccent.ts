@@ -1,6 +1,7 @@
 import { convert } from '../convert';
 import { parse } from '../parse';
 import type { Color } from '../types';
+import { parseSurfaceAnchor } from './generateSurface';
 import { resolveMergedThemeAdjustments } from './mergeThemeAdjustments';
 import type { ColorScale, GenerateOptions, ThemeType } from './types';
 import { expandColorToScale, wrapHue } from './utils';
@@ -24,7 +25,7 @@ export function generateAccent(
 		const surface = themeAdjustments.surfaceColor;
 		const effectiveSurface =
 			typeof surface === 'object' && 'anchor' in surface
-				? surface.color
+				? parseSurfaceAnchor(surface.color)
 				: surface;
 
 		let surfaceOklch = effectiveSurface

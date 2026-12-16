@@ -3,7 +3,7 @@ import { convert } from '../convert';
 import { format } from '../format';
 import { hextimate } from '../hextimate';
 import { parse } from '../parse';
-import type { ColorFormat } from '../types';
+import type { ColorFormat, ColorInput } from '../types';
 import { generate } from './generate';
 import { calculateContrast } from './utils';
 
@@ -139,7 +139,69 @@ describe('surface foregrounds for roles', () => {
 });
 
 describe('surface anchors', () => {
+	it('keeps CSS HSL anchors equivalent to hex and numeric HSL inputs', () => {
+		const strong = (color: ColorInput) =>
+			hextimate('#6366F1')
+				.style({ surfaceColor: { color, anchor: 'strong' } })
+				.format({ as: 'object' }).light['surface-strong'];
+		expect(strong('hsl(0 100% 95%)')).toBe(strong('#ffe5e5'));
+		expect(strong('hsla(0, 100%, 90%, 1)')).toBe(strong('#ffcccc'));
+		expect(strong({ space: 'hsl', h: 0, s: 100, l: 90, alpha: 1 })).toBe(
+			strong('#ffcccc'),
+		);
+	});
+
+	it('moves a borderline anchor only in formats that lose contrast', () => {
+		const builder = hextimate('#6366F1')
+			.style({
+				surfaceColor: { color: '#e25ee8', anchor: 'weak' },
+				minContrastRatio: 'AAA',
+			})
+			.addToken('page', { from: 'surface.weak' });
+		const palette = builder.format({ as: 'object', colors: 'oklch' }).light;
+		expect(palette.page).toBe(palette['surface-weak']);
+		for (const token of [
+			'surface-foreground',
+			'surface-foreground-weak',
+			...FOREGROUND_ROLES.map((role) => `surface-foreground-${role}`),
+		]) {
+			expect(
+				calculateContrast(
+					parse(palette[token]),
+					parse(palette['surface-weak']),
+				),
+			).toBeGreaterThanOrEqual(7);
+		}
+		expect(
+			builder.format({ as: 'object', colors: 'oklch-raw' }).light.page,
+		).toBe(palette.page.slice(6, -1));
+		expect(builder.format({ as: 'object' }).light.page).toBe('#e25ee8');
+	});
+
 	for (const anchor of ['DEFAULT', 'strong', 'weak'] as const) {
+		for (const target of [20, 21]) {
+			it(`${anchor} allows every tier to reach ${target}:1`, () => {
+				const result = hextimate('#6366F1')
+					.style({
+						surfaceColor: {
+							color: target === 20 ? '#888888' : '#ff0000',
+							anchor,
+						},
+						minContrastRatio: target,
+					})
+					.format({ as: 'object', colors: target === 20 ? 'hex' : 'oklch' });
+				for (const palette of [result.light, result.dark]) {
+					for (const token of [
+						'surface-foreground',
+						...FOREGROUND_ROLES.map((role) => `surface-foreground-${role}`),
+					]) {
+						expect(minSurfaceContrast(palette, token)).toBeGreaterThanOrEqual(
+							target,
+						);
+					}
+				}
+			});
+		}
 		for (const target of [4.5, 7]) {
 			for (const colors of formats)
 				it(`${anchor} meets ${target}:1 after ${colors} formatting`, () => {

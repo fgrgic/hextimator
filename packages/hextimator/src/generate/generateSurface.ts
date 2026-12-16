@@ -1,7 +1,14 @@
 import { convert } from '../convert';
 import { gamutMapOklch } from '../convert/gamut';
+import { serializeColor } from '../format/serializeColor';
 import { parse } from '../parse';
-import type { Color, OKLCH, ThemeAdjustments } from '../types';
+import type {
+	Color,
+	ColorFormat,
+	ColorInput,
+	OKLCH,
+	ThemeAdjustments,
+} from '../types';
 import { SURFACE_SCALE } from './consts';
 import { resolveMergedThemeAdjustments } from './mergeThemeAdjustments';
 import { solveContrast } from './surfaceForegrounds';
@@ -19,10 +26,20 @@ import {
 
 const BASELINE_MAX_CHROMA = 0.01;
 
+export function parseSurfaceAnchor(input: ColorInput): Color {
+	// HSL conversion expects percentages in the 0-100 range.
+	return parse(
+		typeof input === 'string' && /^hsla?\(/i.test(input.trim())
+			? input.replaceAll('%', '')
+			: input,
+	);
+}
+
 export function generateSurface(
 	color: Color,
 	themeType: ThemeType,
 	options?: GenerateOptions,
+	format: ColorFormat = 'hex',
 ): ColorScale {
 	const invertSurfaceAndAccent =
 		themeType === 'dark' && options?.invertDarkModeSurfaceAccent;
@@ -40,10 +57,11 @@ export function generateSurface(
 		'anchor' in effectiveSurfaceColor
 	) {
 		return anchoredSurface(
-			convert(parse(effectiveSurfaceColor.color), 'oklch'),
+			convert(parseSurfaceAnchor(effectiveSurfaceColor.color), 'oklch'),
 			effectiveSurfaceColor.anchor,
 			themeType,
 			themeAdjustments,
+			format,
 		);
 	}
 	const preferredSurfaceColorInput = effectiveSurfaceColor ?? color;
@@ -93,6 +111,7 @@ function anchoredSurface(
 	anchor: 'DEFAULT' | 'strong' | 'weak',
 	theme: ThemeType,
 	options: ThemeAdjustments,
+	format: ColorFormat,
 ): ColorScale {
 	const { strong, weak } = SURFACE_SCALE[theme];
 	const offset = { DEFAULT: 0, strong, weak }[anchor];
@@ -101,36 +120,31 @@ function anchoredSurface(
 	const light = theme === 'light';
 	const endpoint = { ...input, l: light ? 0 : 1, c: 0, alpha: 1 };
 	const scaleAt = (l: number) => {
-		const tier = (delta: number) =>
-			gamutMapOklch({
+		const tier = (delta: number) => {
+			const lightness = Math.max(0, Math.min(1, l + (delta - offset)));
+			return gamutMapOklch({
 				...input,
-				c,
-				l: Math.max(0, Math.min(1, l + (delta - offset))),
+				c: lightness === 0 || lightness === 1 ? 0 : c,
+				l: lightness,
 			});
+		};
 		return { DEFAULT: tier(0), strong: tier(strong), weak: tier(weak) };
 	};
-	const feasible = (scale: ReturnType<typeof scaleAt>, margin = 0) =>
+	const cssFormat = format.replace('-raw', '') as ColorFormat;
+	const feasible = (scale: ReturnType<typeof scaleAt>) =>
 		Object.values(scale).every((surface) => {
-			const rgb = convert(surface, 'srgb');
-			const rounded = {
-				...rgb,
-				r: Math.round(rgb.r),
-				g: Math.round(rgb.g),
-				b: Math.round(rgb.b),
-			};
-			return (
-				calculateContrast(surface, endpoint) >= target + margin &&
-				calculateContrast(rounded, endpoint) >= target
-			);
+			if (calculateContrast(surface, endpoint) < target) return false;
+			const rounded = parseSurfaceAnchor(serializeColor(surface, cssFormat));
+			return calculateContrast(rounded, endpoint) >= target;
 		});
 	let scale = scaleAt(input.l);
 	if (!feasible(scale)) {
 		let fail = input.l;
-		let pass = light ? 1 : 0;
+		// The weak tier must be able to reach white or black before clamping.
+		let pass = (light ? 1 : 0) - (weak - offset);
 		for (let i = 0; i < 24; i++) {
 			const mid = (fail + pass) / 2;
-			// Leave room for HSL and OKLCH rounding when moving the anchor.
-			if (feasible(scaleAt(mid), 0.02)) pass = mid;
+			if (feasible(scaleAt(mid))) pass = mid;
 			else fail = mid;
 		}
 		scale = scaleAt(pass);
