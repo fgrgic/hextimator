@@ -63,12 +63,21 @@ export function HexControlProvider({
 		[setColor],
 	);
 
-	const { isActive, introPending, stop, restart, stopAfterCurrent } =
-		useColorCycler(applyValue, initialColor, autoShuffle);
+	const {
+		isActive,
+		introPending,
+		stop: stopCycle,
+		restart,
+	} = useColorCycler(applyValue, initialColor, autoShuffle);
+
+	const stop = useCallback(() => {
+		clearTimeout(themeTimeout.current);
+		stopCycle();
+	}, [stopCycle]);
 
 	useEffect(() => {
-		registerColorCyclerStop(stopAfterCurrent);
-	}, [stopAfterCurrent]);
+		registerColorCyclerStop(stop);
+	}, [stop]);
 
 	// Colors picked elsewhere on the page (tenant cards, footer) show up in the input.
 	useEffect(() => {
