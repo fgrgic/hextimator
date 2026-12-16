@@ -40,6 +40,15 @@ export function solveContrast(
 	const contrast = (color: OKLCH) =>
 		Math.min(...surfaces.map((surface) => calculateContrast(color, surface)));
 
+	if (endpoint !== undefined) {
+		const preferred = contrast({ ...withL(endpoint), c: 0 });
+		if (
+			preferred < target &&
+			contrast({ ...withL(1 - endpoint), c: 0 }) > preferred
+		) {
+			endpoint = 1 - endpoint;
+		}
+	}
 	const endpointL =
 		endpoint ?? (contrast(withL(0)) >= contrast(withL(1)) ? 0 : 1);
 	// At the contrast limit, even one rounded RGB channel can miss the target.

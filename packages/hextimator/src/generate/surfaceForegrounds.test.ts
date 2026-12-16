@@ -139,6 +139,24 @@ describe('surface foregrounds for roles', () => {
 });
 
 describe('surface anchors', () => {
+	it('chooses role text against the final pinned surfaces in both themes', () => {
+		const builder = hextimate('#6366F1').style({
+			light: { surfaceColor: { color: '#fff', anchor: 'strong' } },
+			dark: { surfaceColor: { color: '#000', anchor: 'strong' } },
+		});
+		for (const tier of ['DEFAULT', 'strong', 'weak']) {
+			builder.addToken(`surface.${tier}`, { light: '#000', dark: '#fff' });
+		}
+		const result = builder.format({ as: 'object' });
+		for (const palette of [result.light, result.dark]) {
+			for (const role of FOREGROUND_ROLES) {
+				expect(
+					minSurfaceContrast(palette, `surface-foreground-${role}`),
+				).toBeGreaterThanOrEqual(7);
+			}
+		}
+	});
+
 	it('keeps CSS HSL anchors equivalent to hex and numeric HSL inputs', () => {
 		const strong = (color: ColorInput) =>
 			hextimate('#6366F1')
