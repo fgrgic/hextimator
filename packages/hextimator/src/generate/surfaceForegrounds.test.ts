@@ -137,3 +137,98 @@ describe('surface foregrounds for roles', () => {
 		expect(css).toContain('--color-base-foreground-negative:');
 	});
 });
+
+describe('surface anchors', () => {
+	for (const anchor of ['DEFAULT', 'strong', 'weak'] as const) {
+		for (const target of [4.5, 7]) {
+			for (const colors of formats)
+				it(`${anchor} meets ${target}:1 after ${colors} formatting`, () => {
+					const result = hextimate('#6366F1')
+						.style({
+							surfaceColor: { color: '#ff0000', anchor },
+							minContrastRatio: target,
+						})
+						.format({ as: 'object', colors });
+					const key = anchor === 'DEFAULT' ? 'surface' : `surface-${anchor}`;
+					for (const palette of [result.light, result.dark]) {
+						if (target === 7 && colors === 'hex')
+							expect(palette[key]).not.toBe('#ff0000');
+						for (const token of [
+							'surface-foreground',
+							...FOREGROUND_ROLES.map((role) => `surface-foreground-${role}`),
+						])
+							expect(minSurfaceContrast(palette, token)).toBeGreaterThanOrEqual(
+								target,
+							);
+						for (const tier of ['surface', key])
+							expect(
+								calculateContrast(
+									cssColor(palette[tier]),
+									cssColor(palette['surface-foreground-weak']),
+								),
+							).toBeGreaterThanOrEqual(target);
+					}
+				});
+		}
+	}
+	it('keeps feasible per-theme extremes', () => {
+		const result = hextimate('#6366F1')
+			.style({
+				light: { surfaceColor: { color: '#fff', anchor: 'strong' } },
+				dark: { surfaceColor: { color: '#000', anchor: 'strong' } },
+			})
+			.format({ as: 'object' });
+		expect(result.light['surface-strong']).toBe('#ffffff');
+		expect(result.dark['surface-strong']).toBe('#000000');
+	});
+	it('moves the full tinted scale and respects explicit caps', () => {
+		const tinted = (anchor: 'strong' | 'DEFAULT', surfaceMaxChroma?: number) =>
+			hextimate('#6366F1')
+				.style({ surfaceColor: { color: '#FFE5E5', anchor }, surfaceMaxChroma })
+				.format({ as: 'object' }).light;
+		const base = tinted('DEFAULT');
+		const strong = tinted('strong');
+		expect(base.surface).toBe('#ffe5e5');
+		expect(strong['surface-strong']).toBe('#ffe5e5');
+		for (const tier of SURFACES) expect(base[tier]).not.toBe(strong[tier]);
+		expect(
+			convert(parse(tinted('strong', 0)['surface-strong']), 'oklch').c,
+		).toBeLessThan(0.001);
+	});
+	it('preserves plain inputs and inverted dark output', () => {
+		const plain = hextimate('#6366F1')
+			.style({ surfaceColor: '#FFE5E5' })
+			.format({ as: 'object' });
+		expect(plain.light.surface).toBe('#fcf3f3');
+		expect(plain.dark.surface).toBe('#1a1414');
+		const inverted = hextimate('#6366F1')
+			.style({ surfaceColor: '#FFE5E5', invertDarkModeSurfaceAccent: true })
+			.format({ as: 'object' });
+		expect(
+			hextimate('#6366F1')
+				.style({
+					surfaceColor: { color: '#FFE5E5', anchor: 'weak' },
+					invertDarkModeSurfaceAccent: true,
+				})
+				.format({ as: 'object' }).dark,
+		).toEqual(inverted.dark);
+	});
+
+	it('resolves each target independently and honors explicit pins', () => {
+		const builder = hextimate('#6366F1').style({
+			surfaceColor: { color: '#ff0000', anchor: 'weak' },
+			light: { minContrastRatio: 'AA' },
+			dark: { minContrastRatio: 'AAA' },
+		});
+		const result = builder.format({ as: 'object' });
+		expect(result.light['surface-weak']).toBe('#ff0000');
+		expect(
+			minSurfaceContrast(result.dark, 'surface-foreground'),
+		).toBeGreaterThanOrEqual(7);
+		expect(
+			builder.addToken('surface.weak', '#ff0000').format({ as: 'object' }).dark[
+				'surface-weak'
+			],
+		).toBe('#ff0000');
+	});
+});

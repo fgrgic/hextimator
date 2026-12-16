@@ -11,9 +11,9 @@ import {
 } from './mergeThemeAdjustments';
 import type { ColorScale, ThemeType } from './types';
 
-const FOREGROUND_DARK_L_VALUE = 0.97;
-const FOREGROUND_LIGHT_L_VALUE = 0.1;
-const FOREGROUND_MAX_CHROMA = 0.01;
+export const FOREGROUND_DARK_L_VALUE = 0.97;
+export const FOREGROUND_LIGHT_L_VALUE = 0.1;
+export const FOREGROUND_MAX_CHROMA = 0.01;
 
 const FALLBACK_STRONG_DELTA_DARK = 0.05;
 const FALLBACK_STRONG_DELTA_LIGHT = -0.05;

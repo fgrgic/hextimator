@@ -21,7 +21,11 @@ export function generateAccent(
 		);
 		const surfaceHueShift = themeAdjustments.surfaceHueShift ?? 0;
 
-		const effectiveSurface = themeAdjustments.surfaceColor;
+		const surface = themeAdjustments.surfaceColor;
+		const effectiveSurface =
+			typeof surface === 'object' && 'anchor' in surface
+				? surface.color
+				: surface;
 
 		let surfaceOklch = effectiveSurface
 			? convert(parse(effectiveSurface), 'oklch')
