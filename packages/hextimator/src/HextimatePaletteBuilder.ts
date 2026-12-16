@@ -39,6 +39,7 @@ import {
 } from './theme';
 import type {
 	Color,
+	ColorFormat,
 	ColorInput,
 	HextimateFormatOptions,
 	HextimateStyleOptions,
@@ -188,6 +189,7 @@ export class HextimatePaletteBuilder {
 
 	private seedOptionsForFork(
 		seededOptions: Partial<HextimateStyleOptions>,
+		format?: ColorFormat,
 	): void {
 		this.options = { ...seededOptions };
 		const roles = generatedRoles(this.theme);
@@ -196,12 +198,14 @@ export class HextimatePaletteBuilder {
 			'light',
 			this.resolvedOptions(),
 			roles,
+			format,
 		);
 		this.darkPalette = generate(
 			this.inputColor,
 			'dark',
 			this.resolvedOptions(),
 			roles,
+			format,
 		);
 		this.standaloneTokens.length = 0;
 		this.foregroundOverrides.clear();
@@ -509,9 +513,17 @@ export class HextimatePaletteBuilder {
 	 * @param color Optional new accent/brand color. If omitted, the fork uses the same color as this builder.
 	 */
 	fork(color?: ColorInput): HextimatePaletteBuilder {
-		const newColor = color !== undefined ? parse(color) : this.inputColor;
-		const builder = new HextimatePaletteBuilder(newColor, this.theme);
-		builder.seedOptionsForFork({ ...this.options });
+		return this.forkPalette(
+			color !== undefined ? parse(color) : this.inputColor,
+		);
+	}
+
+	private forkPalette(
+		color: Color,
+		format?: ColorFormat,
+	): HextimatePaletteBuilder {
+		const builder = new HextimatePaletteBuilder(color, this.theme);
+		builder.seedOptionsForFork(this.options, format);
 
 		for (const op of this.operations) {
 			switch (op.method) {
@@ -583,6 +595,26 @@ export class HextimatePaletteBuilder {
 				}
 			: options;
 
+		const colors = mergedOptions?.colors ?? 'hex';
+		if (
+			colors !== 'hex' &&
+			!colors.startsWith('rgb') &&
+			[
+				this.options.surfaceColor,
+				this.options.light?.surfaceColor,
+				this.options.dark?.surfaceColor,
+			].some((surface) => typeof surface === 'object' && 'anchor' in surface)
+		) {
+			return this.forkPalette(this.inputColor, colors).serializePalette(
+				mergedOptions,
+			);
+		}
+		return this.serializePalette(mergedOptions);
+	}
+
+	private serializePalette(
+		mergedOptions?: HextimateFormatOptions,
+	): HextimateResult | string {
 		const lightPalette = this.outputPalette('light');
 		const darkPalette = this.outputPalette('dark');
 		const colorFormat = mergedOptions?.colors ?? 'hex';

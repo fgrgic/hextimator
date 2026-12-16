@@ -54,11 +54,26 @@ Generation knobs. You can set any of these at the **top level** of `style` for b
 | `minContrastRatio`    | `"AAA" \| "AA" \| number`            | `"AAA"` (= 7) at top level; nested inherits top-level                                                                                      | Minimum WCAG contrast between non-foreground variants and foreground. `"AA"` = 4.5, or pass a number.              |
 | `surfaceMaxChroma`    | `number`                             | `0.01` (top-level); nested inherits top-level                                                                                              | Max chroma for surface scale (`surface`, `strong`, `weak`).                                                        |
 | `foregroundMaxChroma` | `number`                             | `0.01` (top-level); nested inherits top-level                                                                                              | Max chroma for foreground variants (e.g. `accent-foreground`).                                                     |
-| `surfaceColor`        | `ColorInput`                         | Low-chroma derivation from the brand color (top-level); nested inherits top-level                                                          | Surface baseline for this scope. Per-theme: `light.surfaceColor` / `dark.surfaceColor`.                            |
+| `surfaceColor`        | `ColorInput` or `{ color, anchor }`    | Low-chroma derivation from the brand color (top-level); nested inherits top-level                                                          | Surface baseline for this scope. Per-theme: `light.surfaceColor` / `dark.surfaceColor`.                            |
 | `surfaceHueShift`     | `number` (degrees)                   | `0` (top-level); nested inherits top-level                                                                                                 | Rotate surface hue vs accent. **Ignored** when `surfaceColor` is set for that scope.                               |
 | `hueShift`            | `number` (degrees)                   | `0` (top-level); nested inherits top-level                                                                                                 | Per-variant hue shift on accent and semantic scales (strong/weak steps).                                           |
 | `semanticColors`      | `{ positive?, negative?, caution? }` | Auto-filled from seed (top-level); under `light` / `dark`, each key merges with top-level                                                  | Explicit semantic role colors. Unset slots inherit.                                                                |
 | `semanticColorRanges` | `{ positive?, negative?, caution? }` | `positive: [140,180]`, `negative: [5,30]`, `caution: [45,70]` (after top-level + merge)                                                    | OKLCH hue arcs for discovering semantic bases. Per-theme keys merge with top-level.                                |
+
+### Anchor a surface color
+
+```ts
+hextimate('#6366F1').style({
+  light: { surfaceColor: { color: '#FFE5E5', anchor: 'strong' } },
+  dark: { surfaceColor: { color: '#181818', anchor: 'DEFAULT' } },
+})
+```
+
+Set `surfaceColor` at the top level to share an input. Each theme places the color at `DEFAULT`, `strong`, or `weak` and offsets the other tiers from it. Anchors keep the input chroma unless you set `surfaceMaxChroma` or the sRGB gamut requires less.
+
+Each theme adjusts text first. If black text in light mode or white text in dark mode cannot meet `minContrastRatio` across all three tiers, the scale moves toward white or black respectively. Weak text meets the target on both DEFAULT and the anchor. With dark mode inversion, the supplied color sets the dark accent hue and the brand color drives the dark surface.
+
+For an exact value regardless of contrast, use `.addToken('surface.strong', '#FFE5E5')` and check readability yourself.
 
 ## Roles
 

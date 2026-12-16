@@ -30,12 +30,33 @@ export function isRoleForeground(
  * Lowest-contrast lightness that meets the target on every surface, or the
  * strongest available contrast when the surfaces make the target unreachable.
  */
-function solveContrast(base: OKLCH, surfaces: Color[], target: number): OKLCH {
+export function solveContrast(
+	base: OKLCH,
+	surfaces: Color[],
+	target: number,
+	endpoint?: number,
+): OKLCH {
 	const withL = (l: number): OKLCH => ({ ...base, l, alpha: 1 });
 	const contrast = (color: OKLCH) =>
 		Math.min(...surfaces.map((surface) => calculateContrast(color, surface)));
 
-	const endpointL = contrast(withL(0)) >= contrast(withL(1)) ? 0 : 1;
+	if (endpoint !== undefined) {
+		const preferred = contrast({ ...withL(endpoint), c: 0 });
+		if (
+			preferred < target &&
+			contrast({ ...withL(1 - endpoint), c: 0 }) > preferred
+		) {
+			endpoint = 1 - endpoint;
+		}
+	}
+	const endpointL =
+		endpoint ?? (contrast(withL(0)) >= contrast(withL(1)) ? 0 : 1);
+	// At the contrast limit, even one rounded RGB channel can miss the target.
+	if (
+		endpoint !== undefined &&
+		contrast(withL(endpoint)) < target + CONTRAST_MARGIN
+	)
+		return { ...withL(endpoint), c: 0 };
 	const bufferedTarget = Math.min(
 		target + CONTRAST_MARGIN,
 		contrast(withL(endpointL)),
@@ -61,9 +82,15 @@ export function surfaceForegrounds(
 	{ surface: surfaceRole, roles }: SurfaceForegroundRoles,
 ): HextimatePalette {
 	if (!surfaceRole || !palette[surfaceRole]) return palette;
-	const target = resolveContrastRatio(
-		resolveMergedThemeAdjustments(theme, options).minContrastRatio,
+	const { minContrastRatio, surfaceColor } = resolveMergedThemeAdjustments(
+		theme,
+		options,
 	);
+	const target = resolveContrastRatio(minContrastRatio);
+	const anchored =
+		typeof surfaceColor === 'object' &&
+		'anchor' in surfaceColor &&
+		!(theme === 'dark' && options.invertDarkModeSurfaceAccent);
 	const surfaces = SURFACE_VARIANTS.map((variant) =>
 		parse(palette[surfaceRole][variant]),
 	);
@@ -74,6 +101,7 @@ export function surfaceForegrounds(
 			convert(parse(palette[role].DEFAULT), 'oklch'),
 			surfaces,
 			target,
+			anchored ? (theme === 'light' ? 0 : 1) : undefined,
 		);
 	}
 	return { ...palette, [surfaceRole]: surface };

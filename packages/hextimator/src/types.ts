@@ -146,7 +146,7 @@ export interface ThemeAdjustments {
 	minContrastRatio?: 'AAA' | 'AA' | number;
 
 	/**
-	 * Max chroma for surface (`surface`, `strong`, `weak`). Default `0.01`.
+	 * Max chroma for surface (`surface`, `strong`, `weak`). Defaults to the input chroma for anchors and `0.01` otherwise.
 	 */
 	surfaceMaxChroma?: number;
 
@@ -159,7 +159,9 @@ export interface ThemeAdjustments {
 	 * Surface baseline. Top-level: both themes unless `light.surfaceColor` / `dark.surfaceColor`.
 	 * Omitted: derived from the brand color with low chroma.
 	 */
-	surfaceColor?: ColorInput;
+	surfaceColor?:
+		| ColorInput
+		| { color: ColorInput; anchor: 'DEFAULT' | 'strong' | 'weak' };
 
 	/**
 	 * Rotate surface hue vs accent (degrees). Ignored when `surfaceColor` is set for that scope.
