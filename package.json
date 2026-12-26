@@ -16,7 +16,7 @@
 		"postinstall": "bash scripts/link-agents.sh || true",
 		"changeset": "changeset",
 		"version-packages": "changeset version",
-		"release": "bun run build:package && cd packages/hextimator && npm publish && cd ../hextimate && npm publish && git tag v$(bun -p 'require(\"./package.json\").version')",
+		"release": "bun scripts/release.ts",
 		"format": "biome format --write .",
 		"lint": "biome lint .",
 		"check": "biome check --write .",

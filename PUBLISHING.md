@@ -71,21 +71,21 @@ When you are ready to cut the release, merge that PR. That applies version bumps
 
 ### 5. Publish from your machine
 
-After merging the version PR, pull the latest `main`. From the repo root, run
+After merging the version PR, start from a clean working tree. Pull the latest `main` and confirm the commit you want to release is at `HEAD`.
 
 ```bash
+git switch main
+git pull --ff-only
 bun test
+bun run release --dry-run
+```
+
+The dry run builds `hextimator` and previews both npm packages. It skips publishing and tagging. Check the versions and file lists before running the live release.
+
+```bash
 bun run release
 ```
 
 The release script builds `hextimator`, publishes it to npm, then publishes `hextimate`. After both publishes succeed, it tags the current commit locally with the shared version (for example, `v0.17.0`). It stops on the first failure and never pushes tags.
-
-To preview the package contents before publishing, run
-
-```bash
-bun run build:package
-(cd packages/hextimator && npm publish --dry-run)
-(cd packages/hextimate && npm publish --dry-run)
-```
 
 If only the CLI publish fails, retry from the repo root with `(cd packages/hextimate && npm publish)`, then run `git tag vX.Y.Z` with the released version.
