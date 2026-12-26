@@ -71,40 +71,21 @@ When you are ready to cut the release, merge that PR. That applies version bumps
 
 ### 5. Publish from your machine
 
-After the version PR is merged, **`package.json` versions already match**. Build and publish:
+After merging the version PR, start from a clean working tree. Pull the latest `main` and confirm the commit you want to release is at `HEAD`.
 
 ```bash
-cd packages/hextimator
-bun run build
-npm publish --dry-run   # optional but recommended
-npm publish
-
-cd ../hextimate
-npm publish
+git switch main
+git pull --ff-only
+bun test
+bun run release --dry-run
 ```
 
-## Quick copy-paste (after version PR is on `main`)
+The dry run builds `hextimator` and previews both npm packages. It skips publishing and tagging. Check the versions and file lists before running the live release.
 
 ```bash
-cd packages/hextimator
-bun run build
-npm publish
-
-cd ../hextimate
-npm publish
+bun run release
 ```
 
-Do **not** use `bun pm version` for releases in this repo; versioning is owned by Changesets.
+The release script builds `hextimator`, publishes it to npm, then publishes `hextimate`. After both publishes succeed, it tags the current commit locally with the shared version (for example, `v0.17.0`). It stops on the first failure and never pushes tags.
 
-## Checklist
-
-**Before the version PR**
-
-- [ ] User-facing work on **`main`** has a **changeset** (`.changeset/*.md`).
-
-**After merging the version PR**
-
-- [ ] `cd packages/hextimator && bun run build`
-- [ ] `bun test` (from `packages/hextimator` or root, as you usually run it)
-- [ ] `npm publish` from `packages/hextimator`
-- [ ] `npm publish` from `packages/hextimate`
+If only the CLI publish fails, retry from the repo root with `(cd packages/hextimate && npm publish)`, then run `git tag vX.Y.Z` with the released version.
